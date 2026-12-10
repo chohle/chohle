@@ -8091,10 +8091,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"nodemailer@npm:10.1.2, nodemailer@npm:^10.1.2":
+"nodemailer@npm:10.1.2":
   version: 10.1.2
   resolution: "nodemailer@npm:10.1.2"
   checksum: 10c0/dde04b480febfa96f03ddcf67c8fb40495c0ad55040c627aae0df831429093f17e7ef6c2c8056190b3fda587eeb6e79dea15c704a90a852c39c25c13ba5acee5
+  languageName: node
+  linkType: hard
+
+"nodemailer@npm:^10.1.2":
+  version: 10.6.5
+  resolution: "nodemailer@npm:10.6.5"
+  checksum: 10c0/9831a33885b4fad6abb62a5c7468682b57053478987d2a505a3b1409eae071f0d4b97268f78453a2592f109fb8f7d58aa295c0e9124d4dbbc11dd9332fcb115f
   languageName: node
   linkType: hard
 
