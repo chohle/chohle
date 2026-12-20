@@ -45,8 +45,8 @@
     }
   },
   "resolutions": {
-    "esbuild@^0.25.4": "^0.28.2",
-    "esbuild@^0.27.0": "^0.28.2"
+    "tar@^7.4.0": "^8.1.10",
+    "minimatch@^10.2.2": "^11.0.19"
   },
   "devDependencies": {
     "@iconify-json/lucide": "^1.2.168",
