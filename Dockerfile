@@ -1,12 +1,13 @@
 # syntax=docker/dockerfile:1
 
-# Base image: Node 24 with Corepack-managed Yarn 4. Keep the version in
+# Base image: Node 26 with Corepack-managed Yarn 4. Keep the version in
 # sync with .github/workflows/ci.yml so the shipped image matches CI.
-FROM node:24.22.0-bookworm-slim AS base
+FROM node:26.15.1-bookworm-slim AS base
 ENV YARN_ENABLE_GLOBAL_CACHE=false
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 WORKDIR /app
-RUN corepack enable
+# Node 25+ images no longer bundle Corepack, so install it explicitly.
+RUN npm install -g corepack@0.37.0 && corepack enable
 
 # Dependencies. Includes the toolchain for native modules (better-sqlite3),
 # in case prebuilt binaries are unavailable for the target platform.
