@@ -47,11 +47,11 @@ cp .env.example .env
 
 Now open `.env` in an editor and set three values before first launch:
 
-| Variable                | Set it to                                                           |
-| ----------------------- | ------------------------------------------------------------------- |
-| `NUXT_ADMIN_USERNAME`   | The login name for the single owner account (e.g. your name).       |
-| `NUXT_ADMIN_PASSWORD`   | A password you choose. This is your login; don't leave `change-me`. |
-| `NUXT_SESSION_PASSWORD` | A random string, **32+ characters**. It seals your session cookie.  |
+| Variable              | Set it to                                                           |
+| --------------------- | ------------------------------------------------------------------- |
+| `NUXT_ADMIN_USERNAME` | The login name for the single owner account (e.g. your name).       |
+| `NUXT_ADMIN_PASSWORD` | A password you choose. This is your login; don't leave `change-me`. |
+| `NUXT_APP_SECRET`     | A random string, **32+ characters**. It seals your session cookie.  |
 
 Generate a strong session secret with:
 
@@ -59,7 +59,7 @@ Generate a strong session secret with:
 openssl rand -base64 32
 ```
 
-Paste the output as `NUXT_SESSION_PASSWORD`. Leave the SMTP lines commented out: in
+Paste the output as `NUXT_APP_SECRET`. Leave the SMTP lines commented out: in
 Docker, email is automatically routed to the bundled Mailpit catcher, so you don't need a
 real mail server to start.
 
