@@ -3460,21 +3460,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/core@npm:3.35.3, @tiptap/core@npm:^3.33.0":
+"@tiptap/core@npm:3.35.3, @tiptap/core@npm:^3.32.0, @tiptap/core@npm:^3.33.0":
   version: 3.35.3
   resolution: "@tiptap/core@npm:3.35.3"
   peerDependencies:
     "@tiptap/pm": 3.35.3
   checksum: 10c0/b487156eaedeee6eb915cdf5554d5b4ef98ce53c6c4bef143f207522b2da830c4980eefdcab5628b5429bfcb7e642ff180dd88d555c9c99846510a99dc3e4e6c
-  languageName: node
-  linkType: hard
-
-"@tiptap/core@npm:^3.32.0":
-  version: 3.32.0
-  resolution: "@tiptap/core@npm:3.32.0"
-  peerDependencies:
-    "@tiptap/pm": 3.32.0
-  checksum: 10c0/b92cb4a41b0a51bc732fe1eca4a5e4abd24248e2307be333d65bddf98c7e1d18c11c969bcd3633c441f6aa85a754bb3ac0888288e2465c53411a135893ab8cb9
   languageName: node
   linkType: hard
 
@@ -3494,18 +3485,6 @@ __metadata:
   peerDependencies:
     "@tiptap/core": 3.35.3
   checksum: 10c0/ef0c236c263fe8ab9cc7c559bf19fa72b9dcdfe35ee3ef17c7dbf93b3988802d6fd99aa8a5605b5602a0eec42004ee16557dad19c37d8e63cd0e12809b21105c
-  languageName: node
-  linkType: hard
-
-"@tiptap/extension-bubble-menu@npm:3.32.0":
-  version: 3.32.0
-  resolution: "@tiptap/extension-bubble-menu@npm:3.32.0"
-  dependencies:
-    "@floating-ui/dom": "npm:^1.0.0"
-  peerDependencies:
-    "@tiptap/core": 3.32.0
-    "@tiptap/pm": 3.32.0
-  checksum: 10c0/a73aa5563f409c7df50a872450738f9f6ab196a33f38614ee62eaf26781d768a2d9ca4f30d3fd2279b01fa7f50dffddf4622edeb26fec199523ddab168d9d971
   languageName: node
   linkType: hard
 
@@ -3606,17 +3585,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/extension-floating-menu@npm:3.32.0":
-  version: 3.32.0
-  resolution: "@tiptap/extension-floating-menu@npm:3.32.0"
-  peerDependencies:
-    "@floating-ui/dom": ^1.0.0
-    "@tiptap/core": 3.32.0
-    "@tiptap/pm": 3.32.0
-  checksum: 10c0/0dc36202b34b458d25faf0fb617e77311ef51d1755cb448333386436647848971f42677f76d80825731084da4ddff91cf657b0329c2066df0b0c99ebd8558736
-  languageName: node
-  linkType: hard
-
 "@tiptap/extension-floating-menu@npm:3.35.3, @tiptap/extension-floating-menu@npm:^3.33.0":
   version: 3.35.3
   resolution: "@tiptap/extension-floating-menu@npm:3.35.3"
@@ -3713,23 +3681,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/extension-list@npm:3.35.3":
+"@tiptap/extension-list@npm:3.35.3, @tiptap/extension-list@npm:^3.32.0":
   version: 3.35.3
   resolution: "@tiptap/extension-list@npm:3.35.3"
   peerDependencies:
     "@tiptap/core": 3.35.3
     "@tiptap/pm": 3.35.3
   checksum: 10c0/00d0efb0bfe326ce140c82d8bda6bd5404fbf8da7865f94ca2e94871dd700c2bbfa6219adc38a83219f5331f64a9b69b03eeea9ff8f62706912f82da9416e43b
-  languageName: node
-  linkType: hard
-
-"@tiptap/extension-list@npm:^3.32.0":
-  version: 3.32.0
-  resolution: "@tiptap/extension-list@npm:3.32.0"
-  peerDependencies:
-    "@tiptap/core": 3.32.0
-    "@tiptap/pm": 3.32.0
-  checksum: 10c0/d65d09e3c14decc12c1a39bd7ba91228c99acfd7859940402bf76cacf1c1b8032eff928dd77fd7a596171d41894f6139c91066783dae668df489b543b81a6645
   languageName: node
   linkType: hard
 
@@ -3791,11 +3749,11 @@ __metadata:
   linkType: hard
 
 "@tiptap/extension-text-align@npm:^3.32.0":
-  version: 3.32.0
-  resolution: "@tiptap/extension-text-align@npm:3.32.0"
+  version: 3.35.3
+  resolution: "@tiptap/extension-text-align@npm:3.35.3"
   peerDependencies:
-    "@tiptap/core": 3.32.0
-  checksum: 10c0/43e4627ab7b2fa7199025957a15a243ce66e66b4a6fe3fdc77a812d795251ac9db5eab74e901347dc933f965a5f3c3549213752a2990ea5f63a05bd9a25b76e1
+    "@tiptap/core": 3.35.3
+  checksum: 10c0/147be0f77effa50efdff981088e6469cc725513371a764f52e70fdf20996232a5a81eba6b678accfa72771a39f95c1d221f1addded5ff13e9fb25f2089b976aa
   languageName: node
   linkType: hard
 
@@ -3903,27 +3861,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/vue-3@npm:^3.32.0":
-  version: 3.32.0
-  resolution: "@tiptap/vue-3@npm:3.32.0"
-  dependencies:
-    "@tiptap/extension-bubble-menu": "npm:3.32.0"
-    "@tiptap/extension-floating-menu": "npm:3.32.0"
-  peerDependencies:
-    "@floating-ui/dom": ^1.0.0
-    "@tiptap/core": 3.32.0
-    "@tiptap/pm": 3.32.0
-    vue: ^3.0.0
-  dependenciesMeta:
-    "@tiptap/extension-bubble-menu":
-      optional: true
-    "@tiptap/extension-floating-menu":
-      optional: true
-  checksum: 10c0/412bfbe192c3efc5c316e854ab2ec333e7e504dfaa719696e0c9f54214a73a1b32473d86dd02e524216b2322ee900fbb95eb0ee57e6fefe4d63d0bb936687c5e
-  languageName: node
-  linkType: hard
-
-"@tiptap/vue-3@npm:^3.33.0":
+"@tiptap/vue-3@npm:^3.32.0, @tiptap/vue-3@npm:^3.33.0":
   version: 3.35.3
   resolution: "@tiptap/vue-3@npm:3.35.3"
   dependencies:
