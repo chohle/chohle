@@ -630,7 +630,11 @@ const headerCrumb = computed(() => {
                     <span>{{ fmtTimestamp(ev.sent_at) }}</span>
                   </div>
                   <div class="chat-msg__bubble">
-                    <div v-if="ev.body_html" v-html="sanitizeHtml(ev.body_html)" />
+                    <div
+                      v-if="ev.body_html"
+                      class="inbound-html"
+                      v-html="sanitizeHtml(ev.body_html)"
+                    />
                     <pre v-else-if="ev.body_text" class="chat-msg__bubble--text">{{
                       ev.body_text
                     }}</pre>

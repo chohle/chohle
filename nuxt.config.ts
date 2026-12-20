@@ -48,7 +48,26 @@ export default defineNuxtConfig({
       asyncContext: true
     }
   },
+  // Baseline response headers for every route. HSTS is added by Caddy, which
+  // terminates TLS. The CSP is deliberately narrow (no script-src, Nuxt inlines
+  // its payload): it stops other sites framing the app, and stops any injected
+  // markup from posting a form to another host or re-basing relative URLs.
+  routeRules: {
+    '/**': {
+      headers: {
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'SAMEORIGIN',
+        'Referrer-Policy': 'same-origin',
+        'Content-Security-Policy':
+          "frame-ancestors 'self'; form-action 'self'; base-uri 'self'; object-src 'none'"
+      }
+    }
+  },
   runtimeConfig: {
+    // Sessions end after 30 days instead of living as long as the cookie does.
+    session: {
+      maxAge: 60 * 60 * 24 * 30
+    },
     adminUsername: '',
     adminPassword: '',
     // Public origin of this instance, used to build absolute URLs in emails

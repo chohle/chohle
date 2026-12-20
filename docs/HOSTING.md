@@ -56,6 +56,10 @@ Set, at minimum:
 | `NUXT_ADMIN_USERNAME` / `NUXT_ADMIN_PASSWORD` | owner login                                                                               |
 | `CHOHLE_DEMO`                                 | `true` only if this is a public demo (see [Demo mode](DEMO_MODE.md))                      |
 
+The app will not start while `NUXT_ADMIN_PASSWORD`, `NUXT_APP_SECRET` or `CHOHLE_SECRET`
+still hold the `change-me` placeholders from `.env.example`: with a publicly known
+session secret anyone could sign themselves in.
+
 ## 5. Launch
 
 ```sh

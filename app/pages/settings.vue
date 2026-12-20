@@ -780,6 +780,7 @@ const themes = [
             v-else
             :srcdoc="sigPreview"
             class="sig-preview"
+            sandbox=""
             :title="$t('settings.signatures.preview')"
           />
         </template>

@@ -25,8 +25,11 @@ function initialLocale(event: Parameters<typeof getHeader>[0]): string {
 // Endpoints that open a connection to a real external service (IMAP/SMTP
 // servers, Gmail/Outlook OAuth + sync). Harmless local routes — listing or
 // deleting mailbox rows — stay available inside the sandbox.
-function reachesExternalService(path: string): boolean {
+function reachesExternalService(path: string, method: string): boolean {
   return (
+    // A bank "folder" connection reads and moves files in any directory of the
+    // container; reading the current (empty) state stays available.
+    (path.startsWith('/api/bank/connection') && method !== 'GET') ||
     path === '/api/auth/imap/connect' ||
     path.startsWith('/api/auth/gmail/') ||
     path.startsWith('/api/auth/outlook/') ||
@@ -40,8 +43,9 @@ function reachesExternalService(path: string): boolean {
 export default defineEventHandler(async (event) => {
   if (!isDemo()) return
 
-  const path = (event.path || '').split('?')[0]!
-  if (reachesExternalService(path)) {
+  // The router ignores trailing slashes, so the block list must too.
+  const path = (event.path || '').split('?')[0]!.replace(/\/+$/, '')
+  if (reachesExternalService(path, event.method)) {
     throw createError({ statusCode: 403, statusMessage: 'Disabled in the demo' })
   }
 

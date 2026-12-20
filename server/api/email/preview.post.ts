@@ -31,5 +31,12 @@ export default defineEventHandler(async (event) => {
     signatureHtml
   })
   setHeader(event, 'Content-Type', 'text/html; charset=utf-8')
+  // Only ever shown inside a sandboxed iframe; make sure it cannot run script
+  // on the app origin if it is opened directly.
+  setHeader(
+    event,
+    'Content-Security-Policy',
+    "sandbox; default-src 'none'; img-src * data:; style-src 'unsafe-inline'"
+  )
   return html
 })

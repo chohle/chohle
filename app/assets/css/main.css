@@ -18,3 +18,11 @@
   --radius-2xl: 0;
   --radius-3xl: 0;
 }
+
+/* Wrapper for sanitized inbound email HTML (v-html). `contain` makes this box
+   the containing block for anything the message positions, so an inline
+   `position: fixed` overlay cannot cover the app around it. */
+.inbound-html {
+  contain: content;
+  overflow-wrap: anywhere;
+}

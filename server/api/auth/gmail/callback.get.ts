@@ -24,18 +24,16 @@ interface UserinfoResponse {
 
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
-  const session = (await getUserSession(event)) as {
-    gmailPending?: {
-      clientId: string
-      clientSecret: string
-      verifier: string
-      state: string
-      label: string
-      redirectUri: string
-    }
-  }
-
-  const pending = session.gmailPending
+  // Read and clear the pending state in one step, even on failure, so a
+  // stale flow can't be re-used by replaying the callback URL.
+  const pending = await takeOAuthPending<{
+    clientId: string
+    clientSecret: string
+    verifier: string
+    state: string
+    label: string
+    redirectUri: string
+  }>(event, 'gmailPending')
   if (!pending) {
     throw createError({ statusCode: 400, statusMessage: 'no pending Gmail flow' })
   }
@@ -44,10 +42,6 @@ export default defineEventHandler(async (event) => {
   const code = String(q.code ?? '').trim()
   const returnedState = String(q.state ?? '').trim()
   const error = String(q.error ?? '').trim()
-
-  // Always clear the pending state, even on failure, so a stale flow
-  // can't be re-used by replaying the callback URL.
-  await setUserSession(event, { gmailPending: undefined })
 
   if (error) {
     return sendRedirect(

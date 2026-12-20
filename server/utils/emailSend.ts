@@ -6,8 +6,13 @@ import type { Database } from 'better-sqlite3'
 
 // From header for outbound mail. Falls back to a Mailpit-safe local address
 // when no sender email is configured in Billing.
-export function senderFromAddress(sender: { name: string; email: string | null }): string {
-  return `${sender.name} <${sender.email ?? 'no-reply@chohle.local'}>`
+// Returned as an address object so nodemailer does the quoting: a comma or
+// angle bracket in the sender name can't turn into extra addresses.
+export function senderFromAddress(sender: { name: string; email: string | null }): {
+  name: string
+  address: string
+} {
+  return { name: sender.name, address: sender.email ?? 'no-reply@chohle.local' }
 }
 
 // Resolve an optional signature id (from an untyped request body) to its

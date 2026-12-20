@@ -3,5 +3,19 @@
 # on its own — nothing else to configure.
 {$DOMAIN} {
 	encode zstd gzip
+
+	# Largest upload the app accepts is 25 MB; refuse anything bigger before it
+	# is buffered in the app's memory.
+	request_body {
+		max_size 30MB
+	}
+
+	header {
+		# Browsers remember to use HTTPS for a year. The app itself sets the
+		# other security headers (nosniff, framing, CSP, referrer policy).
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
 	reverse_proxy app:3000
 }

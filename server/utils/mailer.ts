@@ -73,6 +73,9 @@ export function getMailer(): Transporter {
     host: smtp.host,
     port,
     secure,
+    // With a real account, never fall back to plain text if STARTTLS is
+    // stripped on the way: credentials and invoices would go out unencrypted.
+    ...(smtp.user && !secure ? { requireTLS: true } : {}),
     // Only attach auth when credentials are set, so the no-auth Mailpit dev
     // relay keeps working untouched. The user is the full mailbox address.
     ...(smtp.user ? { auth: { user: smtp.user, pass: smtp.pass } } : {})

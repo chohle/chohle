@@ -634,6 +634,7 @@
   "login": {
     "signIn": "Anmelden",
     "invalid": "Ungültiger Benutzername oder Passwort.",
+    "tooMany": "Zu viele Versuche. Warte kurz und versuche es erneut.",
     "welcome": "Melde dich in deinem Arbeitsbereich an"
   },
   "logoUpload": {

@@ -634,6 +634,7 @@
   "login": {
     "signIn": "Accedi",
     "invalid": "Nome utente o password non validi.",
+    "tooMany": "Troppi tentativi. Attendi un momento e riprova.",
     "welcome": "Accedi al tuo spazio di lavoro"
   },
   "logoUpload": {
