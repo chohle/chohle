@@ -52,7 +52,7 @@ Set, at minimum:
 | `DOMAIN`                                      | e.g. `app.example.com`: Caddy gets the cert for this                                      |
 | `CHOHLE_SECRET`                               | random 32+ chars (at-rest encryption key): `openssl rand -hex 32`                         |
 | `CHOHLE_SECRET_PREVIOUS`                      | only while rotating `CHOHLE_SECRET`, see [Mail sync](MAIL_SYNC.md#rotating-chohle_secret) |
-| `NUXT_SESSION_PASSWORD`                       | random 32+ chars (seals the session cookie)                                               |
+| `NUXT_APP_SECRET`                             | random 32+ chars (seals the session cookie)                                               |
 | `NUXT_ADMIN_USERNAME` / `NUXT_ADMIN_PASSWORD` | owner login                                                                               |
 | `CHOHLE_DEMO`                                 | `true` only if this is a public demo (see [Demo mode](DEMO_MODE.md))                      |
 
@@ -85,6 +85,11 @@ docker compose -f docker-compose.prod.yml up -d            # recreate the app
 Your data is untouched (it lives on the `appdata` volume). Pinning a version? Bump the
 tag in `docker-compose.prod.yml` first, then run the two commands above. Database
 migrations apply automatically on startup.
+
+Coming from a version that used `NUXT_SESSION_PASSWORD`? The session secret is now
+called `NUXT_APP_SECRET`. The image still reads the old name when the new one is unset,
+so nothing breaks, but rename it in `.env` when convenient. Everyone is signed out once
+after this update.
 
 ## Notes
 

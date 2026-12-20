@@ -104,8 +104,7 @@ const greeting = useState('dashboard-greeting', () => {
       :doc-title="$t('nav.dashboard')"
     >
       <template #title>
-        {{ greeting }}, <em class="page-overview__italic">{{ username }}</em
-        >.
+        {{ greeting }}, <em class="page-overview__italic">{{ username }}</em>.
       </template>
       <template #subtitle>{{ $t('dashboard.subtitle') }}</template>
       <template #actions>

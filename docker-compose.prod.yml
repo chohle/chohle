@@ -3,7 +3,7 @@
 # On the server:
 #   1. Point a DNS A record for your domain at this host's IP.
 #   2. cp .env.example .env  &&  edit it (DOMAIN, CHOHLE_SECRET,
-#      NUXT_SESSION_PASSWORD, admin creds, CHOHLE_DEMO).
+#      NUXT_APP_SECRET, admin creds, CHOHLE_DEMO).
 #   3. docker compose -f docker-compose.prod.yml up -d
 #
 # This pulls the published image; update later with `pull` + `up -d` (see
