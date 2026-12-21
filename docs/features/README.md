@@ -40,6 +40,7 @@ rounding, cantonal public holidays, and the QR-bill are first-class, not afterth
 | [Tax export](tax-export.md)               | Year-end ZIP: Erfolgsrechnung + receipts + Treuhänder CSV   |
 | [Business profile](business-profile.md)   | Sender identity, banking (QR-IBAN), logo, templates, locale |
 | [AI assistant](assistant.md) _(optional)_ | Local LLM that drafts customers, invoices, and quotes       |
+| [MCP server](mcp.md) _(optional)_         | Let Claude or another MCP client work with your books       |
 
 > **Single owner**: there is one login; everything is private and stored locally under
 > `data/`.

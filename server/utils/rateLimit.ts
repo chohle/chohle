@@ -36,6 +36,8 @@ export const RATE_LIMIT_RULES = {
   login: { name: 'login', limit: 10, windowMs: MINUTE },
   // Password change, mailbox connect and the OAuth round trips.
   auth: { name: 'auth', limit: 30, windowMs: MINUTE },
+  // An agent working through a task makes many small calls.
+  mcp: { name: 'mcp', limit: 120, windowMs: MINUTE },
   // Each message is a model call.
   assistant: { name: 'assistant', limit: 30, windowMs: MINUTE },
   // Invoices, quotes and reminders going out by email.
@@ -76,6 +78,7 @@ export function rateLimitRuleFor(method: string, rawPath: string): RateLimitRule
   const read = method === 'GET' || method === 'HEAD' || method === 'OPTIONS'
 
   if (path === '/api/auth/login') return RATE_LIMIT_RULES.login
+  if (path === '/mcp') return RATE_LIMIT_RULES.mcp
   if (path.startsWith('/api/auth/')) return RATE_LIMIT_RULES.auth
   if (read) return RATE_LIMIT_RULES.read
   if (path.startsWith('/api/assistant/')) return RATE_LIMIT_RULES.assistant

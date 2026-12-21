@@ -34,6 +34,9 @@ function reachesExternalService(path: string, method: string): boolean {
     // container; reading the current (empty) state stays available.
     (path.startsWith('/api/bank/connection') && method !== 'GET') ||
     path === '/api/auth/imap/connect' ||
+    // No access tokens, and no MCP endpoint, on a public demo.
+    path === '/mcp' ||
+    path.startsWith('/api/mcp/') ||
     path.startsWith('/api/auth/gmail/') ||
     path.startsWith('/api/auth/outlook/') ||
     // The assistant drives an external LLM; never let a public demo visitor

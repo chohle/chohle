@@ -7,6 +7,9 @@ data leaves your server.
 
 It is **off by default**. Turn it on only if you want it.
 
+Prefer to use Claude or another assistant you already have, without hosting a
+model? See the [MCP server](mcp.md).
+
 ## What it can and cannot do
 
 - **Read**: customers, invoices, quotes, articles, signatures, expenses,
