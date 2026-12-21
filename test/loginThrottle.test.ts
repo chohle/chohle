@@ -43,7 +43,9 @@ describe('secret guard', () => {
   it('flags the .env.example placeholders only', () => {
     expect(isPlaceholderSecret('change-me')).toBe(true)
     expect(isPlaceholderSecret('change-me-to-a-long-random-string')).toBe(true)
+    expect(isPlaceholderSecret(' Change-Me ')).toBe(true)
     expect(isPlaceholderSecret('Kq3vX0m9o1b7c2R8t5y4u6i0p1a2s3d4')).toBe(false)
+    expect(isPlaceholderSecret('change-me-9f3a1c77e0b2468d')).toBe(false)
   })
 })
 
@@ -70,5 +72,10 @@ describe('reminder template', () => {
       '<p>Hi A &amp; B &lt;b&gt;GmbH&lt;/b&gt;</p>'
     )
     expect(renderTemplate('Reminder for {customer}', ctx)).toBe('Reminder for A & B <b>GmbH</b>')
+  })
+  it('does not read stored values as replacement patterns', () => {
+    const odd = { ...ctx, customerName: 'Shop $<5 $& $1' }
+    expect(renderTemplate('Hi {customer}', odd, { html: true })).toBe('Hi Shop $&lt;5 $&amp; $1')
+    expect(renderTemplate('Hi {customer}', odd)).toBe('Hi Shop $<5 $& $1')
   })
 })

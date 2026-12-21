@@ -58,12 +58,16 @@ export default defineEventHandler(async (event) => {
   const redacted = JSON.stringify(redact(actions))
 
   try {
-    const result = commitActions(db, actions)
-    db.prepare(
-      `INSERT INTO assistant_audit (username, prompt, proposed_actions, result, status)
-       VALUES (?, ?, ?, ?, 'committed')`
-    ).run(username, auditPrompt, redacted, JSON.stringify(result))
-    return result
+    // One transaction: the changes and their audit row are saved together or
+    // not at all (commitActions' own transaction nests as a savepoint).
+    return db.transaction(() => {
+      const result = commitActions(db, actions)
+      db.prepare(
+        `INSERT INTO assistant_audit (username, prompt, proposed_actions, result, status)
+         VALUES (?, ?, ?, ?, 'committed')`
+      ).run(username, auditPrompt, redacted, JSON.stringify(result))
+      return result
+    })()
   } catch (err) {
     // Best-effort failure record (the data transaction already rolled back).
     try {

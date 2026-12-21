@@ -2,14 +2,23 @@
 // one. Each session therefore carries a fingerprint of the password hash it
 // was created under; once the password changes, older cookies are dropped
 // here and the request continues unauthenticated.
+import type { H3Event } from 'h3'
 import { passwordVersion } from '~~/server/utils/sessionVersion'
+
+// Loading a session for a request that carries none would hand every
+// anonymous visitor a fresh cookie, so look first: in exactly the two places
+// the session loader reads from, with the same cookie parser it uses.
+function carriesSession(event: H3Event): boolean {
+  const name = String(useRuntimeConfig(event).session?.name || 'nuxt-auth-session')
+  return !!getCookie(event, name) || !!getHeader(event, `x-${name.toLowerCase()}-session`)
+}
 
 export default defineEventHandler(async (event) => {
   // The demo signs every visitor in as a guest with no owner password.
   if (isDemo()) return
   const path = event.path || ''
   if (path.startsWith('/_nuxt/') || path.startsWith('/__nuxt')) return
-  if (!(getHeader(event, 'cookie') || '').includes('nuxt-auth-session=')) return
+  if (!carriesSession(event)) return
 
   const session = await getUserSession(event)
   if (!session?.user) return

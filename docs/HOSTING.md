@@ -90,6 +90,12 @@ Your data is untouched (it lives on the `appdata` volume). Pinning a version? Bu
 tag in `docker-compose.prod.yml` first, then run the two commands above. Database
 migrations apply automatically on startup.
 
+The `Caddyfile` is a file on your host, not part of the image, so pulling a new image
+does not change it. When a release changes it (the upload size limit and the HSTS
+header were added this way), copy the new `Caddyfile` over yours and run
+`docker compose -f docker-compose.prod.yml restart caddy`. Check with
+`curl -sI https://your-domain | grep -i strict-transport-security`.
+
 Coming from a version that used `NUXT_SESSION_PASSWORD`? The session secret is now
 called `NUXT_APP_SECRET`. The image still reads the old name when the new one is unset,
 so nothing breaks, but rename it in `.env` when convenient. Everyone is signed out once
