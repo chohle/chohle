@@ -656,7 +656,10 @@
     "invalid": "Invalid username or password.",
     "tooMany": "Too many attempts. Wait a moment and try again.",
     "welcome": "Sign in to your workspace",
-    "username": "Username or email"
+    "username": "Username or email",
+    "code": "Code from your authenticator app",
+    "codeHelp": "Or one of your recovery codes.",
+    "invalidCode": "That code is not right."
   },
   "logoUpload": {
     "upload": "Upload logo",
@@ -1048,6 +1051,38 @@
     "memberText": "Customers, quotes, invoices, articles and projects, including sending them by email. No access to the company's finances, the settings or other users.",
     "saveFailed": "That did not work",
     "loadFailed": "Could not load the team.",
+    "retry": "Try again",
+    "has2fa": "Two-factor on",
+    "reset2fa": "Reset two-factor",
+    "securityTitle": "Security",
+    "require2fa": "Require two-factor sign-in for everyone",
+    "require2faText": "Everyone has to set up an authenticator app before they can do anything else, new users right after choosing their password. Set it up for your own account first."
+  },
+  "twoFactor": {
+    "title": "Two-factor sign-in",
+    "intro": "Sign in with your password and a code from an authenticator app on your phone. A stolen password alone is then not enough.",
+    "start": "Set up",
+    "unavailable": "Two-factor sign-in needs CHOHLE_SECRET to be set on the server.",
+    "scan": "Scan this code with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, Aegis and others).",
+    "orType": "Or type this key into the app:",
+    "code": "Code from the app",
+    "confirm": "Turn on",
+    "codesTitle": "Save your recovery codes",
+    "codesText": "Each of these codes lets you sign in once if you lose your phone. They are not shown again. Keep them somewhere safe, not on the same phone.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Could not copy",
+    "saved": "I have saved them",
+    "on": "Two-factor sign-in is on",
+    "codesLeft": "Recovery codes left: {count}",
+    "requiredHere": "It is required in this workspace and cannot be switched off.",
+    "passwordToDisable": "Your password, to switch it off",
+    "disable": "Switch off",
+    "disabled": "Two-factor sign-in is off",
+    "mustTitle": "Set up two-factor sign-in to continue",
+    "mustText": "This workspace requires it. Everything else is locked until it is set up.",
+    "failed": "That did not work",
+    "loadFailed": "The state of two-factor sign-in could not be loaded.",
     "retry": "Try again"
   }
 }

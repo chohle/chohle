@@ -12,7 +12,7 @@ import {
   updateUser,
   userForInvite
 } from '../server/utils/users'
-import { mayOpenPage, memberMayCallApi } from '../shared/permissions'
+import { mayOpenPage, memberMayCallApi, setupOnlyApi } from '../shared/permissions'
 
 let db: Database.Database
 
@@ -207,6 +207,37 @@ describe('what a member may reach', () => {
   it('keeps reminders with the admin although invoices are open', () => {
     expect(memberMayCallApi('POST', '/api/invoices/7/remind')).toBe(false)
     expect(memberMayCallApi('POST', '/api/invoices/7/remind/?preview=1')).toBe(false)
+  })
+
+  it('lets a member manage their own two-factor sign-in', () => {
+    expect(memberMayCallApi('GET', '/api/auth/2fa')).toBe(true)
+    expect(memberMayCallApi('POST', '/api/auth/2fa/enable')).toBe(true)
+    expect(memberMayCallApi('DELETE', '/api/team/users/1/2fa')).toBe(false)
+    expect(memberMayCallApi('GET', '/api/auth/2fax')).toBe(false)
+  })
+
+  it('leaves an account that owes the two-factor setup nothing but the setup', () => {
+    for (const path of [
+      '/api/auth/2fa',
+      '/api/auth/2fa/',
+      '/api/auth/2fa/setup?x=1',
+      '/api/auth/2fa/enable',
+      '/api/_auth/session',
+      '/api/locale',
+      '/api/_nuxt_icon/lucide.json'
+    ]) {
+      expect(setupOnlyApi(path), path).toBe(true)
+    }
+    for (const path of [
+      '/api/invoices',
+      '/api/auth/change-password',
+      '/api/auth/2fax',
+      '/api/locales',
+      '/api/team',
+      '/api/customers?next=/api/auth/2fa'
+    ]) {
+      expect(setupOnlyApi(path), path).toBe(false)
+    }
   })
 
   it('applies the same split to pages', () => {

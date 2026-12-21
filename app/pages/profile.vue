@@ -2,6 +2,7 @@
 const { t } = useI18n()
 const { user } = useUserSession()
 const toast = useToast()
+const isDemo = !!useRuntimeConfig().public.demo
 
 const form = reactive({ current: '', next: '', confirm: '' })
 const error = ref('')
@@ -51,6 +52,8 @@ async function changePassword() {
         <UInput :model-value="user?.username" disabled class="w-full" />
       </UFormField>
     </UiCard>
+
+    <ProfileTwoFactor v-if="!isDemo" />
 
     <UiSectionLabel>{{ $t('profile.changePassword') }}</UiSectionLabel>
 

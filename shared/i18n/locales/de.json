@@ -656,7 +656,10 @@
     "invalid": "Ungültiger Benutzername oder Passwort.",
     "tooMany": "Zu viele Versuche. Warte kurz und versuche es erneut.",
     "welcome": "Melde dich in deinem Arbeitsbereich an",
-    "username": "Benutzername oder E-Mail"
+    "username": "Benutzername oder E-Mail",
+    "code": "Code aus deiner Authenticator-App",
+    "codeHelp": "Oder einer deiner Wiederherstellungscodes.",
+    "invalidCode": "Dieser Code stimmt nicht."
   },
   "logoUpload": {
     "upload": "Logo hochladen",
@@ -1048,6 +1051,38 @@
     "memberText": "Kunden, Offerten, Rechnungen, Artikel und Projekte, inklusive Versand per E-Mail. Kein Zugriff auf die Finanzen der Firma, die Einstellungen oder andere Benutzer.",
     "saveFailed": "Das hat nicht geklappt",
     "loadFailed": "Das Team konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "has2fa": "Zwei-Faktor aktiv",
+    "reset2fa": "Zwei-Faktor zurücksetzen",
+    "securityTitle": "Sicherheit",
+    "require2fa": "Zwei-Faktor-Anmeldung für alle verlangen",
+    "require2faText": "Alle müssen eine Authenticator-App einrichten, bevor sie etwas anderes tun können, neue Benutzer direkt nach der Wahl ihres Passworts. Richte sie zuerst für dein eigenes Konto ein."
+  },
+  "twoFactor": {
+    "title": "Zwei-Faktor-Anmeldung",
+    "intro": "Melde dich mit deinem Passwort und einem Code aus einer Authenticator-App auf deinem Handy an. Ein gestohlenes Passwort allein reicht dann nicht mehr.",
+    "start": "Einrichten",
+    "unavailable": "Für die Zwei-Faktor-Anmeldung muss auf dem Server CHOHLE_SECRET gesetzt sein.",
+    "scan": "Scanne diesen Code mit einer Authenticator-App (Google Authenticator, Microsoft Authenticator, 1Password, Aegis und andere).",
+    "orType": "Oder gib diesen Schlüssel in der App ein:",
+    "code": "Code aus der App",
+    "confirm": "Einschalten",
+    "codesTitle": "Speichere deine Wiederherstellungscodes",
+    "codesText": "Mit jedem dieser Codes kannst du dich einmal anmelden, falls du dein Handy verlierst. Sie werden nicht noch einmal angezeigt. Bewahre sie sicher auf, nicht auf demselben Handy.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "saved": "Ich habe sie gespeichert",
+    "on": "Die Zwei-Faktor-Anmeldung ist aktiv",
+    "codesLeft": "Verbleibende Wiederherstellungscodes: {count}",
+    "requiredHere": "Sie ist in diesem Arbeitsbereich vorgeschrieben und kann nicht ausgeschaltet werden.",
+    "passwordToDisable": "Dein Passwort, um sie auszuschalten",
+    "disable": "Ausschalten",
+    "disabled": "Die Zwei-Faktor-Anmeldung ist aus",
+    "mustTitle": "Richte die Zwei-Faktor-Anmeldung ein, um weiterzumachen",
+    "mustText": "Dieser Arbeitsbereich verlangt sie. Alles andere ist gesperrt, bis sie eingerichtet ist.",
+    "failed": "Das hat nicht geklappt",
+    "loadFailed": "Der Stand der Zwei-Faktor-Anmeldung konnte nicht geladen werden.",
     "retry": "Erneut versuchen"
   }
 }

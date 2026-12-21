@@ -62,5 +62,5 @@ without deleting them.
   in lists, in the search and when a project is opened by its address.
 - The account from `.env` is only created in an empty workspace. A first admin
   that was removed does not come back on the next start.
-- Two-factor sign-in and sign-in with Google or Microsoft are not part of this
-  yet.
+- An admin can require [two-factor sign-in](two-factor.md) for everyone.
+- Sign-in with Google or Microsoft is not part of this yet.

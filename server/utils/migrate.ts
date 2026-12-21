@@ -962,6 +962,26 @@ const migrations: Migration[] = [
       );
       INSERT INTO workspace (id, team_enabled) VALUES (1, 0);
     `
+  },
+  {
+    name: '0052_two_factor',
+    // Two-factor sign-in with an authenticator app. The shared secret is
+    // encrypted at rest (it is as good as a password). `totp_enabled` turns on
+    // only after the user proved the app works; `totp_last_step` remembers the
+    // last code used so it cannot be replayed. Recovery codes are stored hashed
+    // and deleted when used. `require_2fa` makes it mandatory for everyone.
+    up: `
+      ALTER TABLE users ADD COLUMN totp_secret_enc TEXT;
+      ALTER TABLE users ADD COLUMN totp_enabled INTEGER NOT NULL DEFAULT 0 CHECK (totp_enabled IN (0, 1));
+      ALTER TABLE users ADD COLUMN totp_last_step INTEGER NOT NULL DEFAULT 0;
+      CREATE TABLE user_recovery_codes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        code_hash TEXT NOT NULL
+      );
+      CREATE INDEX idx_user_recovery_codes_user ON user_recovery_codes (user_id);
+      ALTER TABLE workspace ADD COLUMN require_2fa INTEGER NOT NULL DEFAULT 0 CHECK (require_2fa IN (0, 1));
+    `
   }
 ]
 

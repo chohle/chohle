@@ -7,6 +7,7 @@ import {
 } from '~~/server/utils/loginThrottle'
 import { sessionUserOf } from '~~/server/utils/sessionUser'
 import { passwordVersion } from '~~/server/utils/sessionVersion'
+import { checkTwoFactor, twoFactorEnabled } from '~~/server/utils/twoFactor'
 import { maySignIn } from '~~/server/utils/users'
 import type { Role } from '~~/shared/permissions'
 
@@ -56,6 +57,27 @@ export default defineEventHandler(async (event) => {
   if (!user || !user.password_hash || !passwordOk || !maySignIn(db, user)) {
     recordLoginFailure(client)
     throw createError({ statusCode: 401, statusMessage: 'Invalid credentials' })
+  }
+
+  // Second step. A right password without a code is not a failed attempt; the
+  // page asks for the code and sends both again. A wrong code is one.
+  if (twoFactorEnabled(db, user.id)) {
+    const code = body?.code
+    if (typeof code !== 'string' || !code.trim()) {
+      throw createError({
+        statusCode: 401,
+        statusMessage: 'Code required',
+        data: { needsCode: true }
+      })
+    }
+    if (!checkTwoFactor(db, user.id, code)) {
+      recordLoginFailure(client)
+      throw createError({
+        statusCode: 401,
+        statusMessage: 'Invalid code',
+        data: { needsCode: true }
+      })
+    }
   }
 
   clearLoginFailures(client)

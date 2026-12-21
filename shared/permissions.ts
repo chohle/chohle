@@ -39,6 +39,7 @@ const MEMBER_API: ApiRule[] = [
   { path: /^\/api\/invite\/[^/]+$/ },
   // The member's own account.
   { path: /^\/api\/auth\/change-password$/ },
+  { path: /^\/api\/auth\/2fa(\/|$)/ },
   { path: /^\/api\/locale$/ },
   { path: /^\/api\/_auth\// },
   // Icons the interface loads on demand.
@@ -71,6 +72,14 @@ export function memberMayCallApi(method: string, path: string): boolean {
   const m = method.toUpperCase()
   return MEMBER_API.some((rule) => rule.path.test(p) && (!rule.methods || rule.methods.includes(m)))
 }
+
+/** All an account may call while it still owes the two-factor setup. */
+export function setupOnlyApi(path: string): boolean {
+  return /^\/api\/(auth\/2fa(\/|$)|_auth\/|_nuxt_icon\/|locale$)/.test(clean(path))
+}
+
+/** The page on which two-factor sign-in is set up. */
+export const TWO_FACTOR_PAGE = '/profile'
 
 export function memberMayOpenPage(path: string): boolean {
   const first = clean(path).split('/')[1] ?? ''

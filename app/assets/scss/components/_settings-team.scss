@@ -100,6 +100,13 @@
     gap: 0.4rem;
   }
 
+  &__switch {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 600;
+  }
+
   &__form {
     display: flex;
     flex-wrap: wrap;
