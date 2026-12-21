@@ -56,9 +56,12 @@ const PROC_STAGES: Stage[] = ['need', 'requested', 'received', 'accepted']
 const { t } = useI18n()
 const toast = useToast()
 
-const { data: project, refresh: refreshProject } = await useFetch<ProjectDetail>(
-  `/api/projects/${props.id}`
-)
+const {
+  data: project,
+  error: projectError,
+  refresh: refreshProject
+} = await useFetch<ProjectDetail>(`/api/projects/${props.id}`)
+useFound(project, projectError)
 useHead({ title: () => project.value?.customer_name || project.value?.name })
 const { data: emails, refresh: refreshEmails } = await useFetch<{ rows: ProjectEmail[] }>(
   `/api/projects/${props.id}/emails`,
