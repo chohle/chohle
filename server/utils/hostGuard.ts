@@ -67,7 +67,7 @@ export function isBlockedAddress(ip: string): boolean {
   return false
 }
 
-export function privateHostsAllowed(): boolean {
+function privateHostsAllowed(): boolean {
   const v = process.env.IMAP_ALLOW_PRIVATE_HOSTS
   return v === '1' || v === 'true'
 }

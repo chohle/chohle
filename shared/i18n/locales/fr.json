@@ -144,7 +144,6 @@
     "accept": "Marquer accepté",
     "decline": "Marquer refusé",
     "send": "Envoyer",
-    "sentAt": "Envoyé",
     "acceptedAt": "Accepté le {date}",
     "declinedAt": "Refusé le {date}",
     "expiredHint": "Validité expirée le {date}",
@@ -192,7 +191,6 @@
     "docActionFailed": "Le document n'a pas pu être mis à jour"
   },
   "pipeline": {
-    "title": "Pipeline",
     "subtitle": "Déplacez les projets entre les étapes. {total} de valeur potentielle sur {count} projets.",
     "newProject": "Nouveau projet",
     "addProject": "Ajouter un projet",
@@ -317,9 +315,7 @@
     "language": "Langue",
     "logout": "Déconnexion"
   },
-  "topbar": {
-    "newInvoice": "Nouvelle facture"
-  },
+  "topbar": {},
   "sidebar": {
     "collapse": "Réduire",
     "expand": "Déplier"
@@ -439,17 +435,12 @@
     "income": "Revenus",
     "expenses": "Dépenses",
     "net": "Net",
-    "expected": "Attendu",
     "outstanding": "CHF {amount} en attente",
-    "fromInvoices": "dont CHF {amount} de factures",
-    "trend": "Tendance sur 6 mois",
     "cashflow": "Trésorerie {year}",
     "recurring": "Revenus récurrents ce mois-ci",
     "noIncomeTitle": "Aucune source de revenu",
     "noIncomeText": "Ajoutez un emploi sur la page Revenus pour suivre les paiements récurrents.",
     "pays": "Paye le {date}",
-    "received": "Reçu",
-    "pending": "En attente",
     "kpiFromCustomers": "Des clients",
     "kpiExpected": "Attendu ce mois",
     "kpiExpensesOut": "Dépenses sorties",
@@ -553,8 +544,6 @@
     "address": "Adresse",
     "language": "Langue",
     "newInvoice": "Nouvelle facture",
-    "noInvoicesTitle": "Aucune facture",
-    "noInvoicesText": "Créez la première facture pour ce client.",
     "kpiTotalBilled": "Total facturé",
     "kpiPaid": "Payé",
     "projectsTab": "Projets",
@@ -580,9 +569,7 @@
     "emptyText": "Ajoutez des postes réutilisables à placer sur les factures.",
     "colUnit": "Unité",
     "colPrice": "Prix",
-    "namePlaceholder": "p. ex. travaux de maintenance",
     "unit": "Unité",
-    "unitPlaceholder": "Heures, Forfait, ...",
     "price": "Prix (CHF)",
     "mwstPercent": "TVA %",
     "chargeMwst": "Facturer la TVA"
@@ -594,11 +581,9 @@
     "emptyTitle": "Aucune catégorie",
     "emptyText": "Créez des catégories pour organiser vos dépenses et revenus.",
     "newCategory": "Nouvelle catégorie",
-    "namePlaceholder": "p. ex. Alimentation",
     "typeExpense": "Dépense",
     "typeIncome": "Revenu",
     "icon": "Icône",
-    "color": "Couleur",
     "nothingHere": "Rien ici pour l'instant."
   },
   "languages": {
@@ -706,8 +691,7 @@
     "uploadFailed": "Échec du téléversement de l'image."
   },
   "email": {
-    "subject": "Facture {number}",
-    "body": "Bonjour {customer}\n\nveuillez trouver ci-joint la facture {number}, payable jusqu'au {due}.\n\nMeilleures salutations\n{sender}"
+    "subject": "Facture {number}"
   },
   "quoteDoc": {
     "quote": "Devis",
@@ -944,13 +928,11 @@
     "vatOutput": "TVA collectée",
     "vatInput": "Impôt préalable",
     "vatNet": "Solde",
-    "missing": "{n} dépense(s) sans justificatif",
     "allReceipts": "Chaque dépense a un justificatif ou est marquée «sans justificatif»",
     "download": "Télécharger le ZIP",
     "bundleHint": "Compte de résultat (PDF), journal CSV et tous les justificatifs.",
     "expenseVat": "TVA %",
     "expenseVatHint": "Pour l'impôt préalable dans l'export. Laissez 0 si incertain.",
-    "fixReceipts": "Ajouter les justificatifs",
     "blockedHint": "Ajoutez tous les justificatifs avant d'exporter.",
     "addReceipt": "Justificatif",
     "receiptsSection": "Justificatifs",

@@ -14,8 +14,6 @@ server, no subscription.
 ![Nuxt](https://img.shields.io/badge/Nuxt-4-00DC82?logo=nuxt&logoColor=white)
 ![Made for Switzerland](https://img.shields.io/badge/made%20for-Switzerland%20%F0%9F%87%A8%F0%9F%87%AD-red)
 
-<!-- TODO: add a screenshot of the dashboard once the UI is further along -->
-
 </div>
 
 ---
@@ -69,10 +67,14 @@ chohle runs in Docker, so you don't need Node or Yarn on your host. The
 | [Hosting](docs/HOSTING.md)                     | _Optional_: putting it online (VPS + Docker + Caddy)         |
 | [Demo mode](docs/DEMO_MODE.md)                 | _Optional_: public per-visitor sandbox (`CHOHLE_DEMO`)       |
 | [Commit convention](docs/COMMIT_CONVENTION.md) | Commit message format                                        |
+| [Contributing](docs/CONTRIBUTING.md)           | How to propose and send a change                             |
+| [Code of conduct](docs/CODE_OF_CONDUCT.md)     | How we treat each other                                      |
+| [Security](docs/SECURITY.md)                   | Reporting a vulnerability                                    |
+| [Changelog](docs/CHANGELOG.md)                 | What changed in each release                                 |
 
 ## Contributing
 
-Contributions are welcome. Please read the [contributing guide](CONTRIBUTING.md) and open
+Contributions are welcome. Please read the [contributing guide](docs/CONTRIBUTING.md) and open
 an issue to discuss your idea before sending a pull request.
 
 ## License

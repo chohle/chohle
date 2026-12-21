@@ -3,6 +3,8 @@
 // accidental call surfaces as a clear test failure instead of an
 // undefined-function crash.
 
+import { readFileSync } from 'node:fs'
+import { parseEnv } from 'node:util'
 import { vi } from 'vitest'
 import { createError } from 'h3'
 
@@ -17,6 +19,6 @@ const defaultFetch = vi.fn(async () => {
 })
 vi.stubGlobal('$fetch', defaultFetch)
 
-// outlookSync.ts encrypts/decrypts via CHOHLE_SECRET. Set a deterministic
-// value so encrypt+decrypt round-trips work in tests.
-process.env.CHOHLE_SECRET ??= 'test-secret-for-vitest-runs-only'
+// Settings the code under test reads from the environment. They replace
+// whatever the shell or a dev container already set: fixtures depend on them.
+Object.assign(process.env, parseEnv(readFileSync('.env.test', 'utf8')))

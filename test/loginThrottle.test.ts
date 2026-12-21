@@ -40,7 +40,7 @@ describe('login throttle', () => {
 })
 
 describe('secret guard', () => {
-  it('flags the .env.example placeholders only', () => {
+  it('flags the .env.sample placeholders only', () => {
     expect(isPlaceholderSecret('change-me')).toBe(true)
     expect(isPlaceholderSecret('change-me-to-a-long-random-string')).toBe(true)
     expect(isPlaceholderSecret(' Change-Me ')).toBe(true)

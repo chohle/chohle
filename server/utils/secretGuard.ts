@@ -1,4 +1,4 @@
-// The values that ship in .env.example and must never reach production. Whole
+// The values that ship in .env.sample and must never reach production. Whole
 // values only: a real secret that merely starts with "change-me" is fine.
 export const PLACEHOLDER_PASSWORD = 'change-me'
 const PLACEHOLDERS = new Set([PLACEHOLDER_PASSWORD, 'change-me-to-a-long-random-string'])

@@ -1,7 +1,7 @@
 name: Release
 
 # release-please watches conventional commits on main and maintains a "release
-# PR" that bumps the version and CHANGELOG.md. Merging that PR tags the release,
+# PR" that bumps the version and docs/CHANGELOG.md. Merging that PR tags the release,
 # which (in the same run) builds and publishes the multi-arch image to GHCR.
 on:
   push:

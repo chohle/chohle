@@ -88,7 +88,6 @@
     "accept": "Mark accepted",
     "decline": "Mark declined",
     "send": "Send",
-    "sentAt": "Sent",
     "acceptedAt": "Accepted on {date}",
     "declinedAt": "Declined on {date}",
     "expiredHint": "Validity passed {date}",
@@ -136,7 +135,6 @@
     "docActionFailed": "Could not update the document"
   },
   "pipeline": {
-    "title": "Pipeline",
     "subtitle": "Drag projects across stages. {total} potential value across {count} projects.",
     "newProject": "New project",
     "addProject": "Add project",
@@ -317,9 +315,7 @@
     "language": "Language",
     "logout": "Log out"
   },
-  "topbar": {
-    "newInvoice": "New invoice"
-  },
+  "topbar": {},
   "sidebar": {
     "collapse": "Collapse",
     "expand": "Expand"
@@ -439,17 +435,12 @@
     "income": "Income",
     "expenses": "Expenses",
     "net": "Net",
-    "expected": "Expected",
     "outstanding": "CHF {amount} outstanding",
-    "fromInvoices": "incl. CHF {amount} from invoices",
-    "trend": "6-month trend",
     "cashflow": "Cashflow {year}",
     "recurring": "Recurring income this month",
     "noIncomeTitle": "No income sources yet",
     "noIncomeText": "Add a job on the Income page to track recurring pay.",
     "pays": "Pays {date}",
-    "received": "Received",
-    "pending": "Pending",
     "kpiFromCustomers": "From customers",
     "kpiExpected": "Expected this month",
     "kpiExpensesOut": "Expenses out",
@@ -553,8 +544,6 @@
     "address": "Address",
     "language": "Language",
     "newInvoice": "New invoice",
-    "noInvoicesTitle": "No invoices yet",
-    "noInvoicesText": "Create the first invoice for this customer.",
     "kpiTotalBilled": "Total billed",
     "kpiPaid": "Paid",
     "projectsTab": "Projects",
@@ -580,9 +569,7 @@
     "emptyText": "Add reusable line items to drop onto invoices.",
     "colUnit": "Unit",
     "colPrice": "Price",
-    "namePlaceholder": "e.g. Maintenance work",
     "unit": "Unit",
-    "unitPlaceholder": "Hours, Flat rate, ...",
     "price": "Price (CHF)",
     "mwstPercent": "VAT %",
     "chargeMwst": "Charge VAT"
@@ -594,11 +581,9 @@
     "emptyTitle": "No categories",
     "emptyText": "Create categories to organize your expenses and income.",
     "newCategory": "New category",
-    "namePlaceholder": "e.g. Groceries",
     "typeExpense": "Expense",
     "typeIncome": "Income",
     "icon": "Icon",
-    "color": "Color",
     "nothingHere": "Nothing here yet."
   },
   "languages": {
@@ -706,8 +691,7 @@
     "uploadFailed": "Image upload failed."
   },
   "email": {
-    "subject": "Invoice {number}",
-    "body": "Dear {customer}\n\nPlease find attached invoice {number}, payable by {due}.\n\nKind regards\n{sender}"
+    "subject": "Invoice {number}"
   },
   "quoteDoc": {
     "quote": "Quote",
@@ -944,13 +928,11 @@
     "vatOutput": "Output",
     "vatInput": "Input",
     "vatNet": "Balance",
-    "missing": "{n} expense(s) are missing a receipt",
     "allReceipts": "Every expense has a receipt or is marked as not needing one",
     "download": "Download ZIP",
     "bundleHint": "P&L report (PDF), CSV journal and all receipts.",
     "expenseVat": "VAT %",
     "expenseVatHint": "For the tax export input VAT (Vorsteuer). Leave 0 if unsure.",
-    "fixReceipts": "Add the missing receipts",
     "blockedHint": "Add all receipts before exporting.",
     "addReceipt": "Receipt",
     "receiptsSection": "Receipts",

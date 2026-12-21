@@ -197,7 +197,7 @@ export function reserveDemoUpload(sid: string, bytes: number, limit: number): ((
 const ACTIVE_MS = 10 * 60 * 1000
 
 /** Bytes of uploaded files a sandbox holds. */
-export function demoUploadsSize(sid: string): number {
+function demoUploadsSize(sid: string): number {
   let total = 0
   const walk = (dir: string) => {
     if (!existsSync(dir)) return

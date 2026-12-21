@@ -4,7 +4,7 @@ chohle runs entirely in Docker for development: the Nuxt app plus a Mailpit mail
 
 ## Prerequisites
 
-- Docker and Docker Compose
+- Docker and Docker Compose 2.24 or newer (`docker compose version`)
 
 Node and Yarn run inside the container, so you do not need them on your host (though
 having them helps your editor's type-checking).
@@ -12,9 +12,11 @@ having them helps your editor's type-checking).
 ## Getting started
 
 ```bash
-cp .env.example .env
 docker compose up
 ```
+
+No configuration is needed: the compose file loads `.env.development`, which
+carries working development values.
 
 - App: http://localhost:3000
 - Mailpit web UI: http://localhost:8125 (SMTP on host port 1125)
@@ -24,7 +26,17 @@ The app hot-reloads on file changes. Source is bind-mounted into the container, 
 
 ## Environment variables
 
-Copy `.env.example` to `.env` and adjust. `.env` is gitignored.
+| File               | What it is for                                                  |
+| ------------------ | --------------------------------------------------------------- |
+| `.env.development` | Development defaults, loaded by `docker compose up`. Committed. |
+| `.env`             | Your own values. Not committed; wins over `.env.development`.   |
+| `.env.sample`      | Every setting, explained. The template for a production `.env`. |
+| `.env.demo`        | Template for a public demo instance.                            |
+| `.env.test`        | Environment of the unit tests, loaded by `test/setup.ts`.       |
+
+To change a setting locally (a real SMTP account, an LLM endpoint), put it in
+`.env`. For `yarn dev` on the host without Docker, copy `.env.development` to
+`.env` first, because Nuxt only reads `.env`.
 
 | Variable                           | Purpose                                               |
 | ---------------------------------- | ----------------------------------------------------- |

@@ -24,8 +24,8 @@ docker compose version
 git --version
 ```
 
-If `docker compose version` errors, your Docker is too old. Update Docker Desktop or
-install the Compose plugin.
+If `docker compose version` errors, or reports a version below 2.24, your Docker is too
+old. Update Docker Desktop or the Compose plugin.
 
 ## 2. Get the code
 
@@ -38,11 +38,11 @@ Every command from here on is run from inside this `chohle` folder.
 
 ## 3. Create your configuration
 
-chohle reads its settings from a `.env` file, which is not committed. Copy the example to
+chohle reads its settings from a `.env` file, which is not committed. Copy the sample to
 create your own:
 
 ```bash
-cp .env.example .env
+cp .env.sample .env
 ```
 
 Now open `.env` in an editor and set three values before first launch:
@@ -133,6 +133,6 @@ empty.
 ```bash
 git clone https://github.com/chohle/chohle.git
 cd chohle
-cp .env.example .env          # then set the admin + session secrets (step 3)
+cp .env.sample .env           # then set the admin + session secrets (step 3)
 docker compose up             # app on :3000, Mailpit on :8125
 ```

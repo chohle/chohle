@@ -29,7 +29,10 @@ scripts/shoot*.mjs
 # Local env files
 .env
 .env.*
-!.env.example
+!.env.sample
+!.env.development
+!.env.demo
+!.env.test
 
 
 # Yarn Berry

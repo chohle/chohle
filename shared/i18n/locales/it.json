@@ -144,7 +144,6 @@
     "accept": "Segna come accettata",
     "decline": "Segna come rifiutata",
     "send": "Invia",
-    "sentAt": "Inviata",
     "acceptedAt": "Accettata il {date}",
     "declinedAt": "Rifiutata il {date}",
     "expiredHint": "Validità scaduta il {date}",
@@ -192,7 +191,6 @@
     "docActionFailed": "Impossibile aggiornare il documento"
   },
   "pipeline": {
-    "title": "Pipeline",
     "subtitle": "Trascina i progetti tra le fasi. {total} di valore potenziale su {count} progetti.",
     "newProject": "Nuovo progetto",
     "addProject": "Aggiungi progetto",
@@ -317,9 +315,7 @@
     "language": "Lingua",
     "logout": "Esci"
   },
-  "topbar": {
-    "newInvoice": "Nuova fattura"
-  },
+  "topbar": {},
   "sidebar": {
     "collapse": "Riduci",
     "expand": "Espandi"
@@ -439,17 +435,12 @@
     "income": "Entrate",
     "expenses": "Spese",
     "net": "Netto",
-    "expected": "Previsto",
     "outstanding": "CHF {amount} in sospeso",
-    "fromInvoices": "di cui CHF {amount} da fatture",
-    "trend": "Andamento a 6 mesi",
     "cashflow": "Cashflow {year}",
     "recurring": "Entrate ricorrenti questo mese",
     "noIncomeTitle": "Nessuna fonte di reddito",
     "noIncomeText": "Aggiungi un lavoro nella pagina Entrate per tracciare i pagamenti ricorrenti.",
     "pays": "Paga il {date}",
-    "received": "Ricevuto",
-    "pending": "In sospeso",
     "kpiFromCustomers": "Dai clienti",
     "kpiExpected": "Atteso questo mese",
     "kpiExpensesOut": "Spese in uscita",
@@ -553,8 +544,6 @@
     "address": "Indirizzo",
     "language": "Lingua",
     "newInvoice": "Nuova fattura",
-    "noInvoicesTitle": "Nessuna fattura",
-    "noInvoicesText": "Crea la prima fattura per questo cliente.",
     "kpiTotalBilled": "Totale fatturato",
     "kpiPaid": "Pagato",
     "projectsTab": "Progetti",
@@ -580,9 +569,7 @@
     "emptyText": "Aggiungi voci riutilizzabili da inserire nelle fatture.",
     "colUnit": "Unità",
     "colPrice": "Prezzo",
-    "namePlaceholder": "es. lavori di manutenzione",
     "unit": "Unità",
-    "unitPlaceholder": "Ore, Forfait, ...",
     "price": "Prezzo (CHF)",
     "mwstPercent": "IVA %",
     "chargeMwst": "Addebitare l'IVA"
@@ -594,11 +581,9 @@
     "emptyTitle": "Nessuna categoria",
     "emptyText": "Crea categorie per organizzare le tue spese ed entrate.",
     "newCategory": "Nuova categoria",
-    "namePlaceholder": "es. Alimentari",
     "typeExpense": "Spesa",
     "typeIncome": "Entrata",
     "icon": "Icona",
-    "color": "Colore",
     "nothingHere": "Ancora niente qui."
   },
   "languages": {
@@ -706,8 +691,7 @@
     "uploadFailed": "Caricamento dell'immagine non riuscito."
   },
   "email": {
-    "subject": "Fattura {number}",
-    "body": "Buongiorno {customer}\n\nin allegato la fattura {number}, pagabile entro il {due}.\n\nCordiali saluti\n{sender}"
+    "subject": "Fattura {number}"
   },
   "quoteDoc": {
     "quote": "Offerta",
@@ -944,13 +928,11 @@
     "vatOutput": "IVA a debito",
     "vatInput": "IVA a credito",
     "vatNet": "Saldo",
-    "missing": "{n} spesa/e senza ricevuta",
     "allReceipts": "Ogni spesa ha una ricevuta o è segnata «senza ricevuta»",
     "download": "Scarica ZIP",
     "bundleHint": "Conto economico (PDF), giornale CSV e tutte le ricevute.",
     "expenseVat": "IVA %",
     "expenseVatHint": "Per l'IVA a credito nell'esportazione. Lascia 0 se incerto.",
-    "fixReceipts": "Aggiungi le ricevute",
     "blockedHint": "Aggiungi tutte le ricevute prima di esportare.",
     "addReceipt": "Ricevuta",
     "receiptsSection": "Ricevute",

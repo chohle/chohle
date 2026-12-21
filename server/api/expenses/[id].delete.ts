@@ -1,6 +1,3 @@
-import { rm } from 'node:fs/promises'
-import { join } from 'node:path'
-
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
 
@@ -10,9 +7,7 @@ export default defineEventHandler(async (event) => {
   const files = db.prepare('SELECT stored_name FROM attachments WHERE expense_id = ?').all(id) as {
     stored_name: string
   }[]
-  for (const f of files) {
-    await rm(join(uploadsDir(), f.stored_name), { force: true })
-  }
+  for (const f of files) await deleteUpload(f.stored_name)
 
   db.prepare('DELETE FROM expenses WHERE id = ?').run(id)
   return { ok: true }
