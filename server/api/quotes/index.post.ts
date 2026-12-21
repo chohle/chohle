@@ -5,7 +5,7 @@
 
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
-  const body = await readBody(event)
+  const body = await readObjectBody(event)
 
   const customerId = Number(body?.customerId)
   const projectId = body?.projectId == null ? null : Number(body.projectId)

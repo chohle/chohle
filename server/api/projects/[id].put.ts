@@ -48,7 +48,7 @@ export default defineEventHandler(async (event) => {
   await requireUserSession(event)
   const id = requireIdParam(event)
 
-  const body = await readBody<Body>(event)
+  const body = await readObjectBody<Body>(event)
   const db = useDb()
 
   const existing = db.prepare(`SELECT id, direction, stage FROM projects WHERE id = ?`).get(id) as

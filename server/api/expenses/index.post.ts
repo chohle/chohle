@@ -1,7 +1,7 @@
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
 
-  const e = parseExpense(await readBody(event))
+  const e = parseExpense(await readObjectBody(event))
   const { lastInsertRowid } = useDb()
     .prepare(
       `INSERT INTO expenses (title, amount_rappen, currency, date, category_id, vendor, notes, vat_rate)

@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
 
   const id = requireIdParam(event)
 
-  const { subject, message, signature_id } = await readBody(event)
+  const { subject, message, signature_id } = await readObjectBody(event)
   if (!subject?.trim() || !message?.trim()) {
     throw createError({ statusCode: 400, statusMessage: 'Subject and message are required' })
   }

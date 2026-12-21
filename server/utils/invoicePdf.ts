@@ -123,7 +123,8 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
     }
   }
 
-  const pdf = new PDFDocument({ size: 'A4', margin: 50 })
+  // Pages are buffered so the page count can be printed on each one at the end.
+  const pdf = new PDFDocument({ size: 'A4', margin: 50, bufferPages: true })
   const chunks: Buffer[] = []
   pdf.on('data', (c: Buffer) => chunks.push(c))
   const done = new Promise<Buffer>((resolve) => pdf.on('end', () => resolve(Buffer.concat(chunks))))
@@ -150,14 +151,10 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
       .text(sender.name || 'chohle', 50, 54)
   }
 
-  // Meta block (left): title + "Page 1 / 1", then a label/value table.
+  // Meta block (left): title (the page count is added beside it at the end),
+  // then a label/value table.
   const metaTop = 135
   pdf.font('Helvetica-Bold').fontSize(10).fillColor('#000').text(L.invoice, 50, metaTop)
-  pdf
-    .font('Helvetica')
-    .fontSize(9)
-    .fillColor('#888')
-    .text(L.page, 120, metaTop + 1)
   const metaRow = (label: string, value: string, ry: number) => {
     pdf
       .font('Helvetica')
@@ -225,19 +222,29 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
     { x: 415, w: 60, align: 'right' as const },
     { x: 475, w: 70, align: 'right' as const }
   ]
+  // The description wraps inside its column; the figures stay on the first line.
   const drawRow = (cells: string[], rowY: number) =>
     cells.forEach((v, idx) => {
       const col = cols[idx]!
-      pdf.text(v, col.x, rowY, { width: col.w, align: col.align, lineBreak: false })
+      pdf.text(v, col.x, rowY, { width: col.w, align: col.align, lineBreak: idx === 0 })
     })
 
-  pdf.fontSize(9).font('Helvetica-Bold')
-  drawRow([L.description, L.quantity, L.unit, L.price, L.amount], y)
-  y += 16
-  pdf.moveTo(50, y).lineTo(545, y).lineWidth(0.5).strokeColor('#000').stroke()
-  y += 6
+  // Rows may run down to here; past it the table continues on a new page.
+  const PAGE_BOTTOM = 770
+  const drawTableHeader = () => {
+    pdf.fontSize(9).font('Helvetica-Bold').fillColor('#000')
+    drawRow([L.description, L.quantity, L.unit, L.price, L.amount], y)
+    y += 16
+    pdf.moveTo(50, y).lineTo(545, y).lineWidth(0.5).strokeColor('#000').stroke()
+    y += 6
+    pdf.font('Helvetica')
+  }
+  const continueOnNewPage = () => {
+    pdf.addPage()
+    y = 50
+  }
 
-  pdf.font('Helvetica')
+  drawTableHeader()
   for (const i of items) {
     const amount = lineNetRappen({
       quantity: i.quantity,
@@ -245,11 +252,19 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
       discountPercent: i.discount_percent,
       mwstPercent: i.mwst_percent
     })
+    pdf.font('Helvetica').fontSize(9)
+    const rowHeight = Math.max(18, pdf.heightOfString(i.description, { width: cols[0]!.w }) + 7)
+    if (y + rowHeight > PAGE_BOTTOM) {
+      continueOnNewPage()
+      drawTableHeader()
+    }
     drawRow([i.description, String(i.quantity), i.unit, chf(i.unit_price_rappen), chf(amount)], y)
-    y += 18
+    y += rowHeight
   }
 
-  // Totals
+  // Totals, kept together on one page.
+  const totalLines = (vat ? 1 : 0) + totals.mwstByRate.length + 1
+  if (y + 14 + totalLines * 16 > PAGE_BOTTOM) continueOnNewPage()
   y += 6
   pdf.moveTo(330, y).lineTo(545, y).lineWidth(0.5).stroke()
   y += 8
@@ -264,6 +279,10 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
     totalRow(L.vatLine.replace('{rate}', String(r.rate)), chf(r.mwstRappen))
   }
   totalRow(L.invoiceAmountChf, chf(totals.totalRappen), true)
+
+  // The footer and the QR-bill take the lower part of a page. When the content
+  // reaches into it, they go on a page of their own.
+  if (y > 510) pdf.addPage()
 
   // Contact footer, centered just above the QR-bill (mirrors the preview).
   const footerLine = [sender.phone, sender.email, sender.website, sender.mwst]
@@ -280,6 +299,22 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
   // Swiss QR-bill, placed at the bottom of the page in the customer's language.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   new SwissQRBill(qrData as any, { language: qrLang[lang] ?? 'DE' }).attachTo(pdf)
+
+  // "Page 1 / 3": beside the title on the first page, top-left on the others.
+  const pages = pdf.bufferedPageRange()
+  for (let p = 0; p < pages.count; p++) {
+    pdf.switchToPage(pages.start + p)
+    pdf
+      .font('Helvetica')
+      .fontSize(9)
+      .fillColor('#888')
+      .text(
+        L.page.replace('1 / 1', `${p + 1} / ${pages.count}`),
+        p === 0 ? 120 : 50,
+        p === 0 ? metaTop + 1 : 30,
+        { lineBreak: false }
+      )
+  }
 
   pdf.end()
   return done

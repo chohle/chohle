@@ -3,7 +3,7 @@ export default defineEventHandler(async (event) => {
 
   const id = requireIdParam(event)
 
-  const c = parseCustomer(await readBody(event))
+  const c = parseCustomer(await readObjectBody(event))
   const assignments = CUSTOMER_COLUMNS.map((col) => `${col} = ?`).join(', ')
   const { changes } = useDb()
     .prepare(`UPDATE customers SET ${assignments} WHERE id = ?`)

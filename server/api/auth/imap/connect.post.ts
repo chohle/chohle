@@ -79,7 +79,7 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const body = await readBody<Body>(event)
+  const body = await readObjectBody<Body>(event)
   const host = (body.host ?? '').trim()
   const port = Number(body.port ?? 993)
   const user = (body.user ?? '').trim()

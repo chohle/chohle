@@ -9,7 +9,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { resetSessionDb, resolveSessionDb } from '../server/utils/demo'
+import { isSessionId, resetSessionDb, resolveSessionDb } from '../server/utils/demo'
 
 const SID_A = 'a'.repeat(32)
 const SID_B = 'b'.repeat(32)
@@ -90,5 +90,19 @@ describe('demo session isolation', () => {
       ).c
     ).toBe(0)
     expect(customerCount(fresh)).toBeGreaterThan(0) // back to seeded baseline
+  })
+})
+
+describe('demo session ids', () => {
+  it('accepts only the shape the server issues', () => {
+    expect(isSessionId(SID_A)).toBe(true)
+    for (const bad of ['../../chohle', '..%2F..%2Fchohle', 'A'.repeat(32), 'a'.repeat(31), '', 7]) {
+      expect(isSessionId(bad)).toBe(false)
+    }
+  })
+
+  it('refuses to turn anything else into a file path', () => {
+    expect(() => resetSessionDb('../../chohle', 'en')).toThrow()
+    expect(() => resolveSessionDb('../../chohle', 'en')).toThrow()
   })
 })

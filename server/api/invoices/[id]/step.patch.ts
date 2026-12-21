@@ -3,7 +3,7 @@ export default defineEventHandler(async (event) => {
 
   const id = requireIdParam(event)
 
-  const b = await readBody(event)
+  const b = await readObjectBody(event)
   const step = Number(b?.step)
   if (![0, 1, 2].includes(step)) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid step' })

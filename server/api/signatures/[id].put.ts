@@ -8,7 +8,7 @@ interface Body {
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
   const id = requireIdParam(event)
-  const body = await readBody<Body>(event)
+  const body = await readObjectBody<Body>(event)
   const name = (body.name ?? '').trim()
   if (!name) {
     throw createError({ statusCode: 400, statusMessage: 'name required' })

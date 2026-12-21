@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
   await requireUserSession(event)
 
   const id = Number(getRouterParam(event, 'id'))
-  const { month } = await readBody(event)
+  const { month } = await readObjectBody(event)
   if (!Number.isInteger(id) || typeof month !== 'string' || !/^\d{4}-\d{2}$/.test(month)) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid request' })
   }

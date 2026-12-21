@@ -102,6 +102,18 @@ describe('decideMatch', () => {
     expect(decideMatch(db, c, false)).toEqual({ status: 'matched', invoiceId: id })
   })
 
+  it('never matches a foreign-currency credit, even with the right reference', () => {
+    const db = makeDb()
+    const { customerId, projectId } = makeCustomer(db, 'ACME AG')
+    const id = makeInvoice(db, { customerId, projectId, status: 'sent', amountRappen: 500000 })
+    const c = credit({
+      reference: buildReference(id, QR_IBAN),
+      amountRappen: 500000,
+      currency: 'EUR'
+    })
+    expect(decideMatch(db, c, false)).toEqual({ status: 'unmatched' })
+  })
+
   it('suggests (amount mismatch) when the reference resolves but the amount differs', () => {
     const db = makeDb()
     const { customerId, projectId } = makeCustomer(db, 'ACME AG')

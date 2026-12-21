@@ -3,7 +3,7 @@ export default defineEventHandler(async (event) => {
 
   const id = requireIdParam(event)
 
-  const s = parseIncomeSource(await readBody(event))
+  const s = parseIncomeSource(await readObjectBody(event))
   const { changes } = useDb()
     .prepare(
       `UPDATE income_sources

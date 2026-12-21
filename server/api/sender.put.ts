@@ -1,7 +1,7 @@
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
 
-  const b = await readBody(event)
+  const b = await readObjectBody(event)
   const s = (v: unknown) => String(v ?? '').trim()
   const type = b?.type === 'company' ? 'company' : 'person'
   const foundingYear = Number(b?.foundingYear)

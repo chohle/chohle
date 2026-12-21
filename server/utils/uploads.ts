@@ -83,6 +83,22 @@ export function detectReceiptType(buf: Buffer): { mime: string; ext: string } | 
   return null
 }
 
+// What the file is comes from its first bytes, never from the type or file
+// name the client sent: the stored extension decides how it is served later.
+function sniffedImageExt(
+  file: { data: Buffer; type?: string },
+  allowedTypes: readonly string[]
+): string {
+  const found = detectReceiptType(file.data)
+  if (!found || !allowedTypes.includes(found.mime)) {
+    throw createError({
+      statusCode: 415,
+      statusMessage: `Unsupported image type: ${found?.mime ?? file.type ?? 'unknown'}`
+    })
+  }
+  return found.ext
+}
+
 // Reads a single uploaded image from a multipart request, stores it, returns
 // the name. Pass `allowedTypes` to narrow the accepted formats — e.g. the
 // company logo is PNG-only so it reproduces cleanly (with transparency) in the
@@ -96,14 +112,7 @@ export async function saveImageUpload(
   if (!file) {
     throw createError({ statusCode: 400, statusMessage: 'No file' })
   }
-  if (!allowedTypes.includes(file.type ?? '')) {
-    throw createError({ statusCode: 415, statusMessage: `Unsupported image type: ${file.type}` })
-  }
-  // Don't trust the client-declared type for PNG — verify the magic bytes.
-  if (file.type === 'image/png' && !file.data.subarray(0, 8).equals(PNG_SIGNATURE)) {
-    throw createError({ statusCode: 415, statusMessage: 'File is not a valid PNG image' })
-  }
-  const storedName = `${randomUUID()}${extname(file.filename!)}`
+  const storedName = `${randomUUID()}${sniffedImageExt(file, allowedTypes)}`
   await writeFile(join(uploadsDir(), storedName), file.data)
   return storedName
 }
@@ -208,16 +217,10 @@ export async function saveEmailImage(event: H3Event): Promise<string> {
   if (!file) {
     throw createError({ statusCode: 400, statusMessage: 'No file' })
   }
-  if (!ALLOWED_IMAGE_TYPES.includes(file.type ?? '')) {
-    throw createError({ statusCode: 415, statusMessage: `Unsupported image type: ${file.type}` })
-  }
   if (file.data.length > MAX_EMAIL_IMAGE_BYTES) {
     throw createError({ statusCode: 413, statusMessage: 'Image too large (max 5 MB)' })
   }
-  if (file.type === 'image/png' && !file.data.subarray(0, 8).equals(PNG_SIGNATURE)) {
-    throw createError({ statusCode: 415, statusMessage: 'File is not a valid PNG image' })
-  }
-  const storedName = `${randomUUID()}${extname(file.filename!)}`
+  const storedName = `${randomUUID()}${sniffedImageExt(file, ALLOWED_IMAGE_TYPES)}`
   await writeFile(join(emailAssetsDir(), storedName), file.data)
   return storedName
 }

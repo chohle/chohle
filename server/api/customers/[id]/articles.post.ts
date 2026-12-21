@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })
   }
 
-  const a = parseArticle(await readBody(event))
+  const a = parseArticle(await readObjectBody(event))
   const { lastInsertRowid } = db
     .prepare(
       `INSERT INTO articles (name, unit, default_price_rappen, default_mwst, customer_id)

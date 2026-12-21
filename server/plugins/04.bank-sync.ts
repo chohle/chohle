@@ -83,7 +83,8 @@ async function tick(): Promise<void> {
 }
 
 export default defineNitroPlugin(() => {
-  if (process.env.NODE_ENV === 'test') return
+  // Demo sandboxes have no bank connection, and no database outside a request.
+  if (process.env.NODE_ENV === 'test' || isDemo()) return
 
   console.log(`[bank-sync] hourly window ${START_HOUR}:00–${END_HOUR}:00 ${TZ}`)
   const timer = setInterval(() => {

@@ -11,6 +11,7 @@
 import {
   DEMO_COOKIE,
   isDemo,
+  isSessionId,
   newSessionId,
   normLocale,
   resolveSessionDb
@@ -50,7 +51,7 @@ export default defineEventHandler(async (event) => {
   }
 
   let sid = getCookie(event, DEMO_COOKIE)
-  if (!sid || !/^[a-f0-9]{32}$/.test(sid)) {
+  if (!isSessionId(sid)) {
     sid = newSessionId()
     setCookie(event, DEMO_COOKIE, sid, {
       httpOnly: true,
@@ -60,6 +61,8 @@ export default defineEventHandler(async (event) => {
     })
   }
 
+  // Handlers take the sandbox id from here, never from the cookie again.
+  event.context.demoSid = sid
   event.context.demoDb = resolveSessionDb(sid, initialLocale(event))
 
   // No login wall for a public demo: ensure a guest session exists so every

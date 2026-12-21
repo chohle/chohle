@@ -30,7 +30,7 @@ export default defineEventHandler(async (event) => {
     .get(docId, quoteId)
   if (!row) throw createError({ statusCode: 404, statusMessage: 'document not found' })
 
-  const body = (await readBody<Body>(event)) ?? {}
+  const body = (await readObjectBody<Body>(event)) ?? {}
   const sets: string[] = []
   const vals: unknown[] = []
   if (typeof body.title === 'string') {

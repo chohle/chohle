@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
   const quote = db.prepare('SELECT id FROM quotes WHERE id = ?').get(quoteId)
   if (!quote) throw createError({ statusCode: 404, statusMessage: 'quote not found' })
 
-  const body = await readBody<Body>(event)
+  const body = await readObjectBody<Body>(event)
   const title = (body?.title ?? '').trim() || 'Dokument'
 
   // Allocate sort_order and INSERT in one transaction so two concurrent creates

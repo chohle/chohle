@@ -110,6 +110,10 @@ function namesOverlap(a: string, b: string): boolean {
  * asserted directly. vat is the sender's VAT flag, needed to recompute totals.
  */
 export function decideMatch(db: Database, credit: ParsedCredit, vat: boolean): MatchOutcome {
+  // Invoices are in CHF. EUR 1'000 is not CHF 1'000, whatever the reference
+  // says: a foreign-currency credit is left for the owner to assign.
+  if (credit.currency && credit.currency.toUpperCase() !== 'CHF') return { status: 'unmatched' }
+
   const invoiceId = credit.reference ? parseReference(credit.reference) : null
 
   if (invoiceId !== null) {

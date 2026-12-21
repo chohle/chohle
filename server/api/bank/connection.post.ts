@@ -9,7 +9,7 @@ import { EBICS_VERSIONS, generateEbicsKeys, type EbicsVersion } from '~~/server/
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
 
-  const body = await readBody(event)
+  const body = await readObjectBody(event)
   const provider = String(body?.provider ?? '')
   if (!providerFor(provider)) {
     throw createError({ statusCode: 400, statusMessage: 'Unknown provider' })
