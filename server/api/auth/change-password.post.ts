@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
     typeof currentPassword !== 'string' ||
     typeof newPassword !== 'string' ||
     !currentPassword ||
-    newPassword.length < MIN_PASSWORD_LENGTH
+    [...newPassword].length < MIN_PASSWORD_LENGTH
   ) {
     throw createError({
       statusCode: 400,

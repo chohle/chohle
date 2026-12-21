@@ -646,7 +646,7 @@
     "currentPassword": "Password attuale",
     "newPassword": "Nuova password",
     "confirmPassword": "Conferma nuova password",
-    "errTooShort": "La nuova password deve contenere almeno 8 caratteri.",
+    "errTooShort": "La nuova password deve contenere almeno 10 caratteri.",
     "errMismatch": "Le nuove password non corrispondono.",
     "errGeneric": "Impossibile cambiare la password. Controlla la password attuale.",
     "toastChanged": "Password modificata"

@@ -646,7 +646,7 @@
     "currentPassword": "Current password",
     "newPassword": "New password",
     "confirmPassword": "Confirm new password",
-    "errTooShort": "New password must be at least 8 characters.",
+    "errTooShort": "New password must be at least 10 characters.",
     "errMismatch": "New passwords do not match.",
     "errGeneric": "Could not change password. Check your current password.",
     "toastChanged": "Password changed"
