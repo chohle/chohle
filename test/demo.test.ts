@@ -26,7 +26,7 @@ describe('demo session isolation', () => {
     const a = resolveSessionDb(SID_A, 'en')
     expect(customerCount(a)).toBeGreaterThan(0)
     expect(
-      (a.prepare('SELECT locale FROM owner WHERE id = 1').get() as { locale: string }).locale
+      (a.prepare('SELECT locale FROM users WHERE id = 1').get() as { locale: string }).locale
     ).toBe('en')
   })
 
@@ -51,7 +51,7 @@ describe('demo session isolation', () => {
   it('seeds demo data in the requested locale', () => {
     const de = resolveSessionDb('d'.repeat(32), 'de')
     expect(
-      (de.prepare('SELECT locale FROM owner WHERE id = 1').get() as { locale: string }).locale
+      (de.prepare('SELECT locale FROM users WHERE id = 1').get() as { locale: string }).locale
     ).toBe('de')
     // customer document language follows the seed locale
     const langs = de.prepare('SELECT DISTINCT language FROM customers').all() as {
@@ -63,7 +63,7 @@ describe('demo session isolation', () => {
   it('falls back to English for an unknown locale', () => {
     const x = resolveSessionDb('e'.repeat(32), 'zz')
     expect(
-      (x.prepare('SELECT locale FROM owner WHERE id = 1').get() as { locale: string }).locale
+      (x.prepare('SELECT locale FROM users WHERE id = 1').get() as { locale: string }).locale
     ).toBe('en')
   })
 

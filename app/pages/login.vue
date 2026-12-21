@@ -49,7 +49,7 @@ async function onSubmit() {
         class="page-login__form"
         @submit="onSubmit"
       >
-        <UFormField name="username" :label="$t('common.username')">
+        <UFormField name="username" :label="$t('login.username')">
           <UInput v-model="state.username" autocomplete="username" class="w-full" />
         </UFormField>
         <UFormField name="password" :label="$t('common.password')">

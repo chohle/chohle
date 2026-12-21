@@ -11,7 +11,8 @@ function validate(state: typeof form) {
   const errors: { name: string; message: string }[] = []
   if (!state.current) errors.push({ name: 'current', message: t('validation.required') })
   if (!state.next) errors.push({ name: 'next', message: t('validation.required') })
-  else if (state.next.length < 8) errors.push({ name: 'next', message: t('profile.errTooShort') })
+  else if ([...state.next].length < 10)
+    errors.push({ name: 'next', message: t('profile.errTooShort') })
   if (state.next !== state.confirm)
     errors.push({ name: 'confirm', message: t('profile.errMismatch') })
   return errors

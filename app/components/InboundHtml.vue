@@ -22,19 +22,3 @@ const rendered = computed(() =>
     <div class="inbound-html" v-html="rendered.html" />
   </div>
 </template>
-
-<style scoped>
-.inbound-blocked {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 0.5rem;
-  font-size: 0.7rem;
-  opacity: 0.75;
-}
-.inbound-blocked__load {
-  text-decoration: underline;
-  cursor: pointer;
-}
-</style>

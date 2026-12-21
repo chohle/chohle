@@ -80,33 +80,33 @@ async function copy(text: string) {
 </script>
 
 <template>
-  <div class="mcp">
-    <p class="mcp__note">{{ $t('settings.mcp.intro') }}</p>
+  <div class="settings-mcp">
+    <p class="settings-mcp__note">{{ $t('settings.mcp.intro') }}</p>
 
     <UiSectionLabel>{{ $t('settings.mcp.endpoint') }}</UiSectionLabel>
     <UiCard>
-      <div class="mcp__line">
-        <code class="mono mcp__code">{{ endpoint }}</code>
+      <div class="settings-mcp__line">
+        <code class="mono settings-mcp__code">{{ endpoint }}</code>
         <button class="ed-btn" type="button" @click="copy(endpoint)">
           <UIcon name="i-lucide-copy" class="size-3.5" /> {{ $t('settings.mcp.copy') }}
         </button>
       </div>
-      <p class="mcp__hint">{{ $t('settings.mcp.endpointHint') }}</p>
+      <p class="settings-mcp__hint">{{ $t('settings.mcp.endpointHint') }}</p>
     </UiCard>
 
     <template v-if="fresh">
       <UiSectionLabel>{{ $t('settings.mcp.newToken', { name: fresh.name }) }}</UiSectionLabel>
-      <UiCard class="mcp__fresh">
-        <p class="mcp__warn">{{ $t('settings.mcp.shownOnce') }}</p>
-        <div class="mcp__line">
-          <code class="mono mcp__code">{{ fresh.token }}</code>
+      <UiCard class="settings-mcp__fresh">
+        <p class="settings-mcp__warn">{{ $t('settings.mcp.shownOnce') }}</p>
+        <div class="settings-mcp__line">
+          <code class="mono settings-mcp__code">{{ fresh.token }}</code>
           <button class="ed-btn" type="button" @click="copy(fresh.token)">
             <UIcon name="i-lucide-copy" class="size-3.5" /> {{ $t('settings.mcp.copy') }}
           </button>
         </div>
-        <p class="mcp__hint">{{ $t('settings.mcp.commandHint') }}</p>
-        <div class="mcp__line">
-          <code class="mono mcp__code">{{ command }}</code>
+        <p class="settings-mcp__hint">{{ $t('settings.mcp.commandHint') }}</p>
+        <div class="settings-mcp__line">
+          <code class="mono settings-mcp__code">{{ command }}</code>
           <button class="ed-btn" type="button" @click="copy(command)">
             <UIcon name="i-lucide-copy" class="size-3.5" /> {{ $t('settings.mcp.copy') }}
           </button>
@@ -119,7 +119,7 @@ async function copy(text: string) {
 
     <UiSectionLabel>{{ $t('settings.mcp.tokens') }}</UiSectionLabel>
     <UiCard v-if="error">
-      <p class="mcp__warn">{{ $t('settings.mcp.loadFailed') }}</p>
+      <p class="settings-mcp__warn">{{ $t('settings.mcp.loadFailed') }}</p>
       <button class="ed-btn" type="button" @click="refresh()">
         <UIcon name="i-lucide-refresh-cw" class="size-3.5" /> {{ $t('settings.mcp.retry') }}
       </button>
@@ -133,11 +133,11 @@ async function copy(text: string) {
       />
     </UiCard>
     <UiCard v-else :flush="true">
-      <ul class="mcp__list">
-        <li v-for="token in data.tokens" :key="token.id" class="mcp__row">
+      <ul class="settings-mcp__list">
+        <li v-for="token in data.tokens" :key="token.id" class="settings-mcp__row">
           <div>
-            <div class="mcp__name">{{ token.name }}</div>
-            <div class="mcp__meta mono">
+            <div class="settings-mcp__name">{{ token.name }}</div>
+            <div class="settings-mcp__meta mono">
               <span>…{{ token.hint }}</span>
               <span
                 >·
@@ -163,7 +163,7 @@ async function copy(text: string) {
 
     <UiSectionLabel>{{ $t('settings.mcp.create') }}</UiSectionLabel>
     <UiCard>
-      <form class="mcp__form" @submit.prevent="create">
+      <form class="settings-mcp__form" @submit.prevent="create">
         <UFormField :label="$t('settings.mcp.name')">
           <UInput
             v-model="form.name"
@@ -179,77 +179,7 @@ async function copy(text: string) {
           <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('settings.mcp.createButton') }}
         </button>
       </form>
-      <p class="mcp__hint">{{ $t('settings.mcp.writeHint') }}</p>
+      <p class="settings-mcp__hint">{{ $t('settings.mcp.writeHint') }}</p>
     </UiCard>
   </div>
 </template>
-
-<style scoped>
-.mcp__note,
-.mcp__hint {
-  margin: 0 0 0.75rem;
-  font-size: 0.85rem;
-  line-height: 1.5;
-  opacity: 0.8;
-}
-.mcp__hint {
-  margin: 0.75rem 0 0;
-  font-size: 0.78rem;
-}
-.mcp__warn {
-  margin: 0 0 0.75rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-.mcp__line {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
-}
-.mcp__code {
-  flex: 1;
-  min-width: 0;
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--line, rgba(128, 128, 128, 0.3));
-  font-size: 0.75rem;
-  white-space: pre-wrap;
-  word-break: break-all;
-  user-select: all;
-}
-.mcp__fresh .ed-btn-ghost {
-  margin-top: 0.75rem;
-}
-.mcp__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.mcp__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.85rem 1rem;
-}
-.mcp__row + .mcp__row {
-  border-top: 1px solid var(--line, rgba(128, 128, 128, 0.3));
-}
-.mcp__name {
-  font-weight: 600;
-}
-.mcp__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-top: 0.2rem;
-  font-size: 0.7rem;
-  opacity: 0.7;
-}
-.mcp__form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 1rem;
-}
-</style>

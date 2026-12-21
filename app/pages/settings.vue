@@ -18,6 +18,11 @@ interface SenderRow {
   reminder3_subject: string
   reminder3_body: string
 }
+// A member only has their own preferences here; the workspace's settings are
+// the admin's, so nothing of them is loaded for a member.
+const { user: sessionUser } = useUserSession()
+const isAdmin = computed(() => sessionUser.value?.role !== 'member')
+
 const { data: sender } = await useFetch<SenderRow>('/api/sender')
 const template = ref(sender.value?.email_template ?? '')
 const savingTemplate = ref(false)
@@ -101,6 +106,7 @@ async function deleteSignature(id: number) {
 const sigPreview = ref('')
 let sigPreviewTimer: ReturnType<typeof setTimeout> | undefined
 async function refreshSigPreview() {
+  if (!isAdmin.value) return
   sigPreview.value = await $fetch<string>('/api/email/preview', {
     method: 'POST',
     body: { signature_html: sigForm.content_html }
@@ -181,7 +187,7 @@ interface MailboxRow {
 }
 const { data: mailboxes, refresh: refreshMailboxes } = await useFetch<MailboxRow[]>(
   '/api/mailboxes',
-  { default: () => [] }
+  { default: () => [], immediate: isAdmin.value }
 )
 
 const connectOpen = ref(false)
@@ -383,20 +389,36 @@ function cancelChange() {
   confirmOpen.value = false
 }
 
-type Tab = 'appearance' | 'general' | 'mail' | 'reminders' | 'email' | 'signatures' | 'mcp'
+type Tab = 'appearance' | 'general' | 'mail' | 'reminders' | 'email' | 'signatures' | 'mcp' | 'team'
 // Hash-driven so the OAuth callback's `#mail-sync` redirect lands on the
 // right tab without a separate state ping pong.
 const tab = ref<Tab>(route.hash === '#mail-sync' ? 'mail' : 'appearance')
+// A public demo has neither access tokens nor users.
+const isDemo = !!useRuntimeConfig().public.demo
 const tabs = computed(() => [
   { value: 'appearance', label: 'Appearance' },
   { value: 'general', label: t('settings.tabGeneral') },
-  { value: 'mail', label: t('settings.mailSync.tab') },
-  { value: 'reminders', label: t('settings.reminderTemplates.tab') },
-  { value: 'email', label: t('settings.emailTemplate') },
-  { value: 'signatures', label: t('settings.signatures.tab') },
-  // Not on a public demo: it has no access tokens and no MCP endpoint.
-  ...(useRuntimeConfig().public.demo ? [] : [{ value: 'mcp', label: t('settings.mcp.tab') }])
+  ...(isAdmin.value
+    ? [
+        { value: 'mail', label: t('settings.mailSync.tab') },
+        { value: 'reminders', label: t('settings.reminderTemplates.tab') },
+        { value: 'email', label: t('settings.emailTemplate') },
+        { value: 'signatures', label: t('settings.signatures.tab') },
+        ...(isDemo
+          ? []
+          : [
+              { value: 'mcp', label: t('settings.mcp.tab') },
+              { value: 'team', label: t('team.tab') }
+            ])
+      ]
+    : [])
 ])
+
+// A tab that is not offered (a member following a #mail-sync link, a role
+// changed while the page is open) must not stay selected.
+watchEffect(() => {
+  if (!tabs.value.some((entry) => entry.value === tab.value)) tab.value = 'appearance'
+})
 
 const themes = [
   { value: 'light', label: 'Light' },
@@ -684,6 +706,8 @@ const themes = [
         </template>
 
         <SettingsMcp v-else-if="tab === 'mcp'" />
+
+        <SettingsTeam v-else-if="tab === 'team'" />
 
         <template v-else-if="tab === 'signatures'">
           <p class="note">{{ $t('settings.signatures.intro') }}</p>

@@ -1,10 +1,22 @@
+import { randomUUID } from 'node:crypto'
 import { clientAddress } from '~~/server/utils/clientAddress'
 import {
   clearLoginFailures,
   loginRetryAfter,
   recordLoginFailure
 } from '~~/server/utils/loginThrottle'
+import { sessionUserOf } from '~~/server/utils/sessionUser'
 import { passwordVersion } from '~~/server/utils/sessionVersion'
+import { maySignIn } from '~~/server/utils/users'
+import type { Role } from '~~/shared/permissions'
+
+// A hash of a password nobody knows, compared against when the name is unknown
+// or has no password yet, so those cases take as long as a wrong password.
+let dummyHash: Promise<string> | undefined
+function dummy(): Promise<string> {
+  dummyHash ??= hashPassword(randomUUID())
+  return dummyHash
+}
 
 export default defineEventHandler(async (event) => {
   const client = clientAddress(event) || 'unknown'
@@ -21,22 +33,36 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Missing credentials' })
   }
 
-  const owner = useDb()
-    .prepare('SELECT username, password_hash, locale FROM owner WHERE id = 1')
-    .get() as { username: string; password_hash: string; locale: string } | undefined
+  const db = useDb()
+  const user = db
+    .prepare(
+      'SELECT id, username, name, role, status, locale, password_hash FROM users WHERE username = ?'
+    )
+    .get(username.trim()) as
+    | {
+        id: number
+        username: string
+        name: string
+        role: Role
+        status: 'invited' | 'active' | 'disabled'
+        locale: string
+        password_hash: string
+      }
+    | undefined
 
-  // Always run the hash comparison so the response time does not reveal
-  // whether the username was right.
-  const passwordOk = owner ? await verifyPassword(owner.password_hash, password) : false
-  if (!owner || owner.username !== username || !passwordOk) {
+  // Always run a hash comparison so the response time does not reveal whether
+  // the name exists. An invited user has no password yet and can never match.
+  const passwordOk = await verifyPassword(user?.password_hash || (await dummy()), password)
+  if (!user || !user.password_hash || !passwordOk || !maySignIn(db, user)) {
     recordLoginFailure(client)
     throw createError({ statusCode: 401, statusMessage: 'Invalid credentials' })
   }
 
   clearLoginFailures(client)
+  db.prepare("UPDATE users SET last_login_at = datetime('now') WHERE id = ?").run(user.id)
   await setUserSession(event, {
-    user: { username: owner.username, locale: owner.locale },
-    pwv: passwordVersion(owner.password_hash)
+    user: sessionUserOf(user),
+    pwv: passwordVersion(user.password_hash)
   })
   return { ok: true }
 })

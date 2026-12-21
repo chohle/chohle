@@ -32,7 +32,10 @@ export default defineEventHandler(async (event): Promise<SearchPayload> => {
 
   const requested = String(scope ?? 'all') as Scope
   const active: Scope = SCOPES.has(requested) ? requested : 'all'
-  const want = (s: Scope) => active === 'all' || active === s
+  // A member's search covers what a member may open: no expenses, and of the
+  // projects only the sales pipeline.
+  const member = salesOnly(event)
+  const want = (s: Scope) => (active === 'all' || active === s) && !(member && s === 'expenses')
 
   // Escape the ESCAPE char itself first, then the wildcards. Without the
   // backslash pass, a search term containing "\" would let following chars
@@ -93,10 +96,11 @@ export default defineEventHandler(async (event): Promise<SearchPayload> => {
         `SELECT p.id, p.name, p.direction, p.stage, c.name AS customer_name
          FROM projects p
          LEFT JOIN customers c ON c.id = p.customer_id
-         WHERE p.name LIKE ? ESCAPE '\\' OR p.label LIKE ? ESCAPE '\\' OR c.name LIKE ? ESCAPE '\\'
+         WHERE (p.name LIKE ? ESCAPE '\\' OR p.label LIKE ? ESCAPE '\\' OR c.name LIKE ? ESCAPE '\\')
+           AND (? = 0 OR p.direction = 'sales')
          ORDER BY p.updated_at DESC, p.id DESC LIMIT ?`
       )
-      .all(like, like, like, limit)
+      .all(like, like, like, member ? 1 : 0, limit)
   }
 
   return out

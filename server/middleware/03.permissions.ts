@@ -1,0 +1,30 @@
+// Members may only reach what shared/permissions.ts lists for them. Checked
+// here, in one place, rather than in every handler: an endpoint that is not on
+// the list is admin-only by default. Runs after the session guard, which
+// established who is asking.
+import { memberMayCallApi } from '~~/shared/permissions'
+import { requestUser } from '~~/server/utils/sessionUser'
+
+export default defineEventHandler((event) => {
+  const user = requestUser(event)
+  if (!user || user.role !== 'member') return
+  const path = event.path || ''
+  if (!path.startsWith('/api/')) return
+  if (!memberMayCallApi(event.method, path)) {
+    throw createError({ statusCode: 403, statusMessage: 'Not available for your account' })
+  }
+  // Members work in the sales pipeline. A procurement project, and everything
+  // under it, is the admin's; the handlers for lists and new projects check
+  // the direction themselves.
+  // The id is read the way requireIdParam reads it, so "12.0" or "0xC" cannot
+  // slip past as a different spelling of the same project.
+  const segments = (path.split('?')[0] || '').split('/')
+  const projectId = segments[2] === 'projects' ? Number(segments[3] || NaN) : NaN
+  if (Number.isInteger(projectId)) {
+    const row = useDb().prepare('SELECT direction FROM projects WHERE id = ?').get(projectId) as
+      { direction: string } | undefined
+    if (row?.direction === 'procurement') {
+      throw createError({ statusCode: 403, statusMessage: 'Not available for your account' })
+    }
+  }
+})

@@ -40,6 +40,9 @@
 @use "components/email-msg";
 @use "components/demo-banner";
 @use "components/email-preview";
+@use "components/settings-team";
+@use "components/settings-mcp";
+@use "components/inbound-html";
 
 // Pages
 @use "pages/overview";

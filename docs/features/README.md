@@ -41,9 +41,10 @@ rounding, cantonal public holidays, and the QR-bill are first-class, not afterth
 | [Business profile](business-profile.md)   | Sender identity, banking (QR-IBAN), logo, templates, locale |
 | [AI assistant](assistant.md) _(optional)_ | Local LLM that drafts customers, invoices, and quotes       |
 | [MCP server](mcp.md) _(optional)_         | Let Claude or another MCP client work with your books       |
+| [Team workspace](team.md) _(optional)_    | Invite colleagues as admins or members with limited access  |
 
-> **Single owner**: there is one login; everything is private and stored locally under
-> `data/`.
+> **One company per instance**: one login by default, more with the optional
+> [team workspace](team.md). Everything is private and stored locally under `data/`.
 
 For connecting an inbox and sending mail, see the setup guides at the
 [docs root](../): [Mail sync](../MAIL_SYNC.md) and [Sending email](../SENDING_EMAIL.md).

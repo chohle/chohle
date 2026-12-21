@@ -1,9 +1,24 @@
 // Sessions are stateless sealed cookies, so nothing server-side could revoke
 // one. Each session therefore carries a fingerprint of the password hash it
 // was created under; once the password changes, older cookies are dropped
-// here and the request continues unauthenticated.
+// here and the request continues unauthenticated. The same happens when the
+// account is disabled or removed, or team mode is switched off for a member.
 import type { H3Event } from 'h3'
 import { passwordVersion } from '~~/server/utils/sessionVersion'
+import { sessionUserOf } from '~~/server/utils/sessionUser'
+import { maySignIn } from '~~/server/utils/users'
+import type { Role } from '~~/shared/permissions'
+
+const FIELDS = 'id, username, name, role, status, locale, password_hash'
+interface StoredUser {
+  id: number
+  username: string
+  name: string
+  role: Role
+  status: 'invited' | 'active' | 'disabled'
+  locale: string
+  password_hash: string
+}
 
 // Loading a session for a request that carries none would hand every
 // anonymous visitor a fresh cookie, so look first: in exactly the two places
@@ -40,14 +55,32 @@ export default defineEventHandler(async (event) => {
   const session = await getUserSession(event)
   if (!session?.user) return
 
-  const owner = useDb().prepare('SELECT username, password_hash FROM owner WHERE id = 1').get() as
-    { username: string; password_hash: string } | undefined
+  // Sessions from before user accounts existed carry no id; they belong to
+  // the former owner and are found by name.
+  const claimed = session.user as { id?: number; username?: string }
+  const db = useDb()
+  const user = (
+    claimed.id
+      ? db.prepare(`SELECT ${FIELDS} FROM users WHERE id = ?`).get(claimed.id)
+      : db.prepare(`SELECT ${FIELDS} FROM users WHERE username = ?`).get(claimed.username ?? '')
+  ) as StoredUser | undefined
   const valid =
-    owner &&
-    (session.user as { username?: string }).username === owner.username &&
-    session.pwv === passwordVersion(owner.password_hash)
+    user &&
+    claimed.username === user.username &&
+    session.pwv === passwordVersion(user.password_hash) &&
+    maySignIn(db, user)
   if (!valid) {
     await clearUserSession(event)
     stripSession(event)
+    return
+  }
+
+  // What the request may do is decided from the database row, so a changed
+  // role takes effect at once. The cookie is brought up to date for the UI.
+  event.context.user = { id: user.id, username: user.username, role: user.role }
+  const fresh = sessionUserOf(user)
+  const kept = session.user as Record<string, unknown>
+  if (Object.entries(fresh).some(([key, value]) => kept[key] !== value)) {
+    await setUserSession(event, { user: fresh })
   }
 })

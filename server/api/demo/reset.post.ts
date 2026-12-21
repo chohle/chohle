@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
   // Reseed in whatever language this sandbox is currently set to.
   const locale =
     (
-      useDb().prepare('SELECT locale FROM owner WHERE id = 1').get() as
+      useDb().prepare('SELECT locale FROM users WHERE id = 1').get() as
         { locale: string } | undefined
     )?.locale ?? 'en'
 

@@ -1,7 +1,11 @@
+import { requestUser } from '~~/server/utils/sessionUser'
 import { passwordVersion } from '~~/server/utils/sessionVersion'
+import { MIN_PASSWORD_LENGTH } from '~~/server/utils/users'
 
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
+  const me = requestUser(event)
+  if (!me) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
 
   const body = (await readBody(event).catch(() => null)) as Record<string, unknown> | null
   const currentPassword = body?.currentPassword
@@ -10,23 +14,23 @@ export default defineEventHandler(async (event) => {
     typeof currentPassword !== 'string' ||
     typeof newPassword !== 'string' ||
     !currentPassword ||
-    newPassword.length < 8
+    [...newPassword].length < MIN_PASSWORD_LENGTH
   ) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'New password must be at least 8 characters'
+      statusMessage: `New password must be at least ${MIN_PASSWORD_LENGTH} characters`
     })
   }
 
   const db = useDb()
-  const owner = db.prepare('SELECT password_hash FROM owner WHERE id = 1').get() as
+  const owner = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(me.id) as
     { password_hash: string } | undefined
   if (!owner || !(await verifyPassword(owner.password_hash, currentPassword))) {
     throw createError({ statusCode: 401, statusMessage: 'Current password is incorrect' })
   }
 
   const hash = await hashPassword(newPassword)
-  db.prepare('UPDATE owner SET password_hash = ? WHERE id = 1').run(hash)
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, me.id)
   // Keep this browser signed in; every other session carries the old
   // fingerprint and is rejected from now on.
   await setUserSession(event, { pwv: passwordVersion(hash) })

@@ -7,7 +7,7 @@ export default defineNitroPlugin(async () => {
   if (isDemo()) return
   const db = useDb()
   const { adminUsername, adminPassword } = useRuntimeConfig()
-  const owner = db.prepare('SELECT password_hash FROM owner WHERE id = 1').get() as
+  const owner = db.prepare('SELECT password_hash FROM users WHERE id = 1').get() as
     { password_hash: string } | undefined
 
   if (owner) {
@@ -25,7 +25,7 @@ export default defineNitroPlugin(async () => {
       process.exit(1)
     }
     // 00.check-secrets has already refused a placeholder NUXT_ADMIN_PASSWORD.
-    db.prepare('UPDATE owner SET password_hash = ? WHERE id = 1').run(
+    db.prepare('UPDATE users SET password_hash = ? WHERE id = 1').run(
       await hashPassword(adminPassword)
     )
     console.warn(
@@ -35,6 +35,9 @@ export default defineNitroPlugin(async () => {
     return
   }
 
+  // The .env account only starts an empty workspace. Once there are users, a
+  // removed first admin must stay removed across restarts.
+  if ((db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n > 0) return
   if (!adminUsername || !adminPassword) return
 
   // The login is the only thing between the internet and the books.
@@ -46,9 +49,10 @@ export default defineNitroPlugin(async () => {
   }
 
   const hash = await hashPassword(adminPassword)
-  db.prepare('INSERT INTO owner (id, username, password_hash) VALUES (1, ?, ?)').run(
-    adminUsername,
-    hash
-  )
+  // The account from .env is the first admin. Everyone else is invited by an
+  // admin in Settings.
+  db.prepare(
+    "INSERT INTO users (id, username, password_hash, role, status) VALUES (1, ?, ?, 'admin', 'active')"
+  ).run(adminUsername, hash)
   console.log('[auth] seeded owner account')
 })

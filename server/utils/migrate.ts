@@ -922,8 +922,51 @@ const migrations: Migration[] = [
         last_used_at TEXT
       );
     `
+  },
+  {
+    name: '0051_users',
+    // Accounts for more than one person. The single owner becomes the first
+    // admin and keeps id 1, its login name and its password. `username` is what
+    // a person types to sign in: the owner's old name, or the email address of
+    // an invited user. A user without a password has not accepted the
+    // invitation yet. `workspace.team_enabled` is the switch between a
+    // freelancer working alone and a company with several users.
+    up: `
+      CREATE TABLE users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        name TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL DEFAULT '',
+        password_hash TEXT NOT NULL DEFAULT '',
+        role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('admin', 'member')),
+        status TEXT NOT NULL DEFAULT 'invited' CHECK (status IN ('invited', 'active', 'disabled')),
+        locale TEXT NOT NULL DEFAULT 'en',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        last_login_at TEXT
+      );
+      INSERT INTO users (id, username, password_hash, role, status, locale)
+        SELECT id, username, password_hash, 'admin', 'active', locale FROM owner;
+      DROP TABLE owner;
+
+      CREATE TABLE user_invites (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        token_hash TEXT NOT NULL UNIQUE,
+        expires_at TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      CREATE TABLE workspace (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        team_enabled INTEGER NOT NULL DEFAULT 0 CHECK (team_enabled IN (0, 1))
+      );
+      INSERT INTO workspace (id, team_enabled) VALUES (1, 0);
+    `
   }
 ]
+
+/** Names the schema a database file was built with: the newest migration. */
+export const SCHEMA_VERSION = migrations[migrations.length - 1]!.name
 
 // Applies any not-yet-run migrations inside a transaction each. Idempotent:
 // safe to call on every boot.

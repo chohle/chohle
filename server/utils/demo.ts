@@ -10,7 +10,7 @@ import { randomUUID } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
-import { runMigrations } from './migrate'
+import { runMigrations, SCHEMA_VERSION } from './migrate'
 import { seedDemo } from './seedDemo'
 
 export function isDemo(): boolean {
@@ -74,8 +74,10 @@ function removeDbFiles(path: string): void {
 // One pristine db per locale, built once and copied per session — a file copy
 // is far cheaper than re-running migrations + seed on every visit.
 
+// The schema version is part of the name: templates survive a restart on the
+// data volume, and one built before an upgrade lacks the newer tables.
 function templatePath(locale: string): string {
-  return join(templatesDir(), `${locale}.db`)
+  return join(templatesDir(), `${locale}.${SCHEMA_VERSION}.db`)
 }
 
 function buildTemplate(locale: string): void {
@@ -92,9 +94,9 @@ function buildTemplate(locale: string): void {
     // Owner so the app has an account to "log in" as; password is never used
     // (demo auto-logins). Then the localized demo content.
     db.prepare(
-      "INSERT OR IGNORE INTO owner (id, username, password_hash) VALUES (1, 'demo', '')"
+      "INSERT OR IGNORE INTO users (id, username, password_hash, role, status) VALUES (1, 'demo', '', 'admin', 'active')"
     ).run()
-    db.prepare('UPDATE owner SET locale = ? WHERE id = 1').run(locale)
+    db.prepare('UPDATE users SET locale = ? WHERE id = 1').run(locale)
     seedDemo(db, locale)
     db.close()
     copyFileSync(tmp, path) // publish atomically-ish once fully built
@@ -249,6 +251,10 @@ function sweepOrphans(): void {
   swept = true
   for (const name of readdirSync(sessionsDir())) {
     rmSync(join(sessionsDir(), name), { force: true })
+  }
+  // Templates of an older schema are of no use any more.
+  for (const name of readdirSync(templatesDir())) {
+    if (!name.includes(`.${SCHEMA_VERSION}.db`)) rmSync(join(templatesDir(), name), { force: true })
   }
   rmSync(uploadsRoot(), { recursive: true, force: true })
 }

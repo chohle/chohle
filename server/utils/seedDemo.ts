@@ -1548,14 +1548,9 @@ export function seedDemo(db: Database, requested: string): SeedResult {
   )
 
   // --- UI language ------------------------------------------------------
-  // Point the owner's stored locale at the seeded language so the app opens in
-  // the same language as the demo data. Guarded for very old DBs without the
-  // owner.locale column.
-  try {
-    db.prepare('UPDATE owner SET locale = ? WHERE id = 1').run(locale)
-  } catch {
-    // owner.locale column not present yet; skip.
-  }
+  // Point the first account's stored locale at the seeded language so the app
+  // opens in the same language as the demo data.
+  db.prepare('UPDATE users SET locale = ? WHERE id = 1').run(locale)
 
   // 2 extra projects are inserted later (legacyHeating + quickConsulting).
   return {

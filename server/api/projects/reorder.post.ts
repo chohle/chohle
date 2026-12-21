@@ -24,6 +24,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'stages required' })
   }
   const direction: Direction = body.direction === 'procurement' ? 'procurement' : 'sales'
+  requireDirectionAccess(event, direction)
   const allowed = direction === 'procurement' ? PROC_STAGES : SALES_STAGES
 
   const db = useDb()

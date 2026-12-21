@@ -38,8 +38,9 @@ export default defineEventHandler(async (event) => {
        FROM projects p
        JOIN project_emails e ON e.project_id = p.id
        LEFT JOIN customers  c ON c.id = p.customer_id
+       WHERE (? = 0 OR p.direction = 'sales')
        GROUP BY p.id
        ORDER BY last_at DESC, p.id DESC`
     )
-    .all() as ThreadRow[]
+    .all(salesOnly(event) ? 1 : 0) as ThreadRow[]
 })

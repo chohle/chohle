@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { mayOpenPage } from '~~/shared/permissions'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import { useRouter } from 'vue-router'
 
@@ -14,7 +15,10 @@ const router = useRouter()
 
 // Pending inbound-triage count drives the badge next to the Triage link.
 const { count: triageCount, refresh: refreshTriageCount } = useTriageCount()
-onMounted(refreshTriageCount)
+// The shared inbox is the admin's; a member has no count to load.
+onMounted(() => {
+  if (mayOpenPage(user.value?.role, '/triage')) refreshTriageCount()
+})
 
 async function onSignOut() {
   await clear()
@@ -48,7 +52,7 @@ function isGroup(e: Entry): e is Group {
 // The assistant link only appears when the assistant is enabled for this instance.
 const assistantEnabled = computed(() => !!useRuntimeConfig().public.assistantEnabled)
 
-const sections = computed<Section[]>(() => [
+const allSections = computed<Section[]>(() => [
   {
     label: 'Workspace',
     items: [
@@ -98,6 +102,19 @@ const sections = computed<Section[]>(() => [
     : [])
 ])
 
+// A member only sees the areas they may open (shared/permissions.ts).
+const allowed = (to: string) => mayOpenPage(user.value?.role, to)
+const sections = computed<Section[]>(() =>
+  allSections.value
+    .map((section) => ({
+      ...section,
+      items: section.items
+        .map((e) => (isGroup(e) ? { ...e, children: e.children.filter((c) => allowed(c.to)) } : e))
+        .filter((e) => (isGroup(e) ? e.children.length > 0 : allowed(e.to)))
+    }))
+    .filter((section) => section.items.length > 0)
+)
+
 function isActive(to: string) {
   if (to === '/') return route.path === '/'
   return route.path === to || route.path.startsWith(to + '/')
@@ -137,7 +154,7 @@ const userMenu = computed<DropdownMenuItem[][]>(() => [
     { label: t('user.profile'), icon: 'i-lucide-user', to: '/profile' },
     { label: t('user.billing'), icon: 'i-lucide-credit-card', to: '/billing' },
     { label: t('user.settings'), icon: 'i-lucide-settings', to: '/settings' }
-  ],
+  ].filter((item) => allowed(item.to)),
   [{ label: t('user.logout'), icon: 'i-lucide-log-out', onSelect: onSignOut }]
 ])
 </script>
