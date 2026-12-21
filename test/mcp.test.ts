@@ -158,6 +158,12 @@ describe('mcp tools', () => {
     const made = call(t, 'create_invoice', { customerId, title: 'Beratung', lines: [line] })
     expect(made.isError).toBe(false)
     const id = JSON.parse(made.text).created.find((c: { kind: string }) => c.kind === 'invoice').id
+    // A draft has no stored total; the tool works it out (8 x 150, no VAT set up).
+    expect(JSON.parse(call(t, 'get_invoice', { id }).text).totals.totalRappen).toBe(120000)
+    // Once a total is frozen on the invoice, that is the only one reported.
+    db.prepare('UPDATE invoices SET total_rappen = 99900 WHERE id = ?').run(id)
+    expect(JSON.parse(call(t, 'get_invoice', { id }).text).totals).toBeUndefined()
+    db.prepare('UPDATE invoices SET total_rappen = NULL WHERE id = ?').run(id)
     const items = () => db.prepare('SELECT unit_price_rappen FROM invoice_items').all()
     const before = items()
 
