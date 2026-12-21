@@ -1,21 +1,12 @@
-import { createCipheriv, createHash, randomBytes } from 'node:crypto'
 import Database from 'better-sqlite3'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { sha256Encrypted } from './helpers/legacySecret'
 import { runMigrations } from '../server/utils/migrate'
 import { hasOutdatedSecrets, rotateStoredSecrets } from '../server/utils/secretRotation'
 import { decryptSecret, encryptSecret } from '../server/utils/secrets'
 
 const OLD_SECRET = 'old-secret-before-rotation-1234'
 const NEW_SECRET = 'new-secret-after-rotation-5678'
-
-// What the code before v2 wrote: AES-256-GCM under SHA-256 of the secret.
-function sha256Encrypted(plain: string, prefix: string): string {
-  const key = createHash('sha256').update(process.env.CHOHLE_SECRET!, 'utf8').digest()
-  const iv = randomBytes(12)
-  const cipher = createCipheriv('aes-256-gcm', key, iv)
-  const enc = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()])
-  return `${prefix}${iv.toString('hex')}:${cipher.getAuthTag().toString('hex')}:${enc.toString('hex')}`
-}
 
 function freshDb() {
   const db = new Database(':memory:')

@@ -1,5 +1,5 @@
-import { createCipheriv, createHash, randomBytes } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { sha256Encrypted } from './helpers/legacySecret'
 import {
   decryptSecret,
   decryptSecretDetailed,
@@ -14,15 +14,6 @@ import {
 // breaking rows written before key rotation existed.
 const LEGACY_STORED =
   'bc8c4096414c2b43923183d0:e048196cebbfa770f2c2298be11d6dfc:21eb8e7cb6f3f2fef29902859f4442225f57cb4a'
-
-// What the code before v2 wrote: AES-256-GCM under SHA-256 of the secret.
-function sha256Encrypted(plain: string, prefix: string): string {
-  const key = createHash('sha256').update(process.env.CHOHLE_SECRET!, 'utf8').digest()
-  const iv = randomBytes(12)
-  const cipher = createCipheriv('aes-256-gcm', key, iv)
-  const enc = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()])
-  return `${prefix}${iv.toString('hex')}:${cipher.getAuthTag().toString('hex')}:${enc.toString('hex')}`
-}
 
 const OLD_SECRET = 'old-secret-before-rotation-1234'
 const NEW_SECRET = 'new-secret-after-rotation-5678'

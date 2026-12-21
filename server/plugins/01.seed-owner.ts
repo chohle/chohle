@@ -12,7 +12,7 @@ export default defineNitroPlugin(async () => {
 
   if (owner) {
     // NUXT_ADMIN_PASSWORD only seeds the account, so an instance first started
-    // on the .env.example placeholder keeps accepting it after .env is fixed.
+    // on the .env.sample placeholder keeps accepting it after .env is fixed.
     // Retire it here instead of leaving a publicly known login in place.
     if (import.meta.dev || !(await verifyPassword(owner.password_hash, PLACEHOLDER_PASSWORD))) {
       return

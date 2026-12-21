@@ -6,7 +6,8 @@ sandbox**: they can click around, create invoices, drag projects, etc., and
 only ever see their own changes. One visitor can't affect another, and nobody
 can break it for everyone.
 
-Enable it with `CHOHLE_DEMO=true`, then restart (or redeploy). It's **off by
+Enable it with `CHOHLE_DEMO=true`, then restart (or redeploy); `.env.demo` is a
+ready-made starting point for a demo server's `.env`. It's **off by
 default**; when off, chohle is the normal single-tenant app and none of the demo
 code runs.
 

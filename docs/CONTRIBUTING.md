@@ -25,11 +25,17 @@ understanding of the project are unlikely to be accepted.
 
 ## Development setup
 
-See [development guide](docs/DEVELOPMENT.md) for local setup, environment variables,
+See [development guide](DEVELOPMENT.md) for local setup, environment variables,
 the database, and project structure.
 
 ## Commit messages
 
 This project follows Conventional Commits. See
-[commit convention](docs/COMMIT_CONVENTION.md) for the format, the allowed
+[commit convention](COMMIT_CONVENTION.md) for the format, the allowed
 types, and examples.
+
+## Conduct and security
+
+Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT.md).
+Found a security problem? Do not open an issue; see the
+[security policy](SECURITY.md) for how to report it privately.

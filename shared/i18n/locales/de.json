@@ -88,7 +88,6 @@
     "accept": "Als angenommen markieren",
     "decline": "Als abgelehnt markieren",
     "send": "Versenden",
-    "sentAt": "Versendet",
     "acceptedAt": "Angenommen am {date}",
     "declinedAt": "Abgelehnt am {date}",
     "expiredHint": "Gültigkeit am {date} abgelaufen",
@@ -136,7 +135,6 @@
     "docActionFailed": "Das Dokument konnte nicht aktualisiert werden"
   },
   "pipeline": {
-    "title": "Pipeline",
     "subtitle": "Ziehe Projekte durch die Stufen. {total} potenzieller Wert über {count} Projekte.",
     "newProject": "Neues Projekt",
     "addProject": "Projekt hinzufügen",
@@ -317,9 +315,7 @@
     "language": "Sprache",
     "logout": "Abmelden"
   },
-  "topbar": {
-    "newInvoice": "Neue Rechnung"
-  },
+  "topbar": {},
   "sidebar": {
     "collapse": "Einklappen",
     "expand": "Ausklappen"
@@ -439,17 +435,12 @@
     "income": "Einnahmen",
     "expenses": "Ausgaben",
     "net": "Netto",
-    "expected": "Erwartet",
     "outstanding": "CHF {amount} ausstehend",
-    "fromInvoices": "davon CHF {amount} aus Rechnungen",
-    "trend": "6-Monats-Trend",
     "cashflow": "Cashflow {year}",
     "recurring": "Wiederkehrende Einnahmen diesen Monat",
     "noIncomeTitle": "Noch keine Einnahmequellen",
     "noIncomeText": "Füge auf der Seite Einnahmen einen Job hinzu, um wiederkehrende Zahlungen zu erfassen.",
     "pays": "Zahlt {date}",
-    "received": "Erhalten",
-    "pending": "Ausstehend",
     "kpiFromCustomers": "Von Kunden",
     "kpiExpected": "Erwartet diesen Monat",
     "kpiExpensesOut": "Ausgaben raus",
@@ -553,8 +544,6 @@
     "address": "Adresse",
     "language": "Sprache",
     "newInvoice": "Neue Rechnung",
-    "noInvoicesTitle": "Noch keine Rechnungen",
-    "noInvoicesText": "Erstelle die erste Rechnung für diesen Kunden.",
     "kpiTotalBilled": "Gesamt fakturiert",
     "kpiPaid": "Bezahlt",
     "projectsTab": "Projekte",
@@ -580,9 +569,7 @@
     "emptyText": "Füge wiederverwendbare Positionen hinzu, um sie auf Rechnungen zu setzen.",
     "colUnit": "Einheit",
     "colPrice": "Preis",
-    "namePlaceholder": "z. B. Wartungsarbeiten",
     "unit": "Einheit",
-    "unitPlaceholder": "Stunden, Pauschal, ...",
     "price": "Preis (CHF)",
     "mwstPercent": "MWST %",
     "chargeMwst": "MWST berechnen"
@@ -594,11 +581,9 @@
     "emptyTitle": "Keine Kategorien",
     "emptyText": "Erstelle Kategorien, um deine Ausgaben und Einnahmen zu organisieren.",
     "newCategory": "Neue Kategorie",
-    "namePlaceholder": "z. B. Lebensmittel",
     "typeExpense": "Ausgabe",
     "typeIncome": "Einnahme",
     "icon": "Symbol",
-    "color": "Farbe",
     "nothingHere": "Noch nichts hier."
   },
   "languages": {
@@ -706,8 +691,7 @@
     "uploadFailed": "Bild-Upload fehlgeschlagen."
   },
   "email": {
-    "subject": "Rechnung {number}",
-    "body": "Guten Tag {customer}\n\nanbei erhalten Sie die Rechnung {number}, zahlbar bis {due}.\n\nFreundliche Grüsse\n{sender}"
+    "subject": "Rechnung {number}"
   },
   "quoteDoc": {
     "quote": "Offerte",
@@ -944,13 +928,11 @@
     "vatOutput": "Umsatzsteuer",
     "vatInput": "Vorsteuer",
     "vatNet": "Saldo",
-    "missing": "{n} Aufwand/Aufwände ohne Beleg",
     "allReceipts": "Jede Ausgabe hat einen Beleg oder ist als «kein Beleg nötig» markiert",
     "download": "ZIP herunterladen",
     "bundleHint": "Erfolgsrechnung (PDF), CSV-Journal und alle Belege.",
     "expenseVat": "MWST %",
     "expenseVatHint": "Für die Vorsteuer im Steuerexport. 0 lassen, wenn unklar.",
-    "fixReceipts": "Belege ergänzen",
     "blockedHint": "Erst alle Belege ergänzen, dann exportieren.",
     "addReceipt": "Beleg",
     "receiptsSection": "Belege",

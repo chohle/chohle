@@ -9,7 +9,7 @@ export interface ImageSize {
 }
 
 export const MAX_IMAGE_SIDE = 8000
-export const MAX_IMAGE_PIXELS = 20_000_000
+const MAX_IMAGE_PIXELS = 20_000_000
 
 function pngSize(b: Buffer): ImageSize | null {
   // 8-byte signature, then the IHDR chunk: length, "IHDR", width, height.

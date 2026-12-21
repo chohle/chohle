@@ -2,7 +2,7 @@
 #
 # On the server:
 #   1. Point a DNS A record for your domain at this host's IP.
-#   2. cp .env.example .env  &&  edit it (DOMAIN, CHOHLE_SECRET,
+#   2. cp .env.sample .env  &&  edit it (DOMAIN, CHOHLE_SECRET,
 #      NUXT_APP_SECRET, admin creds, CHOHLE_DEMO).
 #   3. docker compose -f docker-compose.prod.yml up -d
 #
@@ -13,7 +13,7 @@ services:
   app:
     # Published multi-arch image. Set CHOHLE_TAG in .env to pin a version for
     # reproducible deploys, e.g. CHOHLE_TAG=0.0.1 (see the Releases page /
-    # CHANGELOG.md). To build from source instead, replace this line with:
+    # docs/CHANGELOG.md). To build from source instead, replace this line with:
     #   build: { context: ., target: prod }
     image: ghcr.io/chohle/chohle:${CHOHLE_TAG:-latest}
     restart: unless-stopped

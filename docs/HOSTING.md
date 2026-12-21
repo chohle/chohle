@@ -42,7 +42,7 @@ git clone https://github.com/chohle/chohle.git chohle && cd chohle
 ## 4. Configure
 
 ```sh
-cp .env.example .env
+cp .env.sample .env
 ```
 
 Set, at minimum:
@@ -57,7 +57,7 @@ Set, at minimum:
 | `CHOHLE_DEMO`                                 | `true` only if this is a public demo (see [Demo mode](DEMO_MODE.md))                      |
 
 The app will not start while `NUXT_ADMIN_PASSWORD`, `NUXT_APP_SECRET` or `CHOHLE_SECRET`
-still hold the `change-me` placeholders from `.env.example`: with a publicly known
+still hold the `change-me` placeholders from `.env.sample`: with a publicly known
 session secret anyone could sign themselves in.
 
 ## 5. Launch

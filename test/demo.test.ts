@@ -3,8 +3,6 @@
 // Reset returns a session to a pristine template. This exercises the session
 // machinery directly — no Nitro/container needed.
 
-process.env.CHOHLE_SECRET = 'test-secret-key-0123456789'
-
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

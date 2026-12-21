@@ -4,8 +4,6 @@
 // success, the folder provider, and that runBankSync only touches active
 // connections.
 
-process.env.CHOHLE_SECRET = 'test-secret-key-0123456789'
-
 import { mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
