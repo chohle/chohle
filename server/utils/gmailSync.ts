@@ -11,6 +11,7 @@
 import type { Database } from 'better-sqlite3'
 import { decryptSecret, encryptSecret } from './secrets'
 import { externalFetch } from './externalFetch'
+import { capMailBody } from './mailBody'
 import type { SyncResult } from './mailbox'
 import { loadHandledInboundIds, triageInbound } from './triage'
 
@@ -222,8 +223,10 @@ export async function syncGmailMailbox(
       }
     }
 
-    const html = findPart(msg.payload, 'text/html')
-    const text = findPart(msg.payload, 'text/plain')
+    const { html, text } = capMailBody(
+      findPart(msg.payload, 'text/html'),
+      findPart(msg.payload, 'text/plain')
+    )
     const from = header(msg.payload?.headers, 'From')
     const to = header(msg.payload?.headers, 'To')
     const subject = header(msg.payload?.headers, 'Subject') ?? ''

@@ -242,6 +242,8 @@
     }
   },
   "conversations": {
+    "imagesBlocked": "Bilder vom Server des Absenders werden nicht geladen.",
+    "loadImages": "Bilder laden",
     "title": "Konversationen",
     "subtitle": "Jede E-Mail aus jedem Projekt, an einem Ort.",
     "openProject": "Projekt öffnen",
@@ -509,6 +511,8 @@
     "recurringSources": "Wiederkehrende Quellen"
   },
   "customers": {
+    "deleteBlocked": "Kunde hat gestellte Rechnungen und kann nicht gelöscht werden.",
+    "deleteFailed": "Kunde konnte nicht gelöscht werden.",
     "subtitle": "Dein Kundenverzeichnis.",
     "add": "Kunde hinzufügen",
     "edit": "Kunde bearbeiten",
@@ -810,6 +814,7 @@
     "pickInvoiceFirst": "Bitte zuerst eine Rechnung wählen",
     "confirm": "Bestätigen",
     "ignore": "Ignorieren",
+    "undo": "Rückgängig machen",
     "confirmed": "Rechnung als bezahlt markiert",
     "actionError": "Aktion fehlgeschlagen",
     "reasonFuzzy": "Unsicher, keine Referenz",

@@ -13,7 +13,8 @@ import {
   decideMatch,
   deleteImport,
   ignoreTransaction,
-  reconcileStatement
+  reconcileStatement,
+  reopenTransaction
 } from '../server/utils/reconcile'
 import type { ParsedCredit, ParsedStatement } from '../server/utils/camt'
 
@@ -278,6 +279,47 @@ describe('reconcileStatement', () => {
       (db.prepare('SELECT COUNT(*) n FROM invoices WHERE status = ?').get('paid') as { n: number })
         .n
     ).toBe(1)
+  })
+
+  it('keeps two identical-looking payments of one statement apart', () => {
+    const db = makeDb()
+    const twin = { reference: null, acctSvcrRef: null, amountRappen: 12000 }
+    const stmt = statement([credit(twin), credit(twin)])
+
+    expect(reconcileStatement(db, stmt, 'day.xml')).toMatchObject({ inserted: 2, duplicates: 0 })
+    expect(reconcileStatement(db, stmt, 'day-again.xml')).toMatchObject({
+      inserted: 0,
+      duplicates: 2
+    })
+    expect((db.prepare('SELECT COUNT(*) n FROM bank_transactions').get() as { n: number }).n).toBe(
+      2
+    )
+  })
+
+  it('reopens a matched transaction and the invoice it had paid', () => {
+    const db = makeDb()
+    const { customerId, projectId } = makeCustomer(db, 'ACME AG')
+    const id = makeInvoice(db, { customerId, projectId, status: 'sent', amountRappen: 500000 })
+    reconcileStatement(
+      db,
+      statement([credit({ reference: buildReference(id, QR_IBAN), amountRappen: 500000 })]),
+      'jan.xml'
+    )
+    const tx = db.prepare('SELECT id, status FROM bank_transactions').get() as {
+      id: number
+      status: string
+    }
+    expect(tx.status).toBe('matched')
+
+    expect(reopenTransaction(db, tx.id)).toEqual({ invoiceId: id })
+    expect(
+      db.prepare('SELECT status, invoice_id FROM bank_transactions WHERE id = ?').get(tx.id)
+    ).toEqual({ status: 'unmatched', invoice_id: null })
+    expect(db.prepare('SELECT status, paid_at FROM invoices WHERE id = ?').get(id)).toEqual({
+      status: 'sent',
+      paid_at: null
+    })
+    expect(() => reopenTransaction(db, tx.id)).toThrow(/not matched or ignored/)
   })
 
   it('rejects a statement for a different account', () => {

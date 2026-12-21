@@ -1,3 +1,4 @@
+import { createCipheriv, createHash, randomBytes } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   decryptSecret,
@@ -13,6 +14,15 @@ import {
 // breaking rows written before key rotation existed.
 const LEGACY_STORED =
   'bc8c4096414c2b43923183d0:e048196cebbfa770f2c2298be11d6dfc:21eb8e7cb6f3f2fef29902859f4442225f57cb4a'
+
+// What the code before v2 wrote: AES-256-GCM under SHA-256 of the secret.
+function sha256Encrypted(plain: string, prefix: string): string {
+  const key = createHash('sha256').update(process.env.CHOHLE_SECRET!, 'utf8').digest()
+  const iv = randomBytes(12)
+  const cipher = createCipheriv('aes-256-gcm', key, iv)
+  const enc = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()])
+  return `${prefix}${iv.toString('hex')}:${cipher.getAuthTag().toString('hex')}:${enc.toString('hex')}`
+}
 
 const OLD_SECRET = 'old-secret-before-rotation-1234'
 const NEW_SECRET = 'new-secret-after-rotation-5678'
@@ -30,8 +40,8 @@ describe('secrets', () => {
     const plain = 'eyJ0b2tlbiI6IkV3QmdBOFhxV3YifQ==.refresh-token'
     const stored = encryptSecret(plain)
     expect(stored).not.toContain(plain)
-    expect(stored.split(':')).toHaveLength(4) // v1:iv:authTag:ciphertext
-    expect(stored.startsWith('v1:')).toBe(true)
+    expect(stored.split(':')).toHaveLength(4) // v2:iv:authTag:ciphertext
+    expect(stored.startsWith('v2:')).toBe(true)
     expect(decryptSecret(stored)).toBe(plain)
     expect(decryptSecretDetailed(stored).stale).toBe(false)
   })
@@ -48,9 +58,19 @@ describe('secrets', () => {
     const { plain, stale } = decryptSecretDetailed(LEGACY_STORED)
     expect(plain).toBe('legacy-refresh-token')
     expect(stale).toBe(true)
-    // And anything the current code writes, minus the prefix, is the same bytes.
-    const legacyShaped = encryptSecret('hello').replace(/^v1:/, '')
-    expect(decryptSecret(legacyShaped)).toBe('hello')
+    expect(decryptSecret(sha256Encrypted('hello', ''))).toBe('hello')
+  })
+
+  it('still reads v1 rows and marks them for re-encryption', () => {
+    const { plain, stale } = decryptSecretDetailed(sha256Encrypted('v1-token', 'v1:'))
+    expect(plain).toBe('v1-token')
+    expect(stale).toBe(true)
+  })
+
+  it('does not accept a v2 row under the old key derivation, or the reverse', () => {
+    const v2 = encryptSecret('hello')
+    expect(() => decryptSecret(v2.replace(/^v2:/, 'v1:'))).toThrow()
+    expect(() => decryptSecret(sha256Encrypted('hello', 'v2:'))).toThrow()
   })
 
   it('throws when the ciphertext has been tampered with', () => {
@@ -72,7 +92,7 @@ describe('secrets', () => {
     expect(() => decryptSecret('not-three-parts')).toThrow(/malformed/)
     expect(() => decryptSecret('v1:::')).toThrow(/malformed/)
     expect(() => decryptSecret('a:b:c:d:e')).toThrow(/malformed/)
-    expect(() => decryptSecret('v2:aa:bb:cc')).toThrow(/unsupported version/)
+    expect(() => decryptSecret('v3:aa:bb:cc')).toThrow(/unsupported version/)
     // Non-hex text would decode to an empty buffer, so it is rejected up front.
     const [v, iv, tag] = encryptSecret('x').split(':')
     expect(() => decryptSecret(`${v}:${iv}:${tag}:zz`)).toThrow(/malformed/)

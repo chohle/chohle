@@ -242,6 +242,8 @@
     }
   },
   "conversations": {
+    "imagesBlocked": "Images from the sender's server are not loaded.",
+    "loadImages": "Load images",
     "title": "Conversations",
     "subtitle": "Every email exchanged on every project, in one place.",
     "openProject": "Open project",
@@ -509,6 +511,8 @@
     "recurringSources": "Recurring sources"
   },
   "customers": {
+    "deleteBlocked": "This customer has issued invoices and cannot be deleted.",
+    "deleteFailed": "The customer could not be deleted.",
     "subtitle": "Your customer book.",
     "add": "Add customer",
     "edit": "Edit customer",
@@ -810,6 +814,7 @@
     "pickInvoiceFirst": "Choose an invoice first",
     "confirm": "Confirm",
     "ignore": "Ignore",
+    "undo": "Undo",
     "confirmed": "Invoice marked paid",
     "actionError": "Action failed",
     "reasonFuzzy": "Uncertain, no reference",

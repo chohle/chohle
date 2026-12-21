@@ -1,7 +1,7 @@
 import PDFDocument from 'pdfkit'
 import { SwissQRBill } from 'swissqrbill/pdf'
 import { buildReference } from './qrReference'
-import { readUpload } from './uploads'
+import { readImageUpload } from './uploads'
 import enLocale from '../../shared/i18n/locales/en.json'
 import deLocale from '../../shared/i18n/locales/de.json'
 import frLocale from '../../shared/i18n/locales/fr.json'
@@ -72,7 +72,7 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
     website: string | null
     mwst: string | null
   }
-  const logo = await readUpload(sender.logo_path)
+  const logo = await readImageUpload(sender.logo_path)
   const customer = db
     .prepare('SELECT * FROM customers WHERE id = ?')
     .get(invoice.customer_id) as Party

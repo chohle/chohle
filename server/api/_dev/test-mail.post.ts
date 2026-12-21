@@ -18,6 +18,8 @@ export default defineEventHandler(async (event) => {
   if (!import.meta.dev) {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })
   }
+  // Dev only, but it sends real mail through the configured SMTP account.
+  await requireUserSession(event)
 
   const db = useDb()
   const sender = db.prepare(`SELECT email, name FROM sender WHERE id = 1`).get() as

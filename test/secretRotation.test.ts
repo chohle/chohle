@@ -1,11 +1,21 @@
+import { createCipheriv, createHash, randomBytes } from 'node:crypto'
 import Database from 'better-sqlite3'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { runMigrations } from '../server/utils/migrate'
-import { rotateStoredSecrets } from '../server/utils/secretRotation'
+import { hasOutdatedSecrets, rotateStoredSecrets } from '../server/utils/secretRotation'
 import { decryptSecret, encryptSecret } from '../server/utils/secrets'
 
 const OLD_SECRET = 'old-secret-before-rotation-1234'
 const NEW_SECRET = 'new-secret-after-rotation-5678'
+
+// What the code before v2 wrote: AES-256-GCM under SHA-256 of the secret.
+function sha256Encrypted(plain: string, prefix: string): string {
+  const key = createHash('sha256').update(process.env.CHOHLE_SECRET!, 'utf8').digest()
+  const iv = randomBytes(12)
+  const cipher = createCipheriv('aes-256-gcm', key, iv)
+  const enc = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()])
+  return `${prefix}${iv.toString('hex')}:${cipher.getAuthTag().toString('hex')}:${enc.toString('hex')}`
+}
 
 function freshDb() {
   const db = new Database(':memory:')
@@ -14,6 +24,21 @@ function freshDb() {
 }
 
 describe('rotateStoredSecrets', () => {
+  it('upgrades v1 rows to the current format without a previous key', () => {
+    const db = freshDb()
+    expect(hasOutdatedSecrets(db)).toBe(false)
+    db.prepare(`INSERT INTO mailboxes (provider, imap_password_enc) VALUES ('imap', ?)`).run(
+      sha256Encrypted('imap-pass', 'v1:')
+    )
+    expect(hasOutdatedSecrets(db)).toBe(true)
+
+    expect(rotateStoredSecrets(db)).toEqual({ checked: 1, rotated: 1, failed: 0 })
+    const row = db.prepare('SELECT imap_password_enc AS v FROM mailboxes').get() as { v: string }
+    expect(row.v.startsWith('v2:')).toBe(true)
+    expect(decryptSecret(row.v)).toBe('imap-pass')
+    expect(hasOutdatedSecrets(db)).toBe(false)
+  })
+
   const originalSecret = process.env.CHOHLE_SECRET
 
   afterEach(() => {
@@ -32,7 +57,7 @@ describe('rotateStoredSecrets', () => {
     ).run(encryptSecret('access'), encryptSecret('refresh'), encryptSecret('client-secret'))
     // IMAP row with a NULL token column and a legacy formatted password.
     db.prepare(`INSERT INTO mailboxes (provider, imap_password_enc) VALUES ('imap', ?)`).run(
-      encryptSecret('imap-pass').replace(/^v1:/, '')
+      sha256Encrypted('imap-pass', '')
     )
     db.prepare(
       `INSERT INTO bank_connections (iban, provider, status, config) VALUES ('CH1', 'folder', 'active', ?)`
@@ -42,7 +67,7 @@ describe('rotateStoredSecrets', () => {
     process.env.CHOHLE_SECRET_PREVIOUS = OLD_SECRET
     expect(rotateStoredSecrets(db)).toEqual({ checked: 5, rotated: 5, failed: 0 })
 
-    // Everything is readable with the new key alone, in the v1 format.
+    // Everything is readable with the new key alone, in the current format.
     delete process.env.CHOHLE_SECRET_PREVIOUS
     const rows = db
       .prepare(
@@ -53,7 +78,7 @@ describe('rotateStoredSecrets', () => {
     expect(decryptSecret(rows[0]!.refresh_token_enc!)).toBe('refresh')
     expect(decryptSecret(rows[0]!.provider_client_secret_enc!)).toBe('client-secret')
     expect(rows[0]!.imap_password_enc).toBeNull()
-    expect(rows[1]!.imap_password_enc!.startsWith('v1:')).toBe(true)
+    expect(rows[1]!.imap_password_enc!.startsWith('v2:')).toBe(true)
     expect(decryptSecret(rows[1]!.imap_password_enc!)).toBe('imap-pass')
     const conn = db.prepare('SELECT config FROM bank_connections').get() as { config: string }
     expect(JSON.parse(decryptSecret(conn.config))).toEqual({ dir: '/in' })

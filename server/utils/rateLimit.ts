@@ -65,6 +65,7 @@ const HEAVY = [
 const MAIL = [
   /^\/api\/invoices\/[^/]+\/(send|remind)$/,
   /^\/api\/quotes\/[^/]+\/send$/,
+  /^\/api\/projects\/[^/]+\/emails$/,
   /^\/api\/_dev\/test-mail$/
 ]
 

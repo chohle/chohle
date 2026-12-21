@@ -1,6 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":semanticCommitTypeAll(chore)", ":enableVulnerabilityAlerts"],
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":semanticCommitTypeAll(chore)",
+    ":enableVulnerabilityAlerts"
+  ],
   "timezone": "Europe/Zurich",
   "schedule": ["before 6am on monday"],
   "labels": ["dependencies"],

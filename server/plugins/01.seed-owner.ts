@@ -1,5 +1,7 @@
 import { PLACEHOLDER_PASSWORD } from '~~/server/utils/secretGuard'
 
+const MIN_OWNER_PASSWORD_LENGTH = 10
+
 export default defineNitroPlugin(async () => {
   // Demo sandboxes seed their own owner from the template; no shared db here.
   if (isDemo()) return
@@ -34,6 +36,14 @@ export default defineNitroPlugin(async () => {
   }
 
   if (!adminUsername || !adminPassword) return
+
+  // The login is the only thing between the internet and the books.
+  if (!import.meta.dev && adminPassword.length < MIN_OWNER_PASSWORD_LENGTH) {
+    console.error(
+      `[security] NUXT_ADMIN_PASSWORD is too short. Use at least ${MIN_OWNER_PASSWORD_LENGTH} characters.`
+    )
+    process.exit(1)
+  }
 
   const hash = await hashPassword(adminPassword)
   db.prepare('INSERT INTO owner (id, username, password_hash) VALUES (1, ?, ?)').run(

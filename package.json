@@ -11,6 +11,7 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs",
     "typecheck": "nuxt typecheck",
     "seed": "node scripts/seed-dev.mjs",
     "format": "prettier --write .",

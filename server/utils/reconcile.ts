@@ -80,18 +80,22 @@ function liveTotalRappen(db: Database, invoiceId: number, vat: boolean): number 
   ).totalRappen
 }
 
-/** A statement transaction is the same payment if these four agree. */
-function dedupeHash(credit: ParsedCredit): string {
-  return createHash('sha256')
-    .update(
-      [
-        credit.acctSvcrRef ?? '',
-        credit.bookingDate,
-        String(credit.amountRappen),
-        credit.reference ?? ''
-      ].join('|')
-    )
-    .digest('hex')
+/**
+ * A statement transaction is the same payment if these four agree. A statement
+ * lists every entry once, so entries that agree within one statement are
+ * separate payments (two customers paying the same amount on the same day
+ * without a reference): from the second on they carry their position, which
+ * stays the same when the statement is imported again.
+ */
+function dedupeHash(credit: ParsedCredit, occurrence = 0): string {
+  const parts = [
+    credit.acctSvcrRef ?? '',
+    credit.bookingDate,
+    String(credit.amountRappen),
+    credit.reference ?? ''
+  ]
+  if (occurrence > 0) parts.push(`#${occurrence}`)
+  return createHash('sha256').update(parts.join('|')).digest('hex')
 }
 
 function normalizeName(name: string): string {
@@ -227,7 +231,11 @@ export function reconcileStatement(
       .run(filename, statement.iban, statement.statementId, statement.fromDate, statement.toDate)
     summary.importId = Number(importRow.lastInsertRowid)
 
+    const seen = new Map<string, number>()
     for (const credit of statement.credits) {
+      const base = dedupeHash(credit)
+      const occurrence = seen.get(base) ?? 0
+      seen.set(base, occurrence + 1)
       const res = insertTx.run(
         summary.importId,
         credit.bookingDate,
@@ -238,7 +246,7 @@ export function reconcileStatement(
         credit.endToEndId,
         credit.debtorName,
         credit.acctSvcrRef,
-        dedupeHash(credit)
+        occurrence ? dedupeHash(credit, occurrence) : base
       )
       // changes === 0 -> an identical transaction is already stored (statements
       // overlap at period boundaries). Don't re-match: it may already be
@@ -325,6 +333,33 @@ export function ignoreTransaction(db: Database, txId: number): void {
   db.prepare("UPDATE bank_transactions SET status = 'ignored', invoice_id = NULL WHERE id = ?").run(
     txId
   )
+}
+
+/**
+ * Put a matched or ignored transaction back into the review queue. Undoing a
+ * match also reopens the invoice it had marked paid, so a wrong confirmation
+ * (the wrong invoice, a payment in another currency) can be corrected.
+ */
+export function reopenTransaction(db: Database, txId: number): { invoiceId: number | null } {
+  const tx = db
+    .prepare('SELECT id, status, invoice_id FROM bank_transactions WHERE id = ?')
+    .get(txId) as { id: number; status: string; invoice_id: number | null } | undefined
+  if (!tx) throw new ReconcileError(404, 'Transaction not found')
+  if (tx.status !== 'matched' && tx.status !== 'ignored') {
+    throw new ReconcileError(409, 'Transaction is not matched or ignored')
+  }
+  const invoiceId = tx.status === 'matched' ? tx.invoice_id : null
+  db.transaction(() => {
+    if (invoiceId !== null) {
+      db.prepare(
+        "UPDATE invoices SET status = 'sent', paid_at = NULL WHERE id = ? AND status = 'paid'"
+      ).run(invoiceId)
+    }
+    db.prepare(
+      "UPDATE bank_transactions SET status = 'unmatched', invoice_id = NULL WHERE id = ?"
+    ).run(txId)
+  })()
+  return { invoiceId }
 }
 
 /**

@@ -10,6 +10,8 @@
 
 import {
   DEMO_COOKIE,
+  DemoUnavailableError,
+  demoUploadsSize,
   isDemo,
   isSessionId,
   newSessionId,
@@ -37,8 +39,36 @@ function reachesExternalService(path: string, method: string): boolean {
     // The assistant drives an external LLM; never let a public demo visitor
     // reach it (and it could create records).
     path.startsWith('/api/assistant/') ||
-    /^\/api\/mailboxes\/\d+\/sync$/.test(path)
+    // Any id spelling the handler accepts (1, 1.0, 0x1), not only digits.
+    /^\/api\/mailboxes\/[^/]+\/sync$/.test(path)
   )
+}
+
+// A public sandbox needs far less room than a real instance. Without these
+// limits an anonymous visitor could fill the shared disk.
+const MAX_DEMO_JSON_BYTES = 512 * 1024
+const MAX_DEMO_UPLOAD_BYTES = 6 * 1024 * 1024
+const MAX_DEMO_UPLOADS_TOTAL = 40 * 1024 * 1024
+
+function limitDemoBody(event: Parameters<typeof getHeader>[0], sid: string): void {
+  if (event.method === 'GET' || event.method === 'HEAD' || event.method === 'OPTIONS') return
+  const declared = getHeader(event, 'content-length')
+  const hasBody = declared !== undefined || getHeader(event, 'transfer-encoding') !== undefined
+  if (!hasBody) return
+  // A body of undeclared length could not be refused before it is read.
+  if (declared === undefined) {
+    throw createError({ statusCode: 411, statusMessage: 'Content-Length required' })
+  }
+  const upload = (getHeader(event, 'content-type') || '').startsWith('multipart/form-data')
+  if (Number(declared) > (upload ? MAX_DEMO_UPLOAD_BYTES : MAX_DEMO_JSON_BYTES)) {
+    throw createError({ statusCode: 413, statusMessage: 'Too large for the demo' })
+  }
+  if (upload && demoUploadsSize(sid) + Number(declared) > MAX_DEMO_UPLOADS_TOTAL) {
+    throw createError({
+      statusCode: 413,
+      statusMessage: 'Demo upload space is full, reset the demo'
+    })
+  }
 }
 
 export default defineEventHandler(async (event) => {
@@ -57,13 +87,27 @@ export default defineEventHandler(async (event) => {
       httpOnly: true,
       sameSite: 'lax',
       path: '/',
+      secure: String(useRuntimeConfig().siteUrl || '').startsWith('https://'),
       maxAge: 60 * 60 * 24 * 7
     })
+    // Rendering a page makes the server call its own API with the visitor's
+    // request headers. Those calls must land in this sandbox, not each mint
+    // another one, so the new id joins the headers they are copied from.
+    const sent = event.node.req.headers.cookie
+    event.node.req.headers.cookie = `${sent ? `${sent}; ` : ''}${DEMO_COOKIE}=${sid}`
   }
 
   // Handlers take the sandbox id from here, never from the cookie again.
   event.context.demoSid = sid
-  event.context.demoDb = resolveSessionDb(sid, initialLocale(event))
+  try {
+    event.context.demoDb = resolveSessionDb(sid, initialLocale(event), clientAddress(event))
+  } catch (err) {
+    if (err instanceof DemoUnavailableError) {
+      throw createError({ statusCode: err.statusCode, statusMessage: err.message })
+    }
+    throw err
+  }
+  limitDemoBody(event, sid)
 
   // No login wall for a public demo: ensure a guest session exists so every
   // existing requireUserSession() call downstream just passes.

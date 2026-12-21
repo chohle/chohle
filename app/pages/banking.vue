@@ -195,6 +195,14 @@ async function ignore(tx: Tx) {
     toast.add({ title: t('banking.actionError'), description: errMessage(err), color: 'error' })
   }
 }
+async function reopen(tx: Tx) {
+  try {
+    await $fetch(`/api/bank/transactions/${tx.id}/reopen`, { method: 'POST' })
+    await Promise.all([refreshTx(), refreshImports()])
+  } catch (err) {
+    toast.add({ title: t('banking.actionError'), description: errMessage(err), color: 'error' })
+  }
+}
 async function removeImport(imp: BankImport) {
   try {
     await $fetch(`/api/bank/imports/${imp.id}`, { method: 'DELETE' })
@@ -505,6 +513,7 @@ function errMessage(err: unknown): string {
                 <th>{{ $t('banking.debtor') }}</th>
                 <th>{{ $t('nav.invoices') }}</th>
                 <th class="right">{{ $t('common.amount') }}</th>
+                <th />
               </tr>
             </thead>
             <tbody>
@@ -524,6 +533,16 @@ function errMessage(err: unknown): string {
                 </td>
                 <td class="right mono">
                   {{ tx.currency || 'CHF' }} {{ chf(tx.amount_rappen, 2) }}
+                </td>
+                <td class="right">
+                  <button
+                    class="icon-btn"
+                    :title="$t('banking.undo')"
+                    :aria-label="$t('banking.undo')"
+                    @click="reopen(tx)"
+                  >
+                    <UIcon name="i-lucide-undo-2" />
+                  </button>
                 </td>
               </tr>
             </tbody>
@@ -545,6 +564,7 @@ function errMessage(err: unknown): string {
                 <th>{{ $t('common.date') }}</th>
                 <th>{{ $t('banking.debtor') }}</th>
                 <th class="right">{{ $t('common.amount') }}</th>
+                <th />
               </tr>
             </thead>
             <tbody>
@@ -553,6 +573,16 @@ function errMessage(err: unknown): string {
                 <td>{{ tx.debtor_name || '—' }}</td>
                 <td class="right mono">
                   {{ tx.currency || 'CHF' }} {{ chf(tx.amount_rappen, 2) }}
+                </td>
+                <td class="right">
+                  <button
+                    class="icon-btn"
+                    :title="$t('banking.undo')"
+                    :aria-label="$t('banking.undo')"
+                    @click="reopen(tx)"
+                  >
+                    <UIcon name="i-lucide-undo-2" />
+                  </button>
                 </td>
               </tr>
             </tbody>

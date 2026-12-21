@@ -7,7 +7,7 @@ import { zipSync, strToU8 } from 'fflate'
 import { buildTaxReport, type TaxJournalRow, type TaxReport } from './taxReport'
 import { journalNr, receiptPath } from './taxReceiptFiles'
 import { renderTaxReportPdf } from './taxReportPdf'
-import { readUpload } from './uploads'
+import { readImageUpload, readUpload } from './uploads'
 
 /** A single CSV cell, quoted/escaped when it contains a separator or quote. */
 function cell(v: string | number): string {
@@ -151,7 +151,7 @@ export async function buildTaxExportZip(db: Database, year: number): Promise<Tax
   )?.logo_path
   files[`Steuerexport-${year}.pdf`] = await renderTaxReportPdf(
     report,
-    await readUpload(logoPath),
+    await readImageUpload(logoPath),
     generatedAt
   )
 

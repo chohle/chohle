@@ -36,6 +36,10 @@ ENV NUXT_HOST=0.0.0.0
 ENV NUXT_PORT=3000
 COPY --from=build /app/.output ./.output
 COPY docker-entrypoint.sh ./
+# The server runs as the unprivileged `node` user (the entrypoint drops to it),
+# so a hole in the app is not root inside the container. A fresh data volume
+# takes its ownership from this directory.
+RUN mkdir -p /app/data && chown node:node /app/data
 EXPOSE 3000
 # Maps deployment settings (.env) to the names the built server reads at
 # runtime, then starts it. See the script for details.

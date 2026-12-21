@@ -37,7 +37,7 @@ export default defineEventHandler(async (event) => {
   const result = []
   for (const s of sources) {
     if (!holidaysByCanton.has(s.canton)) {
-      holidaysByCanton.set(s.canton, await getHolidays(s.canton, year))
+      holidaysByCanton.set(s.canton, await getPayoutHolidays(s.canton, year, mo))
     }
     const { date, reason } = computePayout(
       year,

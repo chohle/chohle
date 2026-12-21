@@ -222,10 +222,11 @@ watch(selectedId, async () => {
                 <h4 class="email-msg__subject">
                   {{ ev.subject || $t('conversations.noSubject') }}
                 </h4>
-                <div
+                <InboundHtml
                   v-if="ev.body_html"
-                  class="email-msg__body inbound-html"
-                  v-html="sanitizeHtml(ev.body_html)"
+                  class="email-msg__body"
+                  :html="ev.body_html"
+                  :inbound="ev.direction === 'inbound'"
                 />
                 <pre v-else-if="ev.body_text" class="email-msg__body email-msg__body--text">{{
                   ev.body_text

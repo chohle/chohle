@@ -33,7 +33,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const [year, mo] = month.split('-').map(Number) as [number, number]
-  const holidays = await getHolidays(source.canton, year)
+  const holidays = await getPayoutHolidays(source.canton, year, mo)
   const { date } = computePayout(year, mo, source.payout_day, source.payout_rule, holidays)
   db.prepare(
     'INSERT INTO income_payments (source_id, month, date, amount_rappen) VALUES (?, ?, ?, ?)'

@@ -12,6 +12,8 @@ import type { Database } from 'better-sqlite3'
 import { ImapFlow, type FetchMessageObject } from 'imapflow'
 import { simpleParser } from 'mailparser'
 import { decryptSecret } from './secrets'
+import { resolveConnectableHost } from './hostGuard'
+import { MAX_MAIL_SOURCE_BYTES, capMailBody } from './mailBody'
 import type { SyncResult } from './mailbox'
 import { loadHandledInboundIds, triageInbound } from './triage'
 
@@ -57,9 +59,13 @@ export async function syncImapMailbox(db: Database, mailbox: ImapSyncMailbox): P
     : Date.now() - 7 * 24 * 60 * 60 * 1000
   const since = new Date(sinceMs)
 
+  // Checked again on every sync, not only when the mailbox was connected: the
+  // name may resolve somewhere else by now.
+  const address = await resolveConnectableHost(mailbox.imap_host)
+
   const secure = mailbox.imap_port === 993
   const client = new ImapFlow({
-    host: mailbox.imap_host,
+    host: address,
     port: mailbox.imap_port,
     secure,
     // Require TLS so credentials never cross the wire in cleartext: implicit
@@ -114,7 +120,9 @@ export async function syncImapMailbox(db: Database, mailbox: ImapSyncMailbox): P
       if (limited.length > 0)
         for await (const msg of client.fetch(
           limited,
-          { source: true, internalDate: true },
+          // Only the start of each message: enough for headers and body, and a
+          // mail with large attachments is not pulled into memory whole.
+          { source: { start: 0, maxLength: MAX_MAIL_SOURCE_BYTES }, internalDate: true },
           { uid: true }
         ) as AsyncIterable<FetchMessageObject>) {
           scanned += 1
@@ -148,8 +156,10 @@ export async function syncImapMailbox(db: Database, mailbox: ImapSyncMailbox): P
             }
           }
 
-          const html = typeof parsed.html === 'string' ? parsed.html : ''
-          const text = parsed.text ?? ''
+          const { html, text } = capMailBody(
+            typeof parsed.html === 'string' ? parsed.html : '',
+            parsed.text ?? ''
+          )
           const from = parsed.from?.text ?? null
           const to = Array.isArray(parsed.to)
             ? parsed.to.map((t) => t.text).join(', ')
