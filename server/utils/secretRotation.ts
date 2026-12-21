@@ -18,7 +18,8 @@ const ENCRYPTED_COLUMNS: Array<{ table: string; columns: string[] }> = [
       'provider_client_secret_enc'
     ]
   },
-  { table: 'bank_connections', columns: ['config'] }
+  { table: 'bank_connections', columns: ['config'] },
+  { table: 'users', columns: ['totp_secret_enc'] }
 ]
 
 export interface RotationResult {

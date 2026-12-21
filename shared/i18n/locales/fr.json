@@ -656,7 +656,10 @@
     "invalid": "Nom d'utilisateur ou mot de passe invalide.",
     "tooMany": "Trop de tentatives. Patiente un instant et réessaie.",
     "welcome": "Connectez-vous à votre espace de travail",
-    "username": "Nom d'utilisateur ou e-mail"
+    "username": "Nom d'utilisateur ou e-mail",
+    "code": "Code de votre application d'authentification",
+    "codeHelp": "Ou l'un de vos codes de récupération.",
+    "invalidCode": "Ce code n'est pas correct."
   },
   "logoUpload": {
     "upload": "Téléverser le logo",
@@ -1046,6 +1049,36 @@
     "memberText": "Clients, offres, factures, articles et projets, y compris l'envoi par e-mail. Aucun accès aux finances de l'entreprise, aux paramètres ni aux autres utilisateurs.",
     "saveFailed": "Cela n'a pas fonctionné",
     "loadFailed": "Impossible de charger l'équipe.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "has2fa": "Double authentification active",
+    "reset2fa": "Réinitialiser la double authentification",
+    "securityTitle": "Sécurité",
+    "require2fa": "Exiger la double authentification pour tous",
+    "require2faText": "Chacun doit configurer une application d'authentification avant de pouvoir faire autre chose, les nouveaux utilisateurs juste après avoir choisi leur mot de passe. Configurez-la d'abord pour votre propre compte."
+  },
+  "twoFactor": {
+    "title": "Double authentification",
+    "intro": "Connectez-vous avec votre mot de passe et un code d'une application d'authentification sur votre téléphone. Un mot de passe volé ne suffit alors plus.",
+    "start": "Configurer",
+    "unavailable": "La double authentification nécessite que CHOHLE_SECRET soit défini sur le serveur.",
+    "scan": "Scannez ce code avec une application d'authentification (Google Authenticator, Microsoft Authenticator, 1Password, Aegis et autres).",
+    "orType": "Ou saisissez cette clé dans l'application :",
+    "code": "Code de l'application",
+    "confirm": "Activer",
+    "codesTitle": "Enregistrez vos codes de récupération",
+    "codesText": "Chacun de ces codes vous permet de vous connecter une fois si vous perdez votre téléphone. Ils ne seront plus affichés. Conservez-les en lieu sûr, pas sur le même téléphone.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyFailed": "Copie impossible",
+    "saved": "Je les ai enregistrés",
+    "on": "La double authentification est active",
+    "codesLeft": "Codes de récupération restants : {count}",
+    "requiredHere": "Elle est obligatoire dans cet espace de travail et ne peut pas être désactivée.",
+    "passwordToDisable": "Votre mot de passe, pour la désactiver",
+    "disable": "Désactiver",
+    "disabled": "La double authentification est désactivée",
+    "mustTitle": "Configurez la double authentification pour continuer",
+    "mustText": "Cet espace de travail l'exige. Tout le reste est verrouillé jusqu'à sa configuration.",
+    "failed": "Cela n'a pas fonctionné"
   }
 }

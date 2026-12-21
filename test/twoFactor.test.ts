@@ -1,0 +1,89 @@
+import Database from 'better-sqlite3'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { runMigrations } from '../server/utils/migrate'
+import { rotateStoredSecrets } from '../server/utils/secretRotation'
+import { totpCode, totpStep } from '../server/utils/totp'
+import {
+  beginTwoFactor,
+  checkTwoFactor,
+  confirmTwoFactor,
+  disableTwoFactor,
+  recoveryCodesLeft,
+  twoFactorEnabled
+} from '../server/utils/twoFactor'
+
+let db: Database.Database
+const now = () => totpCode(secret, totpStep())
+let secret = ''
+
+beforeEach(() => {
+  db = new Database(':memory:')
+  db.pragma('foreign_keys = ON')
+  runMigrations(db)
+  db.prepare(
+    "INSERT INTO users (id, username, password_hash, role, status) VALUES (1, 'owner', 'h', 'admin', 'active')"
+  ).run()
+  secret = beginTwoFactor(db, 1)
+})
+
+describe('two-factor setup', () => {
+  it('stores the secret encrypted and stays off until a code proves the app works', () => {
+    const stored = db.prepare('SELECT totp_secret_enc AS s FROM users WHERE id = 1').get() as {
+      s: string
+    }
+    expect(stored.s).not.toContain(secret)
+    expect(twoFactorEnabled(db, 1)).toBe(false)
+    expect(checkTwoFactor(db, 1, now())).toBe(false)
+    expect(() => confirmTwoFactor(db, 1, '000000')).toThrow(/not right/)
+    expect(twoFactorEnabled(db, 1)).toBe(false)
+  })
+
+  it('turns on with a valid code and hands out recovery codes once', () => {
+    const codes = confirmTwoFactor(db, 1, now())
+    expect(codes).toHaveLength(8)
+    expect(new Set(codes).size).toBe(8)
+    expect(codes[0]).toMatch(/^[0-9a-f]{5}-[0-9a-f]{5}$/)
+    expect(twoFactorEnabled(db, 1)).toBe(true)
+    expect(JSON.stringify(db.prepare('SELECT * FROM user_recovery_codes').all())).not.toContain(
+      codes[0]!.replace('-', '')
+    )
+    expect(() => beginTwoFactor(db, 1)).toThrow(/already on/)
+  })
+
+  it('is covered by the key rotation pass', () => {
+    confirmTwoFactor(db, 1, now())
+    expect(rotateStoredSecrets(db)).toMatchObject({ checked: 1, failed: 0 })
+  })
+})
+
+describe('two-factor sign-in', () => {
+  let codes: string[]
+  beforeEach(() => {
+    // Confirm with the previous step's code so the current one is still unused.
+    codes = confirmTwoFactor(db, 1, totpCode(secret, totpStep() - 1))
+  })
+
+  it('accepts a code from the app once', () => {
+    const code = now()
+    expect(checkTwoFactor(db, 1, code)).toBe(true)
+    expect(checkTwoFactor(db, 1, code)).toBe(false)
+    expect(checkTwoFactor(db, 1, '123456')).toBe(false)
+  })
+
+  it('accepts each recovery code once, however it is typed', () => {
+    expect(checkTwoFactor(db, 1, ` ${codes[0]!.toUpperCase().replace('-', ' ')} `)).toBe(true)
+    expect(checkTwoFactor(db, 1, codes[0]!)).toBe(false)
+    expect(recoveryCodesLeft(db, 1)).toBe(7)
+    expect(checkTwoFactor(db, 1, 'aaaaa-aaaaa')).toBe(false)
+  })
+
+  it('forgets everything when switched off', () => {
+    disableTwoFactor(db, 1)
+    expect(twoFactorEnabled(db, 1)).toBe(false)
+    expect(checkTwoFactor(db, 1, codes[1]!)).toBe(false)
+    expect(recoveryCodesLeft(db, 1)).toBe(0)
+    expect(db.prepare('SELECT totp_secret_enc AS s FROM users WHERE id = 1').get()).toEqual({
+      s: null
+    })
+  })
+})

@@ -1,4 +1,4 @@
-import { mayOpenPage, MEMBER_HOME } from '~~/shared/permissions'
+import { mayOpenPage, MEMBER_HOME, TWO_FACTOR_PAGE } from '~~/shared/permissions'
 
 // Pages anyone may open without a session.
 function isPublic(path: string): boolean {
@@ -11,6 +11,10 @@ export default defineNuxtRouteMiddleware((to) => {
     return isPublic(to.path) ? undefined : navigateTo('/login')
   }
   if (to.path === '/login') return navigateTo('/')
+  // Mandatory two-factor not set up yet: there is only one place to go.
+  if (user.value?.needs2fa) {
+    return to.path === TWO_FACTOR_PAGE ? undefined : navigateTo(TWO_FACTOR_PAGE)
+  }
   // A member is sent to their own start page instead of an area that is not
   // theirs. This is for orientation only; the server enforces the same list.
   if (!isPublic(to.path) && !mayOpenPage(user.value?.role, to.path)) {

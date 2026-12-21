@@ -38,6 +38,7 @@ function reachesExternalService(path: string, method: string): boolean {
     path === '/mcp' ||
     // One shared account per sandbox: no users to manage or invite.
     path.startsWith('/api/team') ||
+    path.startsWith('/api/auth/2fa') ||
     path.startsWith('/api/invite/') ||
     path.startsWith('/api/mcp/') ||
     path.startsWith('/api/auth/gmail/') ||

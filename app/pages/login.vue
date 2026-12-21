@@ -4,7 +4,9 @@ definePageMeta({ layout: false })
 const { t } = useI18n()
 const { fetch: refreshSession } = useUserSession()
 useTweaks()
-const state = reactive({ username: '', password: '' })
+const state = reactive({ username: '', password: '', code: '' })
+// Set once the password was right and the account wants a second step.
+const needsCode = ref(false)
 const error = ref('')
 const loading = ref(false)
 
@@ -19,12 +21,29 @@ async function onSubmit() {
   loading.value = true
   error.value = ''
   try {
-    await $fetch('/api/auth/login', { method: 'POST', body: { ...state } })
+    await $fetch('/api/auth/login', {
+      method: 'POST',
+      body: {
+        username: state.username,
+        password: state.password,
+        ...(needsCode.value ? { code: state.code } : {})
+      }
+    })
     await refreshSession()
     await navigateTo('/')
   } catch (e) {
-    const status = (e as { statusCode?: number })?.statusCode
-    error.value = status === 429 ? t('login.tooMany') : t('login.invalid')
+    const err = e as { statusCode?: number; data?: { data?: { needsCode?: boolean } } }
+    if (err.statusCode === 429) {
+      error.value = t('login.tooMany')
+    } else if (err.data?.data?.needsCode) {
+      // First time: just show the field. After that the code was wrong.
+      error.value = needsCode.value ? t('login.invalidCode') : ''
+      needsCode.value = true
+      state.code = ''
+    } else {
+      needsCode.value = false
+      error.value = t('login.invalid')
+    }
   } finally {
     loading.value = false
   }
@@ -57,6 +76,20 @@ async function onSubmit() {
             v-model="state.password"
             type="password"
             autocomplete="current-password"
+            class="w-full"
+          />
+        </UFormField>
+        <UFormField
+          v-if="needsCode"
+          name="code"
+          :label="$t('login.code')"
+          :help="$t('login.codeHelp')"
+        >
+          <UInput
+            v-model="state.code"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            autofocus
             class="w-full"
           />
         </UFormField>

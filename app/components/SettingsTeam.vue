@@ -10,6 +10,7 @@ interface TeamUser {
   role: 'admin' | 'member'
   status: 'invited' | 'active' | 'disabled'
   last_login_at: string | null
+  totp_enabled: number
 }
 interface Invited {
   user: TeamUser
@@ -24,9 +25,12 @@ const { user: me } = useUserSession()
 
 const { data, error, refresh } = await useFetch<{
   enabled: boolean
+  require2fa: boolean
   users: TeamUser[]
   mailReady: boolean
-}>('/api/team', { default: () => ({ enabled: false, users: [], mailReady: false }) })
+}>('/api/team', {
+  default: () => ({ enabled: false, require2fa: false, users: [], mailReady: false })
+})
 
 const form = reactive({ name: '', email: '', role: 'member' as 'admin' | 'member' })
 const busy = ref(false)
@@ -92,6 +96,26 @@ async function resend(u: TeamUser) {
 async function change(u: TeamUser, body: { role?: string; disabled?: boolean }) {
   try {
     await $fetch(`/api/team/users/${u.id}`, { method: 'PATCH', body })
+    await refresh()
+  } catch (err) {
+    failed(err, t('team.saveFailed'))
+  }
+}
+
+async function setRequire2fa(require2fa: boolean) {
+  try {
+    await $fetch('/api/team', { method: 'PUT', body: { require2fa } })
+    await refresh()
+  } catch (err) {
+    failed(err, t('team.saveFailed'))
+  }
+}
+
+// For a lost phone: the user can sign in with the password alone again.
+async function reset2fa(u: TeamUser) {
+  if (!(await confirm())) return
+  try {
+    await $fetch(`/api/team/users/${u.id}/2fa`, { method: 'DELETE' })
     await refresh()
   } catch (err) {
     failed(err, t('team.saveFailed'))
@@ -183,6 +207,7 @@ async function copy(text: string) {
                   <span
                     >· {{ u.role === 'admin' ? $t('team.roleAdmin') : $t('team.roleMember') }}</span
                   >
+                  <span v-if="u.totp_enabled">· {{ $t('team.has2fa') }}</span>
                   <span v-if="u.status === 'invited'">· {{ $t('team.statusInvited') }}</span>
                   <span v-else-if="u.status === 'disabled'">· {{ $t('team.statusDisabled') }}</span>
                   <span v-else-if="u.last_login_at"
@@ -205,6 +230,9 @@ async function copy(text: string) {
                   @click="resend(u)"
                 >
                   {{ u.status === 'invited' ? $t('team.resend') : $t('team.resetLink') }}
+                </button>
+                <button v-if="u.totp_enabled" class="ed-btn" type="button" @click="reset2fa(u)">
+                  {{ $t('team.reset2fa') }}
                 </button>
                 <button
                   class="ed-btn"
@@ -243,6 +271,15 @@ async function copy(text: string) {
           </form>
           <p class="team__hint">{{ $t('team.inviteHint') }}</p>
           <p v-if="!data.mailReady" class="team__hint">{{ $t('team.noMail') }}</p>
+        </UiCard>
+
+        <UiSectionLabel>{{ $t('team.securityTitle') }}</UiSectionLabel>
+        <UiCard>
+          <label class="team__switch">
+            <USwitch :model-value="data.require2fa" @update:model-value="setRequire2fa" />
+            <span>{{ $t('team.require2fa') }}</span>
+          </label>
+          <p class="team__hint">{{ $t('team.require2faText') }}</p>
         </UiCard>
 
         <UiSectionLabel>{{ $t('team.rolesTitle') }}</UiSectionLabel>
@@ -345,6 +382,12 @@ async function copy(text: string) {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+}
+.team__switch {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
 }
 .team__form {
   display: flex;

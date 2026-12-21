@@ -656,7 +656,10 @@
     "invalid": "Nome utente o password non validi.",
     "tooMany": "Troppi tentativi. Attendi un momento e riprova.",
     "welcome": "Accedi al tuo spazio di lavoro",
-    "username": "Nome utente o e-mail"
+    "username": "Nome utente o e-mail",
+    "code": "Codice dalla tua app di autenticazione",
+    "codeHelp": "Oppure uno dei tuoi codici di recupero.",
+    "invalidCode": "Questo codice non è corretto."
   },
   "logoUpload": {
     "upload": "Carica logo",
@@ -1046,6 +1049,36 @@
     "memberText": "Clienti, offerte, fatture, articoli e progetti, compreso l'invio per e-mail. Nessun accesso alle finanze dell'azienda, alle impostazioni o agli altri utenti.",
     "saveFailed": "Non ha funzionato",
     "loadFailed": "Impossibile caricare il team.",
-    "retry": "Riprova"
+    "retry": "Riprova",
+    "has2fa": "Due fattori attivo",
+    "reset2fa": "Reimposta due fattori",
+    "securityTitle": "Sicurezza",
+    "require2fa": "Richiedi l'accesso a due fattori a tutti",
+    "require2faText": "Tutti devono configurare un'app di autenticazione prima di poter fare altro, i nuovi utenti subito dopo aver scelto la password. Configurala prima per il tuo account."
+  },
+  "twoFactor": {
+    "title": "Accesso a due fattori",
+    "intro": "Accedi con la password e un codice di un'app di autenticazione sul telefono. Una password rubata da sola non basta più.",
+    "start": "Configura",
+    "unavailable": "L'accesso a due fattori richiede che CHOHLE_SECRET sia impostato sul server.",
+    "scan": "Scansiona questo codice con un'app di autenticazione (Google Authenticator, Microsoft Authenticator, 1Password, Aegis e altre).",
+    "orType": "Oppure inserisci questa chiave nell'app:",
+    "code": "Codice dall'app",
+    "confirm": "Attiva",
+    "codesTitle": "Salva i tuoi codici di recupero",
+    "codesText": "Ognuno di questi codici ti permette di accedere una volta se perdi il telefono. Non verranno più mostrati. Conservali in un luogo sicuro, non sullo stesso telefono.",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "copyFailed": "Impossibile copiare",
+    "saved": "Li ho salvati",
+    "on": "L'accesso a due fattori è attivo",
+    "codesLeft": "Codici di recupero rimasti: {count}",
+    "requiredHere": "È obbligatorio in questo spazio di lavoro e non può essere disattivato.",
+    "passwordToDisable": "La tua password, per disattivarlo",
+    "disable": "Disattiva",
+    "disabled": "L'accesso a due fattori è disattivato",
+    "mustTitle": "Configura l'accesso a due fattori per continuare",
+    "mustText": "Questo spazio di lavoro lo richiede. Tutto il resto è bloccato finché non è configurato.",
+    "failed": "Non ha funzionato"
   }
 }

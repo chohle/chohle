@@ -6,10 +6,11 @@
 import type { H3Event } from 'h3'
 import { passwordVersion } from '~~/server/utils/sessionVersion'
 import { sessionUserOf } from '~~/server/utils/sessionUser'
+import { twoFactorRequired } from '~~/server/utils/twoFactor'
 import { maySignIn } from '~~/server/utils/users'
 import type { Role } from '~~/shared/permissions'
 
-const FIELDS = 'id, username, name, role, status, locale, password_hash'
+const FIELDS = 'id, username, name, role, status, locale, password_hash, totp_enabled'
 interface StoredUser {
   id: number
   username: string
@@ -18,6 +19,7 @@ interface StoredUser {
   status: 'invited' | 'active' | 'disabled'
   locale: string
   password_hash: string
+  totp_enabled: number
 }
 
 // Loading a session for a request that carries none would hand every
@@ -77,8 +79,11 @@ export default defineEventHandler(async (event) => {
 
   // What the request may do is decided from the database row, so a changed
   // role takes effect at once. The cookie is brought up to date for the UI.
-  event.context.user = { id: user.id, username: user.username, role: user.role }
-  const fresh = sessionUserOf(user)
+  // Where two-factor is mandatory, an account without it can do nothing but
+  // set it up (enforced in 03.permissions).
+  const needs2fa = !user.totp_enabled && twoFactorRequired(db)
+  event.context.user = { id: user.id, username: user.username, role: user.role, needs2fa }
+  const fresh = { ...sessionUserOf(user), needs2fa }
   const kept = session.user as Record<string, unknown>
   if (Object.entries(fresh).some(([key, value]) => kept[key] !== value)) {
     await setUserSession(event, { user: fresh })

@@ -7,6 +7,8 @@ export interface SessionUser {
   id: number
   username: string
   role: Role
+  /** Two-factor is mandatory here and this account has not set it up yet. */
+  needs2fa?: boolean
 }
 
 /** The user object kept in the session cookie, for the UI. */

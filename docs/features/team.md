@@ -60,5 +60,5 @@ without deleting them.
 - Not available in demo mode.
 - Members can read all projects through the API, including procurement ones,
   although the procurement pages are not shown to them.
-- Two-factor sign-in and sign-in with Google or Microsoft are not part of this
-  yet.
+- An admin can require [two-factor sign-in](two-factor.md) for everyone.
+- Sign-in with Google or Microsoft is not part of this yet.

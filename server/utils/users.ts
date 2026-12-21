@@ -19,9 +19,12 @@ export interface User {
   locale: string
   created_at: string
   last_login_at: string | null
+  /** 1 when two-factor sign-in is on for this account. */
+  totp_enabled: number
 }
 
-const COLUMNS = 'id, username, name, email, role, status, locale, created_at, last_login_at'
+const COLUMNS =
+  'id, username, name, email, role, status, locale, created_at, last_login_at, totp_enabled'
 const INVITE_DAYS = 7
 export const MIN_PASSWORD_LENGTH = 10
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
