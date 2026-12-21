@@ -1,3 +1,4 @@
+import { clientAddress } from '~~/server/utils/clientAddress'
 import {
   clearLoginFailures,
   loginRetryAfter,
@@ -6,9 +7,7 @@ import {
 import { passwordVersion } from '~~/server/utils/sessionVersion'
 
 export default defineEventHandler(async (event) => {
-  // Behind the bundled Caddy the socket address is the proxy, so key on the
-  // forwarded client address.
-  const client = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+  const client = clientAddress(event) || 'unknown'
   const wait = loginRetryAfter(client)
   if (wait > 0) {
     setHeader(event, 'Retry-After', wait)

@@ -68,6 +68,16 @@ export default defineNuxtConfig({
     session: {
       maxAge: 60 * 60 * 24 * 30
     },
+    // Per-address request limits (server/utils/rateLimit.ts). Turn off with
+    // NUXT_RATE_LIMIT_ENABLED=false. NUXT_RATE_LIMIT_TRUSTED_PROXY_HOPS is the
+    // number of reverse proxies in front of the app. 0 by default: the address
+    // is the socket's and X-Forwarded-For is ignored, which is right whenever
+    // the app is reached directly. The production image sets 1 for the bundled
+    // Caddy (docker-entrypoint.sh).
+    rateLimit: {
+      enabled: true,
+      trustedProxyHops: 0
+    },
     adminUsername: '',
     adminPassword: '',
     // Public origin of this instance, used to build absolute URLs in emails
