@@ -16,35 +16,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  changed:
-    name: Anything new?
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    outputs:
-      build: ${{ steps.check.outputs.build }}
-    steps:
-      - uses: actions/checkout@v7
-      - name: Skip when main has not moved in the last day
-        id: check
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] ||
-             [ -n "$(git log -1 --since='25 hours ago' --format=%H)" ]; then
-            echo "build=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "build=false" >> "$GITHUB_OUTPUT"
-          fi
-
   publish:
     name: Build & push image
-    needs: changed
-    if: needs.changed.outputs.build == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     steps:
+      # Always main, also when the run is started by hand from another branch:
+      # the tag must never carry anything else.
       - uses: actions/checkout@v7
+        with:
+          ref: main
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
@@ -59,6 +42,8 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Built every night. With nothing new on main the layer cache makes this
+      # a quick no-op, which is simpler and safer than tracking what was pushed.
       - name: Build and push
         uses: docker/build-push-action@v7
         with:

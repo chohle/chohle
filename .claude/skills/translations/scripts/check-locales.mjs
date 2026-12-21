@@ -18,11 +18,9 @@ function flatten(node, prefix = '', out = new Map()) {
   return out
 }
 
+// A variable may be used more than once; what matters is which ones are used.
 const placeholders = (text) =>
-  [...text.matchAll(/\{(\w+)\}/g)]
-    .map((m) => m[1])
-    .sort()
-    .join(',')
+  [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort().join(',')
 
 const catalogs = Object.fromEntries(
   LOCALES.map((l) => [l, flatten(JSON.parse(readFileSync(join(dir, `${l}.json`), 'utf8')))])

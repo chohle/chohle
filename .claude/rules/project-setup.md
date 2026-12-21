@@ -11,9 +11,14 @@
 ## Start
 
 ```bash
-docker compose up        # app on :3000, Mailpit on :8125, no configuration needed
-yarn seed                # fill the database with demo data (stop the app first)
+docker compose up                    # app on :3000, Mailpit on :8125, no configuration needed
+docker compose exec app yarn seed    # replace the business data with demo data
 ```
+
+`yarn seed` deletes the customers, invoices, expenses and other business records
+of the database it runs against before it inserts the demo data. Use it on a
+development database only. Run it inside the container as shown: on the host it
+would seed `data/chohle.db`, which the Docker setup does not use.
 
 Without Docker: copy `.env.development` to `.env`, then `yarn install` and `yarn dev`.
 
