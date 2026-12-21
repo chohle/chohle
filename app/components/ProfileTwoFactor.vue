@@ -13,7 +13,11 @@ const { t } = useI18n()
 const toast = useToast()
 const { user, fetch: refreshSession } = useUserSession()
 
-const { data: state, refresh } = await useFetch<State>('/api/auth/2fa', {
+const {
+  data: state,
+  refresh,
+  error: loadError
+} = await useFetch<State>('/api/auth/2fa', {
   default: () => ({ enabled: false, required: false, recoveryCodesLeft: 0, available: true })
 })
 
@@ -111,6 +115,12 @@ async function copyCodes() {
           {{ $t('twoFactor.saved') }}
         </button>
       </div>
+    </UiCard>
+
+    <!-- Without the real state, neither setup nor switching off may be offered. -->
+    <UiCard v-else-if="loadError">
+      <p class="profile-two-factor__text">{{ $t('twoFactor.loadFailed') }}</p>
+      <button class="ed-btn" type="button" @click="refresh()">{{ $t('twoFactor.retry') }}</button>
     </UiCard>
 
     <UiCard v-else-if="state.enabled">

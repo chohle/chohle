@@ -1081,6 +1081,8 @@
     "disabled": "La double authentification est désactivée",
     "mustTitle": "Configurez la double authentification pour continuer",
     "mustText": "Cet espace de travail l'exige. Tout le reste est verrouillé jusqu'à sa configuration.",
-    "failed": "Cela n'a pas fonctionné"
+    "failed": "Cela n'a pas fonctionné",
+    "loadFailed": "L'état de la double authentification n'a pas pu être chargé.",
+    "retry": "Réessayer"
   }
 }

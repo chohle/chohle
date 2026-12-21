@@ -26,13 +26,25 @@ a wrong code counts as a failed attempt for the login throttle.
 
 - **Recovery code:** type one instead of the app's code. Each works once.
 - **In a team:** an admin opens **Settings > Team** and chooses **Reset
-  two-factor** for the user, who then signs in with the password alone.
-- **Sole admin with no recovery codes left:** stop the app and reset the account
-  in the database, then set it up again:
+  two-factor** for the user, who then signs in with the password alone. An
+  admin cannot reset their own this way; that needs the password, in the
+  profile.
+- **Sole admin with no recovery codes left:** reset the account directly in the
+  database. With the Docker setup the database lives in a volume, so run this
+  inside the app container, with the login name of the locked-out account in
+  place of `owner`:
 
   ```bash
-  sqlite3 data/chohle.db "UPDATE users SET totp_enabled = 0, totp_secret_enc = NULL WHERE id = 1"
+  docker compose -f docker-compose.prod.yml exec -w /app/.output/server app node -e "
+    const db = require('better-sqlite3')(process.env.DATABASE_PATH)
+    const r = db.prepare('UPDATE users SET totp_enabled = 0, totp_secret_enc = NULL WHERE username = ?').run('owner')
+    db.prepare('DELETE FROM user_recovery_codes WHERE user_id IN (SELECT id FROM users WHERE totp_enabled = 0)').run()
+    console.log(r.changes ? 'reset' : 'no such user')"
   ```
+
+  Without Docker, run the same from `.output/server` with `DATABASE_PATH` set to
+  your database file (`data/chohle.db` by default). The account then signs in
+  with its password alone and can set two-factor up again.
 
 ## Requiring it for everyone
 
@@ -54,6 +66,8 @@ also deletes the recovery codes.
 - The server's clock must be roughly right; codes from 30 seconds earlier or
   later are still accepted.
 - Recovery codes are stored hashed and cannot be shown again. To get new ones,
-  switch two-factor off and set it up again.
+  switch two-factor off and set it up again. Where it is required you cannot
+  switch it off yourself: ask another admin to reset yours in **Settings >
+  Team**, or, as the only admin, lift the requirement for a moment.
 - MCP access tokens are not affected: a token is its own credential.
 - Not available in demo mode.

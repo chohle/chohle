@@ -5,8 +5,14 @@ function isPublic(path: string): boolean {
   return path === '/login' || path.startsWith('/invite/')
 }
 
-export default defineNuxtRouteMiddleware((to) => {
-  const { loggedIn, user } = useUserSession()
+export default defineNuxtRouteMiddleware(async (to, from) => {
+  const { loggedIn, user, fetch: refreshSession } = useUserSession()
+  // What an account may do can change while its app is open: a new role, a
+  // disabled account, two-factor made mandatory. The server already applies
+  // it; ask again on each move between pages so the navigation follows.
+  if (import.meta.client && loggedIn.value && to.path !== from.path) {
+    await refreshSession().catch(() => {})
+  }
   if (!loggedIn.value) {
     return isPublic(to.path) ? undefined : navigateTo('/login')
   }

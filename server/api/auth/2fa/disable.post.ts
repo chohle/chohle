@@ -23,6 +23,13 @@ export default defineEventHandler(async (event) => {
   ) {
     throw createError({ statusCode: 401, statusMessage: 'Password is incorrect' })
   }
+  // The password check took a moment; the policy may have changed meanwhile.
+  if (twoFactorRequired(db)) {
+    throw createError({
+      statusCode: 409,
+      statusMessage: 'Two-factor sign-in is required in this workspace'
+    })
+  }
   disableTwoFactor(db, me.id)
   return { ok: true }
 })

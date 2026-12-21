@@ -1081,6 +1081,8 @@
     "disabled": "L'accesso a due fattori è disattivato",
     "mustTitle": "Configura l'accesso a due fattori per continuare",
     "mustText": "Questo spazio di lavoro lo richiede. Tutto il resto è bloccato finché non è configurato.",
-    "failed": "Non ha funzionato"
+    "failed": "Non ha funzionato",
+    "loadFailed": "Impossibile caricare lo stato dell'accesso a due fattori.",
+    "retry": "Riprova"
   }
 }

@@ -1081,6 +1081,8 @@
     "disabled": "Two-factor sign-in is off",
     "mustTitle": "Set up two-factor sign-in to continue",
     "mustText": "This workspace requires it. Everything else is locked until it is set up.",
-    "failed": "That did not work"
+    "failed": "That did not work",
+    "loadFailed": "The state of two-factor sign-in could not be loaded.",
+    "retry": "Try again"
   }
 }

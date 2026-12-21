@@ -1081,6 +1081,8 @@
     "disabled": "Die Zwei-Faktor-Anmeldung ist aus",
     "mustTitle": "Richte die Zwei-Faktor-Anmeldung ein, um weiterzumachen",
     "mustText": "Dieser Arbeitsbereich verlangt sie. Alles andere ist gesperrt, bis sie eingerichtet ist.",
-    "failed": "Das hat nicht geklappt"
+    "failed": "Das hat nicht geklappt",
+    "loadFailed": "Der Stand der Zwei-Faktor-Anmeldung konnte nicht geladen werden.",
+    "retry": "Erneut versuchen"
   }
 }

@@ -14,6 +14,11 @@ import {
 
 let db: Database.Database
 const now = () => totpCode(secret, totpStep())
+// A six-digit code that is certainly wrong: none of the ones accepted right now.
+function wrongCode(): string {
+  const valid = [-1, 0, 1].map((off) => totpCode(secret, totpStep() + off))
+  return ['000000', '111111', '222222', '333333'].find((c) => !valid.includes(c))!
+}
 let secret = ''
 
 beforeEach(() => {
@@ -34,7 +39,7 @@ describe('two-factor setup', () => {
     expect(stored.s).not.toContain(secret)
     expect(twoFactorEnabled(db, 1)).toBe(false)
     expect(checkTwoFactor(db, 1, now())).toBe(false)
-    expect(() => confirmTwoFactor(db, 1, '000000')).toThrow(/not right/)
+    expect(() => confirmTwoFactor(db, 1, wrongCode())).toThrow(/not right/)
     expect(twoFactorEnabled(db, 1)).toBe(false)
   })
 
@@ -67,14 +72,15 @@ describe('two-factor sign-in', () => {
     const code = now()
     expect(checkTwoFactor(db, 1, code)).toBe(true)
     expect(checkTwoFactor(db, 1, code)).toBe(false)
-    expect(checkTwoFactor(db, 1, '123456')).toBe(false)
+    expect(checkTwoFactor(db, 1, wrongCode())).toBe(false)
   })
 
   it('accepts each recovery code once, however it is typed', () => {
     expect(checkTwoFactor(db, 1, ` ${codes[0]!.toUpperCase().replace('-', ' ')} `)).toBe(true)
     expect(checkTwoFactor(db, 1, codes[0]!)).toBe(false)
     expect(recoveryCodesLeft(db, 1)).toBe(7)
-    expect(checkTwoFactor(db, 1, 'aaaaa-aaaaa')).toBe(false)
+    const unknown = ['aaaaa-aaaaa', 'bbbbb-bbbbb'].find((c) => !codes.includes(c))!
+    expect(checkTwoFactor(db, 1, unknown)).toBe(false)
   })
 
   it('forgets everything when switched off', () => {

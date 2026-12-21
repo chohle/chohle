@@ -87,7 +87,9 @@ async function onSubmit() {
         >
           <UInput
             v-model="state.code"
-            inputmode="numeric"
+            inputmode="text"
+            autocapitalize="off"
+            spellcheck="false"
             autocomplete="one-time-code"
             autofocus
             class="w-full"
