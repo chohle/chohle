@@ -68,6 +68,11 @@ describe('rate limit rules', () => {
     expect(rateLimitRuleFor('POST', '/api/invoices/12/send')).toBe(RATE_LIMIT_RULES.mail)
     expect(rateLimitRuleFor('POST', '/api/quotes/3/send')).toBe(RATE_LIMIT_RULES.mail)
     expect(rateLimitRuleFor('POST', '/api/bank/import')).toBe(RATE_LIMIT_RULES.heavy)
+    expect(rateLimitRuleFor('POST', '/api/expenses/4/attachments')).toBe(RATE_LIMIT_RULES.heavy)
+    expect(rateLimitRuleFor('POST', '/api/quotes/4/documents/upload')).toBe(RATE_LIMIT_RULES.heavy)
+    // Any id spelling the handlers accept stays in the strict bucket.
+    expect(rateLimitRuleFor('POST', '/api/invoices/12.0/send')).toBe(RATE_LIMIT_RULES.mail)
+    expect(rateLimitRuleFor('POST', '/api/invoices/0xC/remind')).toBe(RATE_LIMIT_RULES.mail)
     expect(rateLimitRuleFor('POST', '/api/customers')).toBe(RATE_LIMIT_RULES.write)
     expect(rateLimitRuleFor('GET', '/api/customers')).toBe(RATE_LIMIT_RULES.read)
     expect(rateLimitRuleFor('GET', '/invoices')).toBe(RATE_LIMIT_RULES.read)
@@ -88,24 +93,28 @@ describe('client address', () => {
     }
   })
 
-  it('uses the proxy-written end of X-Forwarded-For behind a local proxy', () => {
-    expect(resolveClientAddress('172.18.0.2', '203.0.113.7')).toBe('203.0.113.7')
-    // A client-supplied entry further left is ignored.
-    expect(resolveClientAddress('::ffff:172.18.0.2', '1.2.3.4, 203.0.113.7')).toBe('203.0.113.7')
+  it('ignores the header unless told there is a proxy', () => {
+    expect(resolveClientAddress('172.18.0.2', '203.0.113.7')).toBe('172.18.0.2')
+    expect(resolveClientAddress('172.18.0.2', '203.0.113.7', 0)).toBe('172.18.0.2')
   })
 
-  it('ignores the header when the peer is not a proxy we run', () => {
-    expect(resolveClientAddress('198.51.100.4', '1.2.3.4')).toBe('198.51.100.4')
+  it('uses the proxy-written end of X-Forwarded-For behind one proxy', () => {
+    expect(resolveClientAddress('172.18.0.2', '203.0.113.7', 1)).toBe('203.0.113.7')
+    // A client-supplied entry further left is ignored.
+    expect(resolveClientAddress('::ffff:172.18.0.2', '1.2.3.4, 203.0.113.7', 1)).toBe('203.0.113.7')
+  })
+
+  it('ignores the header when the peer is not a private address', () => {
+    expect(resolveClientAddress('198.51.100.4', '1.2.3.4', 1)).toBe('198.51.100.4')
   })
 
   it('reads further left only when told how many proxies there are', () => {
     expect(resolveClientAddress('10.0.0.2', '203.0.113.7, 104.16.0.1', 2)).toBe('203.0.113.7')
     expect(resolveClientAddress('10.0.0.2', '203.0.113.7', 2)).toBe('203.0.113.7')
-    expect(resolveClientAddress('10.0.0.2', '203.0.113.7', 0)).toBe('10.0.0.2')
   })
 
   it('falls back to the peer for a malformed header, and is empty without a peer', () => {
-    expect(resolveClientAddress('127.0.0.1', 'not-an-ip')).toBe('127.0.0.1')
-    expect(resolveClientAddress(undefined, '203.0.113.7')).toBe('')
+    expect(resolveClientAddress('127.0.0.1', 'not-an-ip', 1)).toBe('127.0.0.1')
+    expect(resolveClientAddress(undefined, '203.0.113.7', 1)).toBe('')
   })
 })

@@ -115,9 +115,10 @@ after this update.
 - **Rate limiting.** The app limits requests per client address (for example 10
   login attempts and 20 outgoing emails a minute) and answers `429` beyond that.
   Repeated wrong passwords additionally lock that address out for up to 15 minutes.
-  It reads the client address from the proxy directly in front of it, which is
-  right for the bundled Caddy. With another proxy or a CDN in front of Caddy, see
-  the next section.
+  The image trusts one proxy (the bundled Caddy) for the client address when
+  `DOMAIN` is set, and none otherwise. Behind your own proxy instead of Caddy, set
+  `NUXT_RATE_LIMIT_TRUSTED_PROXY_HOPS=1`; with a CDN in front of Caddy, see the
+  next section. Leave it unset when the app's port is reachable directly.
 
 ## Behind a proxy (Cloudflare)
 

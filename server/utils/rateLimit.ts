@@ -47,17 +47,24 @@ export const RATE_LIMIT_RULES = {
   read: { name: 'read', limit: 900, windowMs: MINUTE }
 } as const satisfies Record<string, RateLimitRule>
 
+// The id segment is matched loosely on purpose: the handlers accept any
+// spelling Number() reads as an integer ("7", "7.0", "0x7"), and none of them
+// may slip into the general write allowance.
 const HEAVY = [
   /^\/api\/uploads(\/|$)/,
   /^\/api\/attachments(\/|$)/,
+  /^\/api\/expenses\/[^/]+\/attachments$/,
+  /^\/api\/quotes\/[^/]+\/documents\/upload$/,
+  /^\/api\/sender\/logo$/,
+  /^\/api\/customers\/[^/]+\/logo$/,
   /^\/api\/bank\/import$/,
   /^\/api\/bank\/connection\/sync$/,
-  /^\/api\/mailboxes\/\d+\/sync$/,
+  /^\/api\/mailboxes\/[^/]+\/sync$/,
   /^\/api\/demo\/reset$/
 ]
 const MAIL = [
-  /^\/api\/invoices\/\d+\/(send|remind)$/,
-  /^\/api\/quotes\/\d+\/send$/,
+  /^\/api\/invoices\/[^/]+\/(send|remind)$/,
+  /^\/api\/quotes\/[^/]+\/send$/,
   /^\/api\/_dev\/test-mail$/
 ]
 

@@ -1,8 +1,10 @@
-// Which address a request really came from. Behind the bundled Caddy the
-// socket peer is the proxy, and the client is in X-Forwarded-For. That header
-// is only believed when the peer is a private address (a proxy we run), and
-// only its right-hand end, which our own proxy wrote: anything further left
-// came from the client and can say whatever it likes.
+// Which address a request really came from. Directly reached, that is the
+// socket peer, and X-Forwarded-For is ignored: anyone can send that header.
+// Behind a reverse proxy the peer is the proxy and the client is in the
+// header, so the deployment says how many proxies there are (see
+// rateLimit.trustedProxyHops). Even then the header is only believed when the
+// peer is a private address, and only its right-hand end, which our own proxy
+// wrote: anything further left came from the client.
 import { isIP } from 'node:net'
 import type { H3Event } from 'h3'
 
@@ -29,13 +31,14 @@ export function isPrivateAddress(address: string): boolean {
 }
 
 /**
- * `hops` is the number of reverse proxies in front of the app (1 for the
- * bundled Caddy, 2 with a CDN in front of that, 0 to ignore the header).
+ * `hops` is the number of reverse proxies in front of the app: 0 when it is
+ * reached directly (the header is ignored), 1 for the bundled Caddy, 2 with a
+ * CDN in front of that.
  */
 export function resolveClientAddress(
   peer: string | undefined,
   forwardedFor: string | undefined,
-  hops = 1
+  hops = 0
 ): string {
   const socket = normalise(peer || '')
   if (!socket) return ''
@@ -47,10 +50,10 @@ export function resolveClientAddress(
 
 /** Empty for requests the server makes to itself while rendering a page. */
 export function clientAddress(event: H3Event): string {
-  const hops = Number(useRuntimeConfig(event).rateLimit?.trustedProxyHops ?? 1)
+  const hops = Number(useRuntimeConfig(event).rateLimit?.trustedProxyHops ?? 0)
   return resolveClientAddress(
     event.node.req.socket?.remoteAddress,
     getHeader(event, 'x-forwarded-for'),
-    Number.isFinite(hops) ? hops : 1
+    Number.isFinite(hops) ? hops : 0
   )
 }
