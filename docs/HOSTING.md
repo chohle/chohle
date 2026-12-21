@@ -112,6 +112,13 @@ after this update.
 - **Backups.** A backup of the `appdata` volume (or the `data/` folder for a
   local install) is a backup of everything.
 
+- **Rate limiting.** The app limits requests per client address (for example 10
+  login attempts and 20 outgoing emails a minute) and answers `429` beyond that.
+  Repeated wrong passwords additionally lock that address out for up to 15 minutes.
+  It reads the client address from the proxy directly in front of it, which is
+  right for the bundled Caddy. With another proxy or a CDN in front of Caddy, see
+  the next section.
+
 ## Behind a proxy (Cloudflare)
 
 If you proxy the domain through Cloudflare (orange-cloud) to hide the origin IP,
@@ -120,3 +127,9 @@ Caddy can't use the default HTTP challenge. The simplest setup: change the
 **Full**. Cloudflare then serves the public cert and talks to Caddy over its
 self-signed one. (Grey-cloud / "DNS only" is the no-extra-config alternative, but
 it exposes the server IP.)
+
+With Cloudflare in front, the app would otherwise see every visitor under
+Cloudflare's address and rate-limit them as one. Tell Caddy to trust Cloudflare for
+the client address (`trusted_proxies` in the Caddyfile's
+[global `servers` options](https://caddyserver.com/docs/caddyfile/options#trusted-proxies))
+and set `NUXT_RATE_LIMIT_TRUSTED_PROXY_HOPS=2` in `.env`.
