@@ -26,6 +26,7 @@ export default defineEventHandler(async (event) => {
   await requireUserSession(event)
   // Read and clear the pending state in one step, even on failure, so a
   // stale flow can't be re-used by replaying the callback URL.
+  const returnedState = String(getQuery(event).state ?? '').trim()
   const pending = await takeOAuthPending<{
     clientId: string
     clientSecret: string
@@ -33,14 +34,13 @@ export default defineEventHandler(async (event) => {
     state: string
     label: string
     redirectUri: string
-  }>(event, 'gmailPending')
+  }>(event, 'gmailPending', returnedState)
   if (!pending) {
     throw createError({ statusCode: 400, statusMessage: 'no pending Gmail flow' })
   }
 
   const q = getQuery(event)
   const code = String(q.code ?? '').trim()
-  const returnedState = String(q.state ?? '').trim()
   const error = String(q.error ?? '').trim()
 
   if (error) {
