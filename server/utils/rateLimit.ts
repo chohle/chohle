@@ -79,7 +79,8 @@ export function rateLimitRuleFor(method: string, rawPath: string): RateLimitRule
 
   if (path === '/api/auth/login') return RATE_LIMIT_RULES.login
   if (path === '/mcp') return RATE_LIMIT_RULES.mcp
-  if (path.startsWith('/api/auth/')) return RATE_LIMIT_RULES.auth
+  // Invitation links are guessable only in theory; keep it that way.
+  if (path.startsWith('/api/auth/') || path.startsWith('/api/invite/')) return RATE_LIMIT_RULES.auth
   if (read) return RATE_LIMIT_RULES.read
   if (path.startsWith('/api/assistant/')) return RATE_LIMIT_RULES.assistant
   if (MAIL.some((re) => re.test(path))) return RATE_LIMIT_RULES.mail

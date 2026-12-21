@@ -8,7 +8,10 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Unsupported locale' })
   }
 
-  useDb().prepare('UPDATE owner SET locale = ? WHERE id = 1').run(locale)
+  // In the demo there is no verified user; its one account has id 1.
+  useDb()
+    .prepare('UPDATE users SET locale = ? WHERE id = ?')
+    .run(locale, requestUser(event)?.id ?? 1)
   await setUserSession(event, { user: { ...session.user, locale } })
   return { ok: true }
 })

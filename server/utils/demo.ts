@@ -92,9 +92,9 @@ function buildTemplate(locale: string): void {
     // Owner so the app has an account to "log in" as; password is never used
     // (demo auto-logins). Then the localized demo content.
     db.prepare(
-      "INSERT OR IGNORE INTO owner (id, username, password_hash) VALUES (1, 'demo', '')"
+      "INSERT OR IGNORE INTO users (id, username, password_hash, role, status) VALUES (1, 'demo', '', 'admin', 'active')"
     ).run()
-    db.prepare('UPDATE owner SET locale = ? WHERE id = 1').run(locale)
+    db.prepare('UPDATE users SET locale = ? WHERE id = 1').run(locale)
     seedDemo(db, locale)
     db.close()
     copyFileSync(tmp, path) // publish atomically-ish once fully built

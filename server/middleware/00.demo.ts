@@ -36,6 +36,9 @@ function reachesExternalService(path: string, method: string): boolean {
     path === '/api/auth/imap/connect' ||
     // No access tokens, and no MCP endpoint, on a public demo.
     path === '/mcp' ||
+    // One shared account per sandbox: no users to manage or invite.
+    path.startsWith('/api/team') ||
+    path.startsWith('/api/invite/') ||
     path.startsWith('/api/mcp/') ||
     path.startsWith('/api/auth/gmail/') ||
     path.startsWith('/api/auth/outlook/') ||
@@ -120,6 +123,8 @@ export default defineEventHandler(async (event) => {
   // existing requireUserSession() call downstream just passes.
   const session = await getUserSession(event)
   if (!session?.user) {
-    await setUserSession(event, { user: { username: 'demo' } })
+    await setUserSession(event, {
+      user: { id: 1, username: 'demo', name: 'Demo', role: 'admin', locale: 'en' }
+    })
   }
 })

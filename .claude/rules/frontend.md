@@ -16,6 +16,8 @@ paths:
 - A failed request shows a toast or an error state. An empty list must not be
   shown when loading failed.
 - Destructive actions ask first (`useConfirm`).
+- A page members may open is listed in `shared/permissions.ts`, and must not
+  load admin-only data for them.
 - HTML from outside (emails) is rendered only through `InboundHtml`.
 
 ## Text

@@ -19,6 +19,15 @@ paths:
 - Functions in `server/utils/` are auto-imported in handlers. A util that has a
   unit test imports what it needs explicitly, because Vitest has no Nuxt runtime.
 
+## Roles
+
+- A member may only call what `shared/permissions.ts` lists; everything else is
+  admin-only by default, enforced in `server/middleware/03.permissions.ts`.
+- A new endpoint that members need must be added to that list on purpose. An
+  endpoint that manages the workspace also calls `requireAdmin(event)`.
+- Who is asking comes from `requestUser(event)`, which the session guard fills
+  from the database. Do not trust the role in the session cookie.
+
 ## Database
 
 - Prepared statements with `?` placeholders only. No string-built SQL from input.
