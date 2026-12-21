@@ -22,7 +22,8 @@ describe('sanitizeInboundHtml', () => {
       'background-image:-webkit-image-set("https://sender.example/a" 1x)',
       'list-style:URL( "https://sender.example/a" )'
     ]) {
-      const out = blocked(`<p style="color:red;${style}">x</p>`)
+      // Single-quoted attribute: some of the styles contain double quotes.
+      const out = blocked(`<p style='color:red;${style}'>x</p>`)
       expect(out.html, style).not.toContain('sender.example')
       expect(out.html, style).toContain('color:red')
       expect(out.blocked, style).toBe(1)
