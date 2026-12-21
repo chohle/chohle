@@ -224,7 +224,7 @@ watch(selectedId, async () => {
                 </h4>
                 <div
                   v-if="ev.body_html"
-                  class="email-msg__body"
+                  class="email-msg__body inbound-html"
                   v-html="sanitizeHtml(ev.body_html)"
                 />
                 <pre v-else-if="ev.body_text" class="email-msg__body email-msg__body--text">{{

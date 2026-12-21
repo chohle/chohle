@@ -6,6 +6,9 @@ import enLocale from '../../shared/i18n/locales/en.json'
 import deLocale from '../../shared/i18n/locales/de.json'
 import frLocale from '../../shared/i18n/locales/fr.json'
 import itLocale from '../../shared/i18n/locales/it.json'
+// Imported explicitly: the bundler's auto-import missed lineNetRappen in this
+// file after the Nuxt 4.7 update, which crashed PDF generation in production.
+import { computeInvoiceTotals, lineNetRappen } from '../../shared/utils/invoice'
 
 interface InvoiceRow {
   customer_id: number

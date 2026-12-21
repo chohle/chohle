@@ -35,8 +35,8 @@ ENV NODE_ENV=production
 ENV NUXT_HOST=0.0.0.0
 ENV NUXT_PORT=3000
 COPY --from=build /app/.output ./.output
+COPY docker-entrypoint.sh ./
 EXPOSE 3000
-# nuxt-auth-utils 0.6 seals the session with NUXT_APP_SECRET. Deployments set
-# up before that still carry NUXT_SESSION_PASSWORD, so fall back to it rather
-# than fail every login with a 500 after an image update.
-CMD ["sh", "-c", "export NUXT_APP_SECRET=\"${NUXT_APP_SECRET:-$NUXT_SESSION_PASSWORD}\"; exec node .output/server/index.mjs"]
+# Maps deployment settings (.env) to the names the built server reads at
+# runtime, then starts it. See the script for details.
+CMD ["sh", "./docker-entrypoint.sh"]

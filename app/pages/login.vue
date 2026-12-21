@@ -22,8 +22,9 @@ async function onSubmit() {
     await $fetch('/api/auth/login', { method: 'POST', body: { ...state } })
     await refreshSession()
     await navigateTo('/')
-  } catch {
-    error.value = t('login.invalid')
+  } catch (e) {
+    const status = (e as { statusCode?: number })?.statusCode
+    error.value = status === 429 ? t('login.tooMany') : t('login.invalid')
   } finally {
     loading.value = false
   }

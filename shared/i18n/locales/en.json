@@ -634,6 +634,7 @@
   "login": {
     "signIn": "Sign in",
     "invalid": "Invalid username or password.",
+    "tooMany": "Too many attempts. Wait a moment and try again.",
     "welcome": "Sign in to your workspace"
   },
   "logoUpload": {

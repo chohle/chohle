@@ -634,6 +634,7 @@
   "login": {
     "signIn": "Se connecter",
     "invalid": "Nom d'utilisateur ou mot de passe invalide.",
+    "tooMany": "Trop de tentatives. Patiente un instant et réessaie.",
     "welcome": "Connectez-vous à votre espace de travail"
   },
   "logoUpload": {

@@ -258,11 +258,15 @@ const emailSubject = computed({
   }
 })
 function fillTemplate(html: string) {
+  // The template is HTML, so stored values are escaped; callbacks keep a value
+  // such as "Shop $&" from being read as a replacement pattern.
+  const esc = (s: string) =>
+    s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   return html
-    .replaceAll('{customer}', customer.value?.name ?? '')
-    .replaceAll('{number}', header.number ?? '')
-    .replaceAll('{due}', dateCh(header.dueDate))
-    .replaceAll('{sender}', sender.value?.name ?? '')
+    .replaceAll('{customer}', () => esc(customer.value?.name ?? ''))
+    .replaceAll('{number}', () => esc(header.number ?? ''))
+    .replaceAll('{due}', () => dateCh(header.dueDate))
+    .replaceAll('{sender}', () => esc(sender.value?.name ?? ''))
 }
 const emailMessage = computed({
   get: () => messageOverride.value ?? fillTemplate(sender.value?.email_template ?? ''),

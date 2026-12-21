@@ -62,8 +62,13 @@ export default defineEventHandler(async (event) => {
 
   // Stash everything needed by the callback in the session. Survives
   // the round-trip to Google because nuxt-auth-utils encrypts the cookie.
-  await setUserSession(event, {
-    gmailPending: { clientId, clientSecret, verifier, state, label, redirectUri }
+  await stashOAuthPending(event, 'gmailPending', {
+    clientId,
+    clientSecret,
+    verifier,
+    state,
+    label,
+    redirectUri
   })
 
   const url = new URL('https://accounts.google.com/o/oauth2/v2/auth')

@@ -68,8 +68,13 @@ export default defineEventHandler(async (event) => {
   // Stash everything needed by the callback in the session. This survives
   // the round-trip to Microsoft because it's signed + encrypted by
   // nuxt-auth-utils into the session cookie.
-  await setUserSession(event, {
-    outlookPending: { clientId, tenantId, verifier, state, label, redirectUri }
+  await stashOAuthPending(event, 'outlookPending', {
+    clientId,
+    tenantId,
+    verifier,
+    state,
+    label,
+    redirectUri
   })
 
   const url = new URL(`https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/authorize`)

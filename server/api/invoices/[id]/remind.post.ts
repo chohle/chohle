@@ -198,15 +198,19 @@ export default defineEventHandler(async (event) => {
     daysOverdue,
     senderName: sender.name
   })
-  const renderedBody = renderTemplate(tpl.body, {
-    customerName: customer.name,
-    invoiceNumber: invoice.number,
-    amountChf: chf(totalRappen),
-    issuedDate: invoice.issue_date,
-    dueDate: invoice.due_date,
-    daysOverdue,
-    senderName: sender.name
-  })
+  const renderedBody = renderTemplate(
+    tpl.body,
+    {
+      customerName: customer.name,
+      invoiceNumber: invoice.number,
+      amountChf: chf(totalRappen),
+      issuedDate: invoice.issue_date,
+      dueDate: invoice.due_date,
+      daysOverdue,
+      senderName: sender.name
+    },
+    { html: true }
+  )
 
   if (previewOnly) {
     return { ok: true, level: chosen, subject, body: renderedBody, daysOverdue }

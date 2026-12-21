@@ -56,6 +56,10 @@ Set, at minimum:
 | `NUXT_ADMIN_USERNAME` / `NUXT_ADMIN_PASSWORD` | owner login                                                                               |
 | `CHOHLE_DEMO`                                 | `true` only if this is a public demo (see [Demo mode](DEMO_MODE.md))                      |
 
+The app will not start while `NUXT_ADMIN_PASSWORD`, `NUXT_APP_SECRET` or `CHOHLE_SECRET`
+still hold the `change-me` placeholders from `.env.example`: with a publicly known
+session secret anyone could sign themselves in.
+
 ## 5. Launch
 
 ```sh
@@ -85,6 +89,12 @@ docker compose -f docker-compose.prod.yml up -d            # recreate the app
 Your data is untouched (it lives on the `appdata` volume). Pinning a version? Bump the
 tag in `docker-compose.prod.yml` first, then run the two commands above. Database
 migrations apply automatically on startup.
+
+The `Caddyfile` is a file on your host, not part of the image, so pulling a new image
+does not change it. When a release changes it (the upload size limit and the HSTS
+header were added this way), copy the new `Caddyfile` over yours and run
+`docker compose -f docker-compose.prod.yml restart caddy`. Check with
+`curl -sI https://your-domain | grep -i strict-transport-security`.
 
 Coming from a version that used `NUXT_SESSION_PASSWORD`? The session secret is now
 called `NUXT_APP_SECRET`. The image still reads the old name when the new one is unset,

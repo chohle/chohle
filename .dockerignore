@@ -12,6 +12,9 @@ docs
 test
 ai-images
 *.log
+.env
+.env.*
+!.env.example
 .DS_Store
 .yarn/cache
 .yarn/install-state.gz

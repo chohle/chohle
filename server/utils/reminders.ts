@@ -65,15 +65,31 @@ export interface ReminderContext {
 // set as the existing email_template ({customer}, {number}, {sender})
 // plus the reminder-specific ones ({amount}, {issued}, {due},
 // {days_overdue}).
-export function renderTemplate(text: string, ctx: ReminderContext): string {
+// Pass `html: true` for the body, which is sent as HTML: stored values such as
+// a customer name are then escaped instead of being read as markup.
+export function renderTemplate(
+  text: string,
+  ctx: ReminderContext,
+  opts: { html?: boolean } = {}
+): string {
+  const v = (s: string) =>
+    opts.html
+      ? s
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+      : s
+  // Callbacks, not strings: a value such as "Shop $&" would otherwise be read
+  // as a replacement pattern.
   return text
-    .replaceAll('{customer}', ctx.customerName)
-    .replaceAll('{number}', ctx.invoiceNumber)
-    .replaceAll('{amount}', ctx.amountChf)
-    .replaceAll('{issued}', ctx.issuedDate)
-    .replaceAll('{due}', ctx.dueDate)
-    .replaceAll('{days_overdue}', String(ctx.daysOverdue))
-    .replaceAll('{sender}', ctx.senderName)
+    .replaceAll('{customer}', () => v(ctx.customerName))
+    .replaceAll('{number}', () => v(ctx.invoiceNumber))
+    .replaceAll('{amount}', () => v(ctx.amountChf))
+    .replaceAll('{issued}', () => v(ctx.issuedDate))
+    .replaceAll('{due}', () => v(ctx.dueDate))
+    .replaceAll('{days_overdue}', () => String(ctx.daysOverdue))
+    .replaceAll('{sender}', () => v(ctx.senderName))
 }
 
 // Whole calendar days between two YYYY-MM-DD dates (today minus due).

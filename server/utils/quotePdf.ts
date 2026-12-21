@@ -5,6 +5,8 @@ import frLocale from '../../shared/i18n/locales/fr.json'
 import itLocale from '../../shared/i18n/locales/it.json'
 import { readUpload } from './uploads'
 import { safeHref } from './documentPdf'
+// Imported explicitly, see invoicePdf.ts.
+import { computeInvoiceTotals, lineNetRappen } from '../../shared/utils/invoice'
 
 // Quote (Offerte / Devis / Offerta) PDF. Near twin of invoicePdf.ts
 // minus the Swiss QR-bill: quotes aren't payment instruments, so the

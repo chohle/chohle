@@ -11,7 +11,10 @@ import { readUpload } from './uploads'
 
 /** A single CSV cell, quoted/escaped when it contains a separator or quote. */
 function cell(v: string | number): string {
-  const s = String(v ?? '')
+  let s = String(v ?? '')
+  // Text starting with = + - @ would run as a formula when the fiduciary opens
+  // the CSV in Excel; real numbers are left alone.
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s) && !/^-?\d+([.,]\d+)?$/.test(s)) s = `'${s}`
   return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 const amount = (rappen: number) => (rappen / 100).toFixed(2)
