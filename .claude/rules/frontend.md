@@ -20,6 +20,18 @@ paths:
   load admin-only data for them.
 - HTML from outside (emails) is rendered only through `InboundHtml`.
 
+## Styles
+
+- No `<style>` blocks in `.vue` files. Styles live in `app/assets/scss/`, one
+  file per component (`components/_name.scss`) or page (`pages/_name.scss`),
+  registered in `main.scss`.
+- One BEM block per file, named after the component or page (`.settings-team`,
+  `.page-profile`), with elements nested as `&__element`.
+- A `:style` binding is only for a value computed at runtime (a width, a
+  colour from data).
+- Emails and printed letters are the exception: their HTML is built on the
+  server and needs its CSS inline.
+
 ## Text
 
 - No hard-coded UI text. Every string is a key in `shared/i18n/locales/`, in all
