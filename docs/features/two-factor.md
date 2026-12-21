@@ -30,21 +30,37 @@ a wrong code counts as a failed attempt for the login throttle.
   admin cannot reset their own this way; that needs the password, in the
   profile.
 - **Sole admin with no recovery codes left:** reset the account directly in the
-  database. With the Docker setup the database lives in a volume, so run this
-  inside the app container, with the login name of the locked-out account in
-  place of `owner`:
+  database, with the login name of the locked-out account in place of `owner`.
+  The app can stay running; it is one short write.
 
-  ```bash
-  docker compose -f docker-compose.prod.yml exec -w /app/.output/server app node -e "
-    const db = require('better-sqlite3')(process.env.DATABASE_PATH)
-    const r = db.prepare('UPDATE users SET totp_enabled = 0, totp_secret_enc = NULL WHERE username = ?').run('owner')
-    db.prepare('DELETE FROM user_recovery_codes WHERE user_id IN (SELECT id FROM users WHERE totp_enabled = 0)').run()
-    console.log(r.changes ? 'reset' : 'no such user')"
+  Save this as `reset-2fa.js`:
+
+  ```js
+  const db = require('better-sqlite3')(process.env.DATABASE_PATH)
+  const r = db
+    .prepare('UPDATE users SET totp_enabled = 0, totp_secret_enc = NULL WHERE username = ?')
+    .run(process.argv[2])
+  db.prepare(
+    'DELETE FROM user_recovery_codes WHERE user_id IN (SELECT id FROM users WHERE totp_enabled = 0)'
+  ).run()
+  console.log(r.changes ? 'reset' : 'no such user')
   ```
 
-  Without Docker, run the same from `.output/server` with `DATABASE_PATH` set to
-  your database file (`data/chohle.db` by default). The account then signs in
-  with its password alone and can set two-factor up again.
+  Then run it where the app runs:
+
+  ```bash
+  # Production (docker-compose.prod.yml); the database path is already set in the container
+  docker compose -f docker-compose.prod.yml exec -T -w /app/.output/server app node - owner < reset-2fa.js
+
+  # Development (docker compose up); the path is set there too
+  docker compose exec -T app node - owner < reset-2fa.js
+
+  # Without Docker: from the build's server folder, with the full path of the database file
+  cd .output/server && DATABASE_PATH=/full/path/to/data/chohle.db node - owner < /full/path/to/reset-2fa.js
+  ```
+
+  The account then signs in with its password alone and can set two-factor up
+  again.
 
 ## Requiring it for everyone
 
