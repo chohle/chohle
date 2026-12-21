@@ -48,7 +48,7 @@ export default defineEventHandler(async (event) => {
   await requireUserSession(event)
   assertAssistantEnabled()
 
-  const body = await readBody<{ messages?: unknown }>(event)
+  const body = await readObjectBody<{ messages?: unknown }>(event)
   const history = sanitizeHistory(body?.messages)
   if (history.length === 0) {
     throw createError({ statusCode: 400, statusMessage: 'No message' })

@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })
   }
 
-  const b = await readBody(event)
+  const b = await readObjectBody(event)
   const number = String(b?.number ?? '').trim()
   const title = String(b?.title ?? '').trim()
   const status = ['draft', 'sent', 'accepted', 'declined'].includes(b?.status) ? b.status : 'draft'

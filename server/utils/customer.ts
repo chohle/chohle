@@ -51,7 +51,8 @@ export function parseCustomer(body: Record<string, unknown>): CustomerInput {
     customerNumber: opt(body?.customerNumber),
     priceCategory: opt(body?.priceCategory),
     discountPercent: Number.isFinite(discount) && discount >= 0 ? discount : 0,
-    paymentTermDays: Number.isInteger(term) && term >= 0 ? term : 30,
+    // Capped: the due date is computed from it, and an absurd value overflows Date.
+    paymentTermDays: Number.isInteger(term) && term >= 0 && term <= 3650 ? term : 30,
     website: opt(body?.website),
     foundingYear: Number.isInteger(founding) ? founding : null,
     social: opt(body?.social),

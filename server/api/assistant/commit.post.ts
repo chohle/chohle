@@ -44,7 +44,7 @@ export default defineEventHandler(async (event) => {
   const session = await requireUserSession(event)
   assertAssistantEnabled()
 
-  const body = await readBody<{ actions?: ProposedAction[]; prompt?: string }>(event)
+  const body = await readObjectBody<{ actions?: ProposedAction[]; prompt?: string }>(event)
   const actions = Array.isArray(body?.actions) ? body!.actions : []
   if (actions.length === 0) {
     throw createError({ statusCode: 400, statusMessage: 'No actions to commit' })

@@ -1,7 +1,7 @@
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
 
-  const { template } = await readBody(event)
+  const { template } = await readObjectBody(event)
   if (typeof template !== 'string') {
     throw createError({ statusCode: 400, statusMessage: 'Invalid template' })
   }

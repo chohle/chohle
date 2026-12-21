@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
   await requireUserSession(event)
   const id = requireIdParam(event)
 
-  const body = await readBody<Body>(event)
+  const body = await readObjectBody<Body>(event)
   const subject = (body.subject ?? '').trim()
   const html = (body.body_html ?? '').trim()
   const text = (body.body_text ?? '').trim()

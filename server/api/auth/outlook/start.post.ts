@@ -38,7 +38,7 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const body = await readBody<Body>(event)
+  const body = await readObjectBody<Body>(event)
   const clientId = (body.clientId ?? '').trim()
   const tenantId = (body.tenantId ?? 'common').trim() || 'common'
   const label = (body.label ?? '').trim()

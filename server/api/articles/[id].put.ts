@@ -3,7 +3,7 @@ export default defineEventHandler(async (event) => {
 
   const id = requireIdParam(event)
 
-  const a = parseArticle(await readBody(event))
+  const a = parseArticle(await readObjectBody(event))
   const { changes } = useDb()
     .prepare(
       'UPDATE articles SET name = ?, unit = ?, default_price_rappen = ?, default_mwst = ? WHERE id = ?'

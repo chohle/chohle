@@ -1,7 +1,7 @@
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
 
-  const a = parseArticle(await readBody(event))
+  const a = parseArticle(await readObjectBody(event))
   const { lastInsertRowid } = useDb()
     .prepare(
       'INSERT INTO articles (name, unit, default_price_rappen, default_mwst) VALUES (?, ?, ?, ?)'

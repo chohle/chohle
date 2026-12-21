@@ -12,7 +12,7 @@ interface Body {
 
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
-  const { body_html, signature_id, signature_html } = await readBody<Body>(event)
+  const { body_html, signature_id, signature_html } = await readObjectBody<Body>(event)
 
   const db = useDb()
   const sender = senderRowOrDefault(db)

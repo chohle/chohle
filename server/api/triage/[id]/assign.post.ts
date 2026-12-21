@@ -24,7 +24,7 @@ export default defineEventHandler(async (event) => {
   await requireUserSession(event)
   const id = requireIdParam(event)
 
-  const body = await readBody<Body>(event)
+  const body = await readObjectBody<Body>(event)
   const projectId = Number(body.project_id)
   if (!Number.isFinite(projectId)) {
     throw createError({ statusCode: 400, statusMessage: 'project_id required' })

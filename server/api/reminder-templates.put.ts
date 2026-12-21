@@ -20,7 +20,7 @@ function asString(v: unknown, fallback: string): string {
 
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
-  const body = await readBody<Body>(event)
+  const body = await readObjectBody<Body>(event)
   if (!body) throw createError({ statusCode: 400, statusMessage: 'Body required' })
 
   const db = useDb()

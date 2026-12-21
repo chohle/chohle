@@ -19,7 +19,7 @@ const PROC_STAGES: ReadonlySet<Stage> = new Set<Stage>([
 
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
-  const body = await readBody<Body>(event)
+  const body = await readObjectBody<Body>(event)
   if (!body?.stages) {
     throw createError({ statusCode: 400, statusMessage: 'stages required' })
   }

@@ -111,7 +111,7 @@ export async function generateQuotePdf(id: number): Promise<Buffer> {
     vat
   )
 
-  const pdf = new PDFDocument({ size: 'A4', margin: 50 })
+  const pdf = new PDFDocument({ size: 'A4', margin: 50, bufferPages: true })
   const chunks: Buffer[] = []
   pdf.on('data', (c: Buffer) => chunks.push(c))
   const done = new Promise<Buffer>((resolve) => pdf.on('end', () => resolve(Buffer.concat(chunks))))
@@ -208,18 +208,28 @@ export async function generateQuotePdf(id: number): Promise<Buffer> {
     { x: 415, w: 60, align: 'right' as const },
     { x: 475, w: 70, align: 'right' as const }
   ]
+  // The first column wraps inside its width; the figures stay on the first line.
   const drawRow = (cells: string[], rowY: number) =>
     cells.forEach((v, idx) => {
       const col = cols[idx]!
-      pdf.text(v, col.x, rowY, { width: col.w, align: col.align, lineBreak: false })
+      pdf.text(v, col.x, rowY, { width: col.w, align: col.align, lineBreak: idx === 0 })
     })
 
-  pdf.fontSize(9).font('Helvetica-Bold')
-  drawRow([L.description, L.quantity, L.unit, L.price, L.amount], y)
-  y += 16
-  pdf.moveTo(50, y).lineTo(545, y).lineWidth(0.5).strokeColor('#000').stroke()
-  y += 6
+  // Content may run down to here (the footer sits below); past it, a new page.
+  const PAGE_BOTTOM = 750
+  const drawTableHeader = () => {
+    pdf.fontSize(9).font('Helvetica-Bold').fillColor('#000')
+    drawRow([L.description, L.quantity, L.unit, L.price, L.amount], y)
+    y += 16
+    pdf.moveTo(50, y).lineTo(545, y).lineWidth(0.5).strokeColor('#000').stroke()
+    y += 6
+  }
+  const continueOnNewPage = () => {
+    pdf.addPage()
+    y = 50
+  }
 
+  drawTableHeader()
   for (const i of items) {
     const amount = lineNetRappen({
       quantity: i.quantity,
@@ -227,28 +237,46 @@ export async function generateQuotePdf(id: number): Promise<Buffer> {
       discountPercent: i.discount_percent,
       mwstPercent: i.mwst_percent
     })
+    const figures = [String(i.quantity), i.unit, chf(i.unit_price_rappen), chf(amount)]
     const title = (i.article_name || '').trim()
+    const description = (i.description || '').trim()
     if (title) {
       // Article name (bold) carries the figures; the free description wraps
       // underneath in grey.
-      pdf.font('Helvetica-Bold').fontSize(9).fillColor('#000')
-      drawRow([title, String(i.quantity), i.unit, chf(i.unit_price_rappen), chf(amount)], y)
-      y += 13
-      if (i.description?.trim()) {
-        pdf.font('Helvetica').fontSize(8.5).fillColor('#555')
-        pdf.text(i.description, cols[0]!.x, y, { width: cols[0]!.w + cols[1]!.w })
-        y = pdf.y + 6
-        pdf.fillColor('#000')
-      } else {
-        y += 5
+      const descWidth = cols[0]!.w + cols[1]!.w
+      pdf.font('Helvetica-Bold').fontSize(9)
+      const titleHeight = Math.max(13, pdf.heightOfString(title, { width: cols[0]!.w }) + 2)
+      pdf.font('Helvetica').fontSize(8.5)
+      const descHeight = description ? pdf.heightOfString(description, { width: descWidth }) + 6 : 5
+      if (y + titleHeight + descHeight > PAGE_BOTTOM) {
+        continueOnNewPage()
+        drawTableHeader()
       }
+      pdf.font('Helvetica-Bold').fontSize(9).fillColor('#000')
+      drawRow([title, ...figures], y)
+      y += titleHeight
+      if (description) {
+        pdf.font('Helvetica').fontSize(8.5).fillColor('#555')
+        pdf.text(description, cols[0]!.x, y, { width: descWidth })
+        pdf.fillColor('#000')
+      }
+      y += descHeight
     } else {
       pdf.font('Helvetica').fontSize(9).fillColor('#000')
-      drawRow([i.description, String(i.quantity), i.unit, chf(i.unit_price_rappen), chf(amount)], y)
-      y += 18
+      const rowHeight = Math.max(18, pdf.heightOfString(description, { width: cols[0]!.w }) + 7)
+      if (y + rowHeight > PAGE_BOTTOM) {
+        continueOnNewPage()
+        drawTableHeader()
+        pdf.font('Helvetica')
+      }
+      drawRow([description, ...figures], y)
+      y += rowHeight
     }
   }
 
+  // Totals, kept together on one page.
+  const totalLines = (vat ? 1 : 0) + totals.mwstByRate.length + 1
+  if (y + 14 + totalLines * 16 > PAGE_BOTTOM) continueOnNewPage()
   y += 6
   pdf.moveTo(330, y).lineTo(545, y).lineWidth(0.5).stroke()
   y += 8
@@ -266,6 +294,7 @@ export async function generateQuotePdf(id: number): Promise<Buffer> {
 
   // Reference / example links.
   if (references.length) {
+    if (y + 60 > PAGE_BOTTOM) continueOnNewPage()
     y += 18
     pdf.font('Helvetica-Bold').fontSize(10).fillColor('#000').text(L.referencesTitle, 50, y)
     y = pdf.y + 4
@@ -275,6 +304,7 @@ export async function generateQuotePdf(id: number): Promise<Buffer> {
       // Only make http(s)/mailto URLs clickable; anything else prints as plain
       // text so a javascript:/data: URL can't end up as a live PDF link.
       const link = safeHref(url)
+      if (y + 14 > PAGE_BOTTOM) continueOnNewPage()
       pdf.font('Helvetica').fontSize(9)
       if (label) {
         pdf.fillColor('#000').text(`${label}: `, 50, y, { continued: true })
@@ -299,6 +329,23 @@ export async function generateQuotePdf(id: number): Promise<Buffer> {
       .fontSize(8)
       .fillColor('#888')
       .text(footerLine, 50, 780, { width: 495, align: 'center', lineBreak: false })
+  }
+
+  // A quote that runs over several pages gets "2 / 3" in the top corner.
+  const pages = pdf.bufferedPageRange()
+  if (pages.count > 1) {
+    for (let p = 0; p < pages.count; p++) {
+      pdf.switchToPage(pages.start + p)
+      pdf
+        .font('Helvetica')
+        .fontSize(9)
+        .fillColor('#888')
+        .text(`${p + 1} / ${pages.count}`, 445, 30, {
+          width: 100,
+          align: 'right',
+          lineBreak: false
+        })
+    }
   }
 
   pdf.end()

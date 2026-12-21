@@ -3,7 +3,7 @@ export default defineEventHandler(async (event) => {
 
   const id = requireIdParam(event)
 
-  const e = parseExpense(await readBody(event))
+  const e = parseExpense(await readObjectBody(event))
   const { changes } = useDb()
     .prepare(
       `UPDATE expenses

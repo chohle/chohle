@@ -7,7 +7,7 @@
 // evicted when idle. See server/middleware (wiring) and db.ts (resolution).
 
 import { randomUUID } from 'node:crypto'
-import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { runMigrations } from './migrate'
@@ -96,7 +96,14 @@ interface Session {
 }
 const sessions = new Map<string, Session>()
 
+export function isSessionId(sid: unknown): sid is string {
+  return typeof sid === 'string' && /^[a-f0-9]{32}$/.test(sid)
+}
+
+// The id becomes a file name, and it arrives in a cookie: anything but the
+// exact shape newSessionId() produces is refused before it touches a path.
 function sessionPath(sid: string): string {
+  if (!isSessionId(sid)) throw new Error('invalid demo session id')
   return join(sessionsDir(), `${sid}.db`)
 }
 
@@ -115,6 +122,7 @@ export function resolveSessionDb(sid: string, locale: string): Database.Database
     return cached.db
   }
 
+  sweepOrphans()
   evictIdle()
   if (sessions.size >= MAX_SESSIONS) evictOldest()
 
@@ -126,6 +134,17 @@ export function resolveSessionDb(sid: string, locale: string): Database.Database
   const db = openSessionDb(path)
   sessions.set(sid, { db, locale: norm, lastAccess: Date.now() })
   return db
+}
+
+// Sandboxes are only tracked in memory, so files from before a restart would
+// stay on disk for good. Nothing is open yet on the first request: clear them.
+let swept = false
+function sweepOrphans(): void {
+  if (swept) return
+  swept = true
+  for (const name of readdirSync(sessionsDir())) {
+    rmSync(join(sessionsDir(), name), { force: true })
+  }
 }
 
 /** Wipe a session back to a fresh template in the given locale. */

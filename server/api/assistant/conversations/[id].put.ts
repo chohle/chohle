@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
   if (!Number.isInteger(id) || id <= 0) {
     throw createError({ statusCode: 400, statusMessage: 'invalid id' })
   }
-  const body = await readBody<{ title?: string; turns?: unknown }>(event)
+  const body = await readObjectBody<{ title?: string; turns?: unknown }>(event)
   if (!Array.isArray(body?.turns)) {
     throw createError({ statusCode: 400, statusMessage: 'turns must be an array' })
   }

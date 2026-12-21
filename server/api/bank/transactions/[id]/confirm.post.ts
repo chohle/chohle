@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
 
   const id = requireIdParam(event)
 
-  const body = await readBody(event)
+  const body = await readObjectBody(event)
   const invoiceId = Number(body?.invoice_id ?? body?.invoiceId)
   if (!Number.isInteger(invoiceId) || invoiceId <= 0) {
     throw createError({ statusCode: 400, statusMessage: 'invoice_id is required' })
