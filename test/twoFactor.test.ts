@@ -1,5 +1,5 @@
 import Database from 'better-sqlite3'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { runMigrations } from '../server/utils/migrate'
 import { rotateStoredSecrets } from '../server/utils/secretRotation'
 import { totpCode, totpStep } from '../server/utils/totp'
@@ -25,6 +25,16 @@ function wrongCode(): string {
 }
 
 let secret = ''
+
+// The clock stands still, so a code chosen as valid or wrong stays that way
+// until it is checked.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(1_700_000_000_000)
+})
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 beforeEach(() => {
   db = new Database(':memory:')
