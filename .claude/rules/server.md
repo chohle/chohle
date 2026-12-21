@@ -1,0 +1,60 @@
+---
+paths:
+  - 'server/**'
+  - 'shared/utils/**'
+  - 'test/**'
+---
+
+# Server
+
+## Handlers
+
+- Start every handler with `await requireUserSession(event)` unless it is
+  public on purpose.
+- Read a JSON body with `readObjectBody(event)` and an id with
+  `requireIdParam(event)`. Both answer 400 on bad input.
+- Validate each field you use. Never hand a request body to SQL as it came.
+- Fail with `createError({ statusCode, statusMessage })`. 400 bad input, 404 not
+  found, 409 conflict with existing data.
+- Functions in `server/utils/` are auto-imported in handlers. A util that has a
+  unit test imports what it needs explicitly, because Vitest has no Nuxt runtime.
+
+## Database
+
+- Prepared statements with `?` placeholders only. No string-built SQL from input.
+- Schema changes are migrations appended to `server/utils/migrate.ts`. A
+  migration that has shipped is never edited.
+- Changes that belong together run in one `db.transaction`.
+- better-sqlite3 is synchronous: no `await` inside a transaction.
+
+## Money
+
+- Amounts are integer Rappen in the database and in calculations. CHF with
+  decimals exists only at the edges (input and display).
+- Totals, VAT and 5-Rappen rounding come from `computeInvoiceTotals` in
+  `shared/utils/invoice.ts`. Do not recompute them by hand.
+- A paid invoice keeps the total it was paid with (`total_rappen`). Do not
+  recalculate it later.
+
+## Secrets and files
+
+- Stored credentials go through `server/utils/secrets.ts` and never appear in
+  an API response.
+- Uploads go through `server/utils/uploads.ts`, which decides the type from the
+  content, not from the file name.
+- Hosts a user can type in (IMAP) are checked with `server/utils/hostGuard.ts`.
+- Inbound email HTML is untrusted. It is shown only through
+  `app/utils/sanitizeHtml.ts`.
+
+## A new endpoint also needs
+
+- a line in the demo block list (`server/middleware/00.demo.ts`) if it reaches
+  an outside service or the host's files;
+- a rule in `server/utils/rateLimit.ts` if it is expensive (mail, upload, model
+  call, password check).
+
+## Assistant and MCP
+
+- Both use the tool registry in `server/utils/assistant/tools.ts`, and writes go
+  through `commitWithAudit`.
+- There is no tool that deletes and none that sends email. Keep it that way.

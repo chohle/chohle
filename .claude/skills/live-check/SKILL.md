@@ -1,9 +1,9 @@
 ---
-name: verify-chohle
-description: Start an isolated chohle instance (production build, its own temporary database with demo data, a free port) from the current checkout, to prove a change works in the real app through the browser or the API. Use when asked to verify, test, reproduce or screenshot chohle behaviour in the running app rather than only in unit tests.
+name: live-check
+description: Check a change in the running app instead of only in unit tests. Starts a throwaway chohle instance from the current build (temporary database with demo data, free port, optional demo mode) and stops it again. Use when asked to try, test, reproduce or screenshot behaviour in the real app, through the browser, the API or the MCP endpoint.
 ---
 
-# Verify chohle
+# Live check
 
 chohle is one Nitro server that serves the web app and the API under `/api`,
 plus the MCP endpoint at `/mcp`. This skill starts the production build with a
@@ -15,7 +15,7 @@ All commands run from the repo root.
 
 ```bash
 yarn build
-node .claude/skills/verify-chohle/scripts/instance.mjs up
+node .claude/skills/live-check/scripts/instance.mjs up
 ```
 
 `up` prints one JSON line: `url`, `username`, `password`, `dir` (the data
@@ -40,7 +40,7 @@ The rate limiter is active: more than 10 logins a minute get 429.
 ## Stop
 
 ```bash
-node .claude/skills/verify-chohle/scripts/instance.mjs down <dir>
+node .claude/skills/live-check/scripts/instance.mjs down <dir>
 ```
 
 This stops the server and deletes the data folder. Always run it when done.

@@ -1,4 +1,4 @@
-// Starts and stops a throwaway chohle instance for the verify-chohle skill:
+// Starts and stops a throwaway chohle instance for the live-check skill:
 // the production build, a temporary data folder with demo data, a free port.
 //
 //   node instance.mjs up [--demo]   prints {url, username, password, dir, pid}
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const entry = join(root, '.output/server/index.mjs')
 const USERNAME = 'owner'
-const PASSWORD = 'verify-pass-123'
+const PASSWORD = 'live-check-pass-1'
 
 function freePort() {
   return new Promise((done, fail) => {
@@ -39,8 +39,8 @@ function start(dir, port, demo) {
       HOST: '127.0.0.1',
       PORT: String(port),
       NUXT_SITE_URL: url,
-      NUXT_APP_SECRET: 'verify-session-secret-0123456789abcdef',
-      CHOHLE_SECRET: 'verify-data-secret-0123456789abcdef01',
+      NUXT_APP_SECRET: 'live-check-session-secret-0123456789abcdef',
+      CHOHLE_SECRET: 'live-check-data-secret-0123456789abcdef',
       NUXT_ADMIN_USERNAME: USERNAME,
       NUXT_ADMIN_PASSWORD: PASSWORD,
       DATABASE_PATH: join(dir, 'chohle.db'),
@@ -75,7 +75,7 @@ function stop(pid) {
 
 async function up(demo) {
   if (!existsSync(entry)) throw new Error('No build found. Run `yarn build` first.')
-  const dir = mkdtempSync(join(tmpdir(), 'chohle-verify-'))
+  const dir = mkdtempSync(join(tmpdir(), 'chohle-live-'))
   const port = await freePort()
   let { url, pid } = start(dir, port, demo)
   try {

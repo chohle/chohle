@@ -1,0 +1,27 @@
+---
+paths:
+  - 'app/**'
+  - 'shared/i18n/**'
+---
+
+# Frontend
+
+## Pages and components
+
+- `<script setup lang="ts">`, Composition API.
+- Load data with `useFetch` or `$fetch` against `/api`. Business rules stay on
+  the server; the client does not decide totals, statuses or permissions.
+- Use the existing building blocks (`UiCard`, `UiSectionLabel`, `UiPageHead`,
+  `EmptyState`, the `ed-btn` button classes) before writing new markup.
+- A failed request shows a toast or an error state. An empty list must not be
+  shown when loading failed.
+- Destructive actions ask first (`useConfirm`).
+- HTML from outside (emails) is rendered only through `InboundHtml`.
+
+## Text
+
+- No hard-coded UI text. Every string is a key in `shared/i18n/locales/`, in all
+  four files: `en`, `de`, `fr`, `it`.
+- German is Swiss German spelling: `ss`, never `ß`.
+- Dates are shown with `dateCh`, amounts with the existing CHF formatters.
+- Use the `translations` skill when adding or changing keys.
