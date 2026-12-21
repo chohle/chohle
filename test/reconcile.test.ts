@@ -14,6 +14,7 @@ import {
   deleteImport,
   ignoreTransaction,
   reconcileStatement,
+  releaseMatches,
   reopenTransaction
 } from '../server/utils/reconcile'
 import type { ParsedCredit, ParsedStatement } from '../server/utils/camt'
@@ -329,27 +330,47 @@ describe('reconcileStatement', () => {
     ).toMatchObject({ inserted: 1, duplicates: 1 })
   })
 
-  it('does not reopen an invoice that was marked paid again by hand', () => {
+  it('releases a match when its invoice is unmarked, so a later undo cannot touch a newer payment', () => {
     const db = makeDb()
     const { customerId, projectId } = makeCustomer(db, 'ACME AG')
     const id = makeInvoice(db, { customerId, projectId, status: 'sent', amountRappen: 500000 })
     reconcileStatement(
       db,
-      statement([credit({ reference: buildReference(id, QR_IBAN), amountRappen: 500000 })]),
+      statement([
+        credit({ reference: buildReference(id, QR_IBAN), amountRappen: 500000 }),
+        credit({ reference: null, acctSvcrRef: 'BANKREF-2', amountRappen: 500000 })
+      ]),
       'jan.xml'
     )
-    const tx = db.prepare('SELECT id FROM bank_transactions').get() as { id: number }
-    // The owner unmarks it and marks it paid on another day.
-    db.prepare("UPDATE invoices SET paid_at = '2026-02-03' WHERE id = ?").run(id)
+    const [t1, t2] = db.prepare('SELECT id FROM bank_transactions ORDER BY id').all() as [
+      { id: number },
+      { id: number }
+    ]
+    const status = (txId: number) =>
+      (
+        db.prepare('SELECT status FROM bank_transactions WHERE id = ?').get(txId) as {
+          status: string
+        }
+      ).status
+    const invoice = () => db.prepare('SELECT status, paid_at FROM invoices WHERE id = ?').get(id)
 
-    reopenTransaction(db, tx.id)
-    expect(db.prepare('SELECT status, paid_at FROM invoices WHERE id = ?').get(id)).toEqual({
-      status: 'paid',
-      paid_at: '2026-02-03'
-    })
-    expect(
-      (db.prepare('SELECT status FROM bank_transactions').get() as { status: string }).status
-    ).toBe('unmatched')
+    // The owner unmarks the invoice in the editor: T1 no longer pays anything.
+    db.prepare("UPDATE invoices SET status = 'sent', paid_at = NULL WHERE id = ?").run(id)
+    releaseMatches(db, id)
+    expect(status(t1.id)).toBe('unmatched')
+    expect(() => reopenTransaction(db, t1.id)).toThrow(/not matched or ignored/)
+
+    // T2 pays it; undoing T2 reopens it, with no stale match keeping it paid.
+    confirmTransaction(db, t2.id, id)
+    expect(invoice()).toMatchObject({ status: 'paid' })
+    reopenTransaction(db, t2.id)
+    expect(invoice()).toEqual({ status: 'sent', paid_at: null })
+
+    // Marked paid by hand on T1's booking date: T1 is not matched, so it
+    // cannot reopen that either.
+    db.prepare("UPDATE invoices SET status = 'paid', paid_at = '2026-01-15' WHERE id = ?").run(id)
+    expect(() => reopenTransaction(db, t1.id)).toThrow(/not matched or ignored/)
+    expect(invoice()).toEqual({ status: 'paid', paid_at: '2026-01-15' })
   })
 
   it('rejects a statement for a different account', () => {

@@ -28,3 +28,17 @@ export function capMailBody(html: string, text: string): { html: string; text: s
   }
   return { html: '', text: cappedText }
 }
+
+const PREVIEW_CHARS = 400
+
+/**
+ * Short plain-text preview of a message for lists. The HTML is turned into
+ * text before anything is cut, so a long inline image ahead of the first
+ * words cannot swallow them; an unfinished tag at the end is dropped.
+ */
+export function mailPreview(text: string, html: string): string {
+  const source = text.trim()
+    ? text
+    : html.replace(/<(style|script|head)\b[\s\S]*?(<\/\1>|$)/gi, ' ').replace(/<[^>]*>?/g, ' ')
+  return source.replace(/\s+/g, ' ').trim().slice(0, PREVIEW_CHARS)
+}

@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { isBlockedAddress, resolveConnectableHost } from '../server/utils/hostGuard'
-import { MAX_MAIL_HTML_CHARS, MAX_MAIL_TEXT_CHARS, capMailBody } from '../server/utils/mailBody'
+import {
+  MAX_MAIL_HTML_CHARS,
+  MAX_MAIL_TEXT_CHARS,
+  capMailBody,
+  mailPreview
+} from '../server/utils/mailBody'
 
 describe('isBlockedAddress', () => {
   it('blocks loopback, private, link-local and reserved IPv4', () => {
@@ -102,5 +107,20 @@ describe('capMailBody', () => {
     const { html, text } = capMailBody(huge, '')
     expect(html).toBe('')
     expect(text.startsWith('hello there')).toBe(true)
+  })
+})
+
+describe('mailPreview', () => {
+  it('prefers the text part', () => {
+    expect(mailPreview('  Hello\n there ', '<p>ignored</p>')).toBe('Hello there')
+  })
+
+  it('finds the words behind an inline image of any size', () => {
+    const image = `<img src="data:image/png;base64,${'A'.repeat(201_000)}">`
+    expect(mailPreview('', `${image}<p>Offer attached</p>`)).toBe('Offer attached')
+  })
+
+  it('drops styles and an unfinished tag', () => {
+    expect(mailPreview('', '<style>p{color:red}</style><p>Hi</p><img src="data:')).toBe('Hi')
   })
 })

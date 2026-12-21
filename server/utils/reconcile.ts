@@ -339,6 +339,18 @@ export function ignoreTransaction(db: Database, txId: number): void {
 }
 
 /**
+ * Send the transactions matched to an invoice back to the review queue. Called
+ * whenever the invoice stops being paid, so a match never claims a payment
+ * that was taken back, and a later undo cannot touch a newer one.
+ */
+export function releaseMatches(db: Database, invoiceId: number): void {
+  db.prepare(
+    `UPDATE bank_transactions SET status = 'unmatched', invoice_id = NULL
+     WHERE invoice_id = ? AND status = 'matched'`
+  ).run(invoiceId)
+}
+
+/**
  * Put a matched or ignored transaction back into the review queue. Undoing a
  * match also reopens the invoice it had marked paid, so a wrong confirmation
  * (the wrong invoice, a payment in another currency) can be corrected.
@@ -355,16 +367,15 @@ export function reopenTransaction(db: Database, txId: number): { invoiceId: numb
   const invoiceId = tx.status === 'matched' ? tx.invoice_id : null
   db.transaction(() => {
     if (invoiceId !== null) {
-      // Only undo a payment this transaction made: a match stamps its booking
-      // date as the pay date. An invoice the owner has since unmarked and
-      // marked paid again by hand keeps that state. The frozen total goes
-      // too, as it does when an invoice is unmarked in the editor.
+      // A matched transaction is what paid its invoice: the match is released
+      // whenever the invoice is unmarked elsewhere (releaseMatches), so none
+      // outlives the payment it made. The frozen total goes too, as it does
+      // when an invoice is unmarked in the editor.
       db.prepare(
         `UPDATE invoices SET status = 'sent', paid_at = NULL, total_rappen = NULL
-         WHERE id = ? AND status = 'paid' AND paid_at = ?
-           AND NOT EXISTS (SELECT 1 FROM bank_transactions o
-                           WHERE o.invoice_id = invoices.id AND o.status = 'matched' AND o.id != ?)`
-      ).run(invoiceId, tx.booking_date, txId)
+         WHERE id = ? AND status = 'paid'`
+      ).run(invoiceId)
+      releaseMatches(db, invoiceId)
     }
     db.prepare(
       "UPDATE bank_transactions SET status = 'unmatched', invoice_id = NULL WHERE id = ?"
