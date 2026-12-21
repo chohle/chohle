@@ -4,7 +4,7 @@ chohle runs entirely in Docker for development: the Nuxt app plus a Mailpit mail
 
 ## Prerequisites
 
-- Docker and Docker Compose
+- Docker and Docker Compose 2.24 or newer (`docker compose version`)
 
 Node and Yarn run inside the container, so you do not need them on your host (though
 having them helps your editor's type-checking).

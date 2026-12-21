@@ -3,6 +3,8 @@
 // accidental call surfaces as a clear test failure instead of an
 // undefined-function crash.
 
+import { readFileSync } from 'node:fs'
+import { parseEnv } from 'node:util'
 import { vi } from 'vitest'
 import { createError } from 'h3'
 
@@ -17,6 +19,6 @@ const defaultFetch = vi.fn(async () => {
 })
 vi.stubGlobal('$fetch', defaultFetch)
 
-// Settings the code under test reads from the environment. Values already set
-// in the environment win.
-process.loadEnvFile('.env.test')
+// Settings the code under test reads from the environment. They replace
+// whatever the shell or a dev container already set: fixtures depend on them.
+Object.assign(process.env, parseEnv(readFileSync('.env.test', 'utf8')))

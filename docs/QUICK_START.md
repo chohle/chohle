@@ -24,8 +24,8 @@ docker compose version
 git --version
 ```
 
-If `docker compose version` errors, your Docker is too old. Update Docker Desktop or
-install the Compose plugin.
+If `docker compose version` errors, or reports a version below 2.24, your Docker is too
+old. Update Docker Desktop or the Compose plugin.
 
 ## 2. Get the code
 
