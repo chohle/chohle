@@ -1006,7 +1006,9 @@
     "mismatch": "Les deux mots de passe ne sont pas identiques.",
     "invalidTitle": "Ce lien ne fonctionne pas",
     "invalid": "Le lien d'invitation n'est plus valable. Demandez-en un nouveau à votre admin.",
-    "failed": "Cela n'a pas fonctionné. Réessayez."
+    "failed": "Cela n'a pas fonctionné. Réessayez.",
+    "loadFailed": "L'invitation n'a pas pu être chargée. Cela ne dit rien sur le lien lui-même.",
+    "retry": "Réessayer"
   },
   "team": {
     "tab": "Équipe",

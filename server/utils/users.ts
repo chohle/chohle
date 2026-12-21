@@ -97,10 +97,11 @@ export function inviteUser(
   input: { name?: unknown; email?: unknown; role?: unknown }
 ): { user: User; token: string } {
   if (!teamEnabled(db)) fail(409, 'Team mode is off')
-  const name = String(input.name ?? '').trim()
-  const email = String(input.email ?? '')
-    .trim()
-    .toLowerCase()
+  if (typeof input.name !== 'string' || typeof input.email !== 'string') {
+    fail(400, 'name and email are required')
+  }
+  const name = input.name.trim()
+  const email = input.email.trim().toLowerCase()
   if (!name || name.length > 80) fail(400, 'A name of 1 to 80 characters is required')
   if (!EMAIL.test(email) || email.length > 200) fail(400, 'A valid email address is required')
   if (input.role !== 'admin' && input.role !== 'member') fail(400, 'role must be admin or member')
@@ -160,33 +161,42 @@ export function updateUser(
   id: number,
   change: { role?: unknown; disabled?: unknown; name?: unknown }
 ): User {
-  const user = getUser(db, id)
-  if (!user) fail(404, 'Not found')
-
+  // Check the whole change first, then write it in one go: a refused part
+  // (the last admin cannot be demoted) must not leave the rest saved.
+  let name: string | undefined
   if (change.name !== undefined) {
-    const name = String(change.name).trim()
+    if (typeof change.name !== 'string') fail(400, 'name must be text')
+    name = change.name.trim()
     if (!name || name.length > 80) fail(400, 'A name of 1 to 80 characters is required')
-    db.prepare('UPDATE users SET name = ? WHERE id = ?').run(name, id)
   }
-  if (change.role !== undefined && change.role !== user.role) {
-    if (change.role !== 'admin' && change.role !== 'member')
-      fail(400, 'role must be admin or member')
-    if (change.role === 'member') keepAnAdmin(db, user)
-    db.prepare('UPDATE users SET role = ? WHERE id = ?').run(change.role, id)
+  if (change.role !== undefined && change.role !== 'admin' && change.role !== 'member') {
+    fail(400, 'role must be admin or member')
   }
-  if (change.disabled !== undefined) {
-    if (change.disabled) {
+  if (change.disabled !== undefined && typeof change.disabled !== 'boolean') {
+    fail(400, 'disabled must be true or false')
+  }
+
+  return db.transaction(() => {
+    const user = getUser(db, id)
+    if (!user) fail(404, 'Not found')
+
+    if (name !== undefined) db.prepare('UPDATE users SET name = ? WHERE id = ?').run(name, id)
+    if (change.role !== undefined && change.role !== user.role) {
+      if (change.role === 'member') keepAnAdmin(db, user)
+      db.prepare('UPDATE users SET role = ? WHERE id = ?').run(change.role, id)
+    }
+    if (change.disabled === true) {
       keepAnAdmin(db, user)
       db.prepare("UPDATE users SET status = 'disabled' WHERE id = ?").run(id)
       db.prepare('DELETE FROM user_invites WHERE user_id = ?').run(id)
-    } else if (user.status === 'disabled') {
+    } else if (change.disabled === false && user.status === 'disabled') {
       // Back to where the account was: usable if it ever had a password.
       db.prepare(
         "UPDATE users SET status = CASE WHEN password_hash = '' THEN 'invited' ELSE 'active' END WHERE id = ?"
       ).run(id)
     }
-  }
-  return getUser(db, id)!
+    return getUser(db, id)!
+  })()
 }
 
 export function removeUser(db: Database, id: number): void {

@@ -414,6 +414,12 @@ const tabs = computed(() => [
     : [])
 ])
 
+// A tab that is not offered (a member following a #mail-sync link, a role
+// changed while the page is open) must not stay selected.
+watchEffect(() => {
+  if (!tabs.value.some((entry) => entry.value === tab.value)) tab.value = 'appearance'
+})
+
 const themes = [
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' }

@@ -8,6 +8,9 @@
 // inbox, the settings and the user administration stay with the admin.
 export type Role = 'admin' | 'member'
 
+// Carved out of the areas below: a reminder is dunning, which is the admin's.
+const MEMBER_DENIED = [/^\/api\/invoices\/[^/]+\/remind$/]
+
 interface ApiRule {
   path: RegExp
   /** Allowed methods; all when left out. */
@@ -32,6 +35,8 @@ const MEMBER_API: ApiRule[] = [
   { path: /^\/api\/sender$/, methods: READ },
   { path: /^\/api\/sender\/logo$/, methods: READ },
   { path: /^\/api\/signatures(\/|$)/, methods: READ },
+  // An invitation or password link opened while signed in.
+  { path: /^\/api\/invite\/[^/]+$/ },
   // The member's own account.
   { path: /^\/api\/auth\/change-password$/ },
   { path: /^\/api\/auth\/2fa(\/|$)/ },
@@ -62,6 +67,7 @@ function clean(path: string): string {
 }
 
 export function memberMayCallApi(method: string, path: string): boolean {
+  if (MEMBER_DENIED.some((re) => re.test(clean(path)))) return false
   const p = clean(path)
   const m = method.toUpperCase()
   return MEMBER_API.some((rule) => rule.path.test(p) && (!rule.methods || rule.methods.includes(m)))

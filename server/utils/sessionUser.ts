@@ -1,6 +1,6 @@
 // The signed-in user of a request, as the session guard verified it against
 // the database (never as the cookie claims it).
-import type { H3Event } from 'h3'
+import { createError, type H3Event } from 'h3'
 import type { Role } from '~~/shared/permissions'
 
 export interface SessionUser {
@@ -30,6 +30,18 @@ export function sessionUserOf(user: {
 
 export function requestUser(event: H3Event): SessionUser | undefined {
   return event.context.user as SessionUser | undefined
+}
+
+/** True for a member: they work in the sales pipeline only, procurement is the admin's. */
+export function salesOnly(event: H3Event): boolean {
+  return requestUser(event)?.role === 'member'
+}
+
+/** Refuse a member anything that concerns a procurement project. */
+export function requireDirectionAccess(event: H3Event, direction: unknown): void {
+  if (direction === 'procurement' && salesOnly(event)) {
+    throw createError({ statusCode: 403, statusMessage: 'Not available for your account' })
+  }
 }
 
 /** For endpoints only an admin may use, on top of the permission middleware. */

@@ -32,6 +32,7 @@ export default defineEventHandler(async (event) => {
   await requireUserSession(event)
   const q = getQuery(event).direction
   const direction: Direction = q === 'procurement' ? 'procurement' : 'sales'
+  requireDirectionAccess(event, direction)
   const stageList: Stage[] = direction === 'procurement' ? PROC_STAGES : SALES_STAGES
 
   const db = useDb()

@@ -985,6 +985,9 @@ const migrations: Migration[] = [
   }
 ]
 
+/** Names the schema a database file was built with: the newest migration. */
+export const SCHEMA_VERSION = migrations[migrations.length - 1]!.name
+
 // Applies any not-yet-run migrations inside a transaction each. Idempotent:
 // safe to call on every boot.
 export function runMigrations(db: Database): { applied: string[] } {

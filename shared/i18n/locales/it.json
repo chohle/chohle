@@ -1006,7 +1006,9 @@
     "mismatch": "Le due password non coincidono.",
     "invalidTitle": "Questo link non funziona",
     "invalid": "Il link d'invito non è più valido. Chiedine uno nuovo al tuo admin.",
-    "failed": "Non ha funzionato. Riprova."
+    "failed": "Non ha funzionato. Riprova.",
+    "loadFailed": "Impossibile caricare l'invito. Questo non dice nulla sul link stesso.",
+    "retry": "Riprova"
   },
   "team": {
     "tab": "Team",
