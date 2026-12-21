@@ -259,8 +259,11 @@ export async function generateQuotePdf(id: number): Promise<Buffer> {
         pdf.font('Helvetica').fontSize(8.5).fillColor('#555')
         pdf.text(description, cols[0]!.x, y, { width: descWidth })
         pdf.fillColor('#000')
+        // Where the text really ended, not where it was estimated to.
+        y = pdf.y + 6
+      } else {
+        y += descHeight
       }
-      y += descHeight
     } else {
       pdf.font('Helvetica').fontSize(9).fillColor('#000')
       const rowHeight = Math.max(18, pdf.heightOfString(description, { width: cols[0]!.w }) + 7)

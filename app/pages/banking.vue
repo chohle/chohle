@@ -444,7 +444,9 @@ function errMessage(err: unknown): string {
         />
         <ul v-else class="tx-list">
           <li v-for="tx in queue" :key="tx.id" class="tx" :class="tx.status">
-            <div class="tx__amount mono">CHF {{ chf(tx.amount_rappen, 2) }}</div>
+            <div class="tx__amount mono">
+              {{ tx.currency || 'CHF' }} {{ chf(tx.amount_rappen, 2) }}
+            </div>
             <div class="tx__info">
               <div class="tx__line">
                 <span class="tx__debtor">{{ tx.debtor_name || $t('banking.unknownDebtor') }}</span>
@@ -520,7 +522,9 @@ function errMessage(err: unknown): string {
                   </NuxtLink>
                   <span v-else class="muted">—</span>
                 </td>
-                <td class="right mono">CHF {{ chf(tx.amount_rappen, 2) }}</td>
+                <td class="right mono">
+                  {{ tx.currency || 'CHF' }} {{ chf(tx.amount_rappen, 2) }}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -547,7 +551,9 @@ function errMessage(err: unknown): string {
               <tr v-for="tx in ignored" :key="tx.id">
                 <td class="mono">{{ dateCh(tx.booking_date) }}</td>
                 <td>{{ tx.debtor_name || '—' }}</td>
-                <td class="right mono">CHF {{ chf(tx.amount_rappen, 2) }}</td>
+                <td class="right mono">
+                  {{ tx.currency || 'CHF' }} {{ chf(tx.amount_rappen, 2) }}
+                </td>
               </tr>
             </tbody>
           </table>

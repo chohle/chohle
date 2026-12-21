@@ -33,7 +33,16 @@ export function parseCustomer(body: Record<string, unknown>): CustomerInput {
   }
 
   const discount = Number(body?.discountPercent)
-  const term = Number(body?.paymentTermDays)
+  // Left out: the usual 30 days. Given: a whole number of days, at most ten
+  // years (the due date is computed from it, and an absurd value overflows it).
+  const termGiven = body?.paymentTermDays != null && body.paymentTermDays !== ''
+  const term = termGiven ? Number(body.paymentTermDays) : 30
+  if (!Number.isInteger(term) || term < 0 || term > 3650) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Payment term must be between 0 and 3650 days'
+    })
+  }
   const founding = Number(body?.foundingYear)
   const language = LANGUAGES.includes(String(body?.language)) ? String(body?.language) : 'de'
 
@@ -51,8 +60,7 @@ export function parseCustomer(body: Record<string, unknown>): CustomerInput {
     customerNumber: opt(body?.customerNumber),
     priceCategory: opt(body?.priceCategory),
     discountPercent: Number.isFinite(discount) && discount >= 0 ? discount : 0,
-    // Capped: the due date is computed from it, and an absurd value overflows Date.
-    paymentTermDays: Number.isInteger(term) && term >= 0 && term <= 3650 ? term : 30,
+    paymentTermDays: term,
     website: opt(body?.website),
     foundingYear: Number.isInteger(founding) ? founding : null,
     social: opt(body?.social),
