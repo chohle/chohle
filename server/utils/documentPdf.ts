@@ -11,7 +11,8 @@ import { basename, join } from 'node:path'
 import { readFileSync } from 'node:fs'
 import type { Database } from 'better-sqlite3'
 import PDFDocument from 'pdfkit'
-import { emailAssetsDir, readUpload } from './uploads'
+import { emailAssetsDir, readImageUpload, readUpload } from './uploads'
+import { isDrawableImage } from './imageSize'
 
 const F = {
   reg: 'Helvetica',
@@ -71,6 +72,12 @@ function fontFor(marks: TipTapMark[] | undefined): string {
 // Resolve an editor image src to bytes: data URI, or a hosted email-asset URL
 // (/api/email-asset/<name>) that maps to a file on disk. Returns null otherwise.
 function loadImage(src: unknown): Buffer | null {
+  const data = readImage(src)
+  // Too large to decode safely, or not an image at all: leave it out.
+  return data && isDrawableImage(data) ? data : null
+}
+
+function readImage(src: unknown): Buffer | null {
   if (typeof src !== 'string') return null
   try {
     const data = src.match(/^data:image\/[a-z+]+;base64,(.+)$/i)
@@ -311,7 +318,7 @@ export async function quoteDocumentAttachment(
 
   const sender = db.prepare('SELECT name, logo_path FROM sender WHERE id = 1').get() as
     { name: string; logo_path: string | null } | undefined
-  const logo = sender?.logo_path ? await readUpload(sender.logo_path) : null
+  const logo = sender?.logo_path ? await readImageUpload(sender.logo_path) : null
 
   let content: TipTapNode
   try {

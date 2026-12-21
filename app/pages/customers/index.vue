@@ -158,9 +158,19 @@ async function save() {
 }
 
 const confirm = useConfirm()
+const toast = useToast()
 async function remove(id: number) {
   if (!(await confirm())) return
-  await $fetch(`/api/customers/${id}`, { method: 'DELETE' })
+  try {
+    await $fetch(`/api/customers/${id}`, { method: 'DELETE' })
+  } catch (err) {
+    const blocked = (err as { statusCode?: number }).statusCode === 409
+    toast.add({
+      title: t(blocked ? 'customers.deleteBlocked' : 'customers.deleteFailed'),
+      color: 'error'
+    })
+    return
+  }
   await refresh()
 }
 </script>

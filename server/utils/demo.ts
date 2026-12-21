@@ -7,7 +7,7 @@
 // evicted when idle. See server/middleware (wiring) and db.ts (resolution).
 
 import { randomUUID } from 'node:crypto'
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { runMigrations } from './migrate'
@@ -48,6 +48,22 @@ function sessionsDir(): string {
   const d = join(demoRoot(), 'sessions')
   mkdirSync(d, { recursive: true })
   return d
+}
+
+function uploadsRoot(): string {
+  return join(demoRoot(), 'uploads')
+}
+
+/** Folder for one sandbox's uploaded files; removed with the sandbox. */
+export function demoUploadsDir(sid: string): string {
+  if (!isSessionId(sid)) throw new Error('invalid demo session id')
+  return join(uploadsRoot(), sid)
+}
+
+// Everything a sandbox owns on disk: its database and its uploads.
+function removeSessionFiles(sid: string): void {
+  removeDbFiles(sessionPath(sid))
+  rmSync(demoUploadsDir(sid), { recursive: true, force: true })
 }
 
 function removeDbFiles(path: string): void {
@@ -107,15 +123,100 @@ function sessionPath(sid: string): string {
   return join(sessionsDir(), `${sid}.db`)
 }
 
+// Ceiling for one sandbox database: 64 MB at SQLite's 4 KB page size. Writes
+// past it fail for that visitor only instead of filling the shared disk.
+const MAX_SANDBOX_PAGES = 16384
+
 function openSessionDb(path: string): Database.Database {
   const db = new Database(path)
   db.pragma('journal_mode = WAL')
   db.pragma('foreign_keys = ON')
+  db.pragma(`max_page_count = ${MAX_SANDBOX_PAGES}`)
   return db
 }
 
-/** Resolve (or create) the database for a session, in the given locale. */
-export function resolveSessionDb(sid: string, locale: string): Database.Database {
+/** Thrown when no sandbox can be handed out right now; the request gets a 503/429. */
+export class DemoUnavailableError extends Error {
+  constructor(
+    message: string,
+    readonly statusCode: number
+  ) {
+    super(message)
+  }
+}
+
+// New sandboxes per client address: enough for a household behind one router,
+// too few to push everyone else's sandbox out by asking for hundreds.
+const NEW_SANDBOX_LIMIT = Number(process.env.DEMO_NEW_SESSIONS_PER_ADDRESS) || 20
+const NEW_SANDBOX_WINDOW_MS = 10 * 60 * 1000
+const created = new Map<string, { since: number; count: number }>()
+
+function assertMayOpenSandbox(address: string, now: number): void {
+  const entry = created.get(address)
+  if (entry && now - entry.since <= NEW_SANDBOX_WINDOW_MS && entry.count >= NEW_SANDBOX_LIMIT) {
+    throw new DemoUnavailableError('Too many demo sessions from this address', 429)
+  }
+}
+
+// Counted only once the sandbox exists: a visit turned away for lack of room
+// must not use up the address's allowance.
+function countNewSandbox(address: string, now: number): void {
+  if (created.size > 10_000) created.clear()
+  const entry = created.get(address)
+  if (!entry || now - entry.since > NEW_SANDBOX_WINDOW_MS) {
+    created.set(address, { since: now, count: 1 })
+  } else {
+    entry.count++
+  }
+}
+
+// Upload space is promised to a request before its body is read, so requests
+// arriving together cannot each count on the same free space.
+const reservedUploads = new Map<string, number>()
+
+/**
+ * Set `bytes` of the sandbox's upload space aside. Returns the function that
+ * gives it back (call it when the request is over: by then the files it wrote
+ * are on disk and counted there), or null when the sandbox has no room.
+ */
+export function reserveDemoUpload(sid: string, bytes: number, limit: number): (() => void) | null {
+  const reserved = reservedUploads.get(sid) ?? 0
+  if (demoUploadsSize(sid) + reserved + bytes > limit) return null
+  reservedUploads.set(sid, reserved + bytes)
+  let released = false
+  return () => {
+    if (released) return
+    released = true
+    const left = (reservedUploads.get(sid) ?? 0) - bytes
+    if (left > 0) reservedUploads.set(sid, left)
+    else reservedUploads.delete(sid)
+  }
+}
+
+// A sandbox someone used this recently is never pushed out to make room.
+const ACTIVE_MS = 10 * 60 * 1000
+
+/** Bytes of uploaded files a sandbox holds. */
+export function demoUploadsSize(sid: string): number {
+  let total = 0
+  const walk = (dir: string) => {
+    if (!existsSync(dir)) return
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name)
+      if (entry.isDirectory()) walk(path)
+      else total += statSync(path).size
+    }
+  }
+  walk(demoUploadsDir(sid))
+  return total
+}
+
+/**
+ * Resolve (or create) the database for a session, in the given locale.
+ * `address` is the client a new sandbox is counted against; requests the
+ * server makes to itself while rendering a page have none.
+ */
+export function resolveSessionDb(sid: string, locale: string, address = ''): Database.Database {
   const cached = sessions.get(sid)
   if (cached) {
     cached.lastAccess = Date.now()
@@ -124,15 +225,19 @@ export function resolveSessionDb(sid: string, locale: string): Database.Database
 
   sweepOrphans()
   evictIdle()
+  const path = sessionPath(sid)
+  // Reopening a sandbox that is still on disk (after a reset) is not a new one.
+  const fresh = !existsSync(path)
+  if (fresh && address) assertMayOpenSandbox(address, Date.now())
   if (sessions.size >= MAX_SESSIONS) evictOldest()
 
   const norm = normLocale(locale)
   buildTemplate(norm)
-  const path = sessionPath(sid)
-  if (!existsSync(path)) copyFileSync(templatePath(norm), path)
+  if (fresh) copyFileSync(templatePath(norm), path)
 
   const db = openSessionDb(path)
   sessions.set(sid, { db, locale: norm, lastAccess: Date.now() })
+  if (fresh && address) countNewSandbox(address, Date.now())
   return db
 }
 
@@ -145,12 +250,13 @@ function sweepOrphans(): void {
   for (const name of readdirSync(sessionsDir())) {
     rmSync(join(sessionsDir(), name), { force: true })
   }
+  rmSync(uploadsRoot(), { recursive: true, force: true })
 }
 
 /** Wipe a session back to a fresh template in the given locale. */
 export function resetSessionDb(sid: string, locale: string): void {
   closeSession(sid)
-  removeDbFiles(sessionPath(sid))
+  removeSessionFiles(sid)
   const norm = normLocale(locale)
   buildTemplate(norm)
   copyFileSync(templatePath(norm), sessionPath(sid))
@@ -173,7 +279,7 @@ function evictIdle(): void {
   for (const [sid, s] of sessions) {
     if (now - s.lastAccess > SESSION_TTL_MS) {
       closeSession(sid)
-      removeDbFiles(sessionPath(sid))
+      removeSessionFiles(sid)
     }
   }
 }
@@ -183,8 +289,11 @@ function evictOldest(): void {
   for (const [sid, s] of sessions) {
     if (!oldest || s.lastAccess < oldest.t) oldest = { sid, t: s.lastAccess }
   }
+  if (oldest && Date.now() - oldest.t < ACTIVE_MS) {
+    throw new DemoUnavailableError('The demo is busy, please try again in a few minutes', 503)
+  }
   if (oldest) {
     closeSession(oldest.sid)
-    removeDbFiles(sessionPath(oldest.sid))
+    removeSessionFiles(oldest.sid)
   }
 }

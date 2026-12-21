@@ -53,3 +53,19 @@ export async function getHolidays(canton: string, year: number): Promise<Map<str
   })()
   return map
 }
+
+// Holidays that can decide a month's pay date. A December date moved later can
+// land in January and a January date moved earlier in December, so the months
+// at the year's edges also need the neighbouring year.
+export async function getPayoutHolidays(
+  canton: string,
+  year: number,
+  month: number
+): Promise<Map<string, string>> {
+  const holidays = new Map(await getHolidays(canton, year))
+  const neighbour = month === 12 ? year + 1 : month === 1 ? year - 1 : null
+  if (neighbour !== null) {
+    for (const [date, name] of await getHolidays(canton, neighbour)) holidays.set(date, name)
+  }
+  return holidays
+}

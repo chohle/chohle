@@ -3,7 +3,7 @@ import enLocale from '../../shared/i18n/locales/en.json'
 import deLocale from '../../shared/i18n/locales/de.json'
 import frLocale from '../../shared/i18n/locales/fr.json'
 import itLocale from '../../shared/i18n/locales/it.json'
-import { readUpload } from './uploads'
+import { readImageUpload } from './uploads'
 import { safeHref } from './documentPdf'
 // Imported explicitly, see invoicePdf.ts.
 import { computeInvoiceTotals, lineNetRappen } from '../../shared/utils/invoice'
@@ -85,7 +85,7 @@ export async function generateQuotePdf(id: number): Promise<Buffer> {
       statusMessage: 'Complete your sender block in Billing before generating a quote PDF'
     })
   }
-  const logo = await readUpload(sender.logo_path)
+  const logo = await readImageUpload(sender.logo_path)
   const customer = db
     .prepare('SELECT * FROM customers WHERE id = ?')
     .get(quote.customer_id) as Party

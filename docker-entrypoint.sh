@@ -34,4 +34,20 @@ fi
 [ -n "$NUXT_LLM_MODEL" ] && export NUXT_ASSISTANT_MODEL="$NUXT_LLM_MODEL"
 [ -n "$NUXT_LLM_API_KEY" ] && export NUXT_ASSISTANT_API_KEY="$NUXT_LLM_API_KEY"
 
+# Run as the unprivileged `node` user. The container starts as root only to
+# hand over data written by earlier versions, which ran as root; a container
+# started with its own --user skips all of this. CHOHLE_RUN_AS_ROOT=true keeps
+# the old behaviour (e.g. a bank statement folder only root may read).
+if [ "$(id -u)" = "0" ] && [ "$CHOHLE_RUN_AS_ROOT" != "true" ]; then
+  for dir in /app/data "$(dirname "${DATABASE_PATH:-/app/data/chohle.db}")" \
+    "${UPLOADS_PATH:-/app/data/uploads}" "${DEMO_DATA_PATH:-/app/data/demo}"; do
+    mkdir -p "$dir"
+    # Only what root wrote, which is what earlier versions of this image left
+    # behind: files of another owner on a shared mount are not ours to take.
+    # A no-op on later starts.
+    find "$dir" -user root -exec chown node:node {} +
+  done
+  exec setpriv --reuid=node --regid=node --init-groups node .output/server/index.mjs
+fi
+
 exec node .output/server/index.mjs

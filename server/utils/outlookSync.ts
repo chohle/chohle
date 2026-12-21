@@ -11,6 +11,7 @@
 import type { Database } from 'better-sqlite3'
 import { decryptSecret, encryptSecret } from './secrets'
 import { externalFetch } from './externalFetch'
+import { capMailBody } from './mailBody'
 import type { SyncResult } from './mailbox'
 import { loadHandledInboundIds, triageInbound } from './triage'
 
@@ -206,9 +207,10 @@ export async function syncOutlookMailbox(
       }
     }
 
-    const html = msg.body?.contentType === 'html' ? (msg.body.content ?? '') : ''
-    const text =
+    const { html, text } = capMailBody(
+      msg.body?.contentType === 'html' ? (msg.body.content ?? '') : '',
       msg.body?.contentType === 'text' ? (msg.body.content ?? '') : (msg.bodyPreview ?? '')
+    )
     const from = msg.from?.emailAddress?.address ?? null
     const to =
       (msg.toRecipients ?? [])

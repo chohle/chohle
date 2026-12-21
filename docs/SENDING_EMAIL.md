@@ -112,8 +112,11 @@ invoice. It sends _as_ the authenticated account (so it passes the guard even
 while your Billing sender is a different domain you can't yet authenticate as).
 
 ```bash
-# send a test to yourself; ?to= overrides the recipient
-curl -X POST 'http://localhost:3000/api/_dev/test-mail?to=you@example.com'
+# log in first (the endpoint needs your session), then send a test to yourself;
+# ?to= overrides the recipient
+curl -c /tmp/chohle-cookie -H 'content-type: application/json' \
+  -d '{"username":"owner","password":"<your password>"}' http://localhost:3000/api/auth/login
+curl -b /tmp/chohle-cookie -X POST 'http://localhost:3000/api/_dev/test-mail?to=you@example.com'
 ```
 
 A success looks like:

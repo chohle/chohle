@@ -106,3 +106,29 @@ describe('demo session ids', () => {
     expect(() => resolveSessionDb('../../chohle', 'en')).toThrow()
   })
 })
+
+describe('demo sandbox limits', () => {
+  it('stops one address from opening sandbox after sandbox', async () => {
+    const { DemoUnavailableError } = await import('../server/utils/demo')
+    const sid = (n: number) => n.toString(16).padStart(32, '0')
+    for (let i = 1; i <= 20; i++) resolveSessionDb(sid(i), 'en', '203.0.113.9')
+
+    let caught: unknown
+    try {
+      resolveSessionDb(sid(21), 'en', '203.0.113.9')
+    } catch (err) {
+      caught = err
+    }
+    expect(caught).toBeInstanceOf(DemoUnavailableError)
+    expect((caught as { statusCode: number }).statusCode).toBe(429)
+
+    // An existing sandbox keeps working, and so does another address.
+    expect(customerCount(resolveSessionDb(sid(1), 'en', '203.0.113.9'))).toBeGreaterThan(0)
+    expect(customerCount(resolveSessionDb(sid(22), 'en', '198.51.100.4'))).toBeGreaterThan(0)
+  })
+
+  it('caps how large a sandbox database can grow', () => {
+    const db = resolveSessionDb(SID_A, 'en')
+    expect(db.pragma('max_page_count', { simple: true })).toBe(16384)
+  })
+})

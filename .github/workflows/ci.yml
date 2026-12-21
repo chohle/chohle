@@ -48,3 +48,8 @@ jobs:
         run: yarn build
         env:
           NUXT_TELEMETRY_DISABLED: '1'
+
+      # Boots the built server and builds real PDFs: catches what only breaks
+      # in the bundle, which the unit tests above never load.
+      - name: Smoke test the build
+        run: yarn smoke

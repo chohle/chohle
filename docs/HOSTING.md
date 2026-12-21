@@ -53,7 +53,7 @@ Set, at minimum:
 | `CHOHLE_SECRET`                               | random 32+ chars (at-rest encryption key): `openssl rand -hex 32`                         |
 | `CHOHLE_SECRET_PREVIOUS`                      | only while rotating `CHOHLE_SECRET`, see [Mail sync](MAIL_SYNC.md#rotating-chohle_secret) |
 | `NUXT_APP_SECRET`                             | random 32+ chars (seals the session cookie)                                               |
-| `NUXT_ADMIN_USERNAME` / `NUXT_ADMIN_PASSWORD` | owner login                                                                               |
+| `NUXT_ADMIN_USERNAME` / `NUXT_ADMIN_PASSWORD` | owner login (10+)                                                                         |
 | `CHOHLE_DEMO`                                 | `true` only if this is a public demo (see [Demo mode](DEMO_MODE.md))                      |
 
 The app will not start while `NUXT_ADMIN_PASSWORD`, `NUXT_APP_SECRET` or `CHOHLE_SECRET`
@@ -111,6 +111,18 @@ after this update.
   macOS bind mount, which corrupts SQLite. See `docker-compose.yml`.)
 - **Backups.** A backup of the `appdata` volume (or the `data/` folder for a
   local install) is a backup of everything.
+- **Unprivileged user.** The server runs as the `node` user (uid 1000), not as
+  root. On the first start after updating, the image hands the existing data
+  over to that user by itself. If you mount a folder into the container (for
+  example a bank statement folder), uid 1000 must be able to read and write it.
+  `CHOHLE_RUN_AS_ROOT=true` in `.env` restores the old behaviour.
+- **Rolling back.** From this version on, stored mailbox and bank credentials
+  are encrypted in a new format, and existing ones are converted on the first
+  start. An older image cannot read them: after going back to one, reconnect
+  the mailboxes and the bank connection, or restore the `appdata` backup taken
+  before the update.
+- **Owner password.** A new instance refuses to start with an owner password
+  shorter than 10 characters.
 
 - **Rate limiting.** The app limits requests per client address (for example 10
   login attempts and 20 outgoing emails a minute) and answers `429` beyond that.

@@ -1,5 +1,7 @@
 {
   "conversations": {
+    "imagesBlocked": "Le immagini dal server del mittente non vengono caricate.",
+    "loadImages": "Carica immagini",
     "title": "Conversazioni",
     "subtitle": "Ogni email di ogni progetto, in un unico posto.",
     "openProject": "Apri progetto",
@@ -509,6 +511,8 @@
     "recurringSources": "Fonti ricorrenti"
   },
   "customers": {
+    "deleteBlocked": "Questo cliente ha fatture emesse e non può essere eliminato.",
+    "deleteFailed": "Impossibile eliminare il cliente.",
     "subtitle": "La tua rubrica clienti.",
     "add": "Aggiungi cliente",
     "edit": "Modifica cliente",
@@ -810,6 +814,7 @@
     "pickInvoiceFirst": "Scegli prima una fattura",
     "confirm": "Conferma",
     "ignore": "Ignora",
+    "undo": "Annulla",
     "confirmed": "Fattura segnata come pagata",
     "actionError": "Azione non riuscita",
     "reasonFuzzy": "Incerto, nessun riferimento",

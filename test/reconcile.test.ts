@@ -13,7 +13,9 @@ import {
   decideMatch,
   deleteImport,
   ignoreTransaction,
-  reconcileStatement
+  reconcileStatement,
+  releaseMatches,
+  reopenTransaction
 } from '../server/utils/reconcile'
 import type { ParsedCredit, ParsedStatement } from '../server/utils/camt'
 
@@ -278,6 +280,97 @@ describe('reconcileStatement', () => {
       (db.prepare('SELECT COUNT(*) n FROM invoices WHERE status = ?').get('paid') as { n: number })
         .n
     ).toBe(1)
+  })
+
+  it('keeps two identical-looking payments of one statement apart', () => {
+    const db = makeDb()
+    const twin = { reference: null, acctSvcrRef: null, amountRappen: 12000 }
+    const stmt = statement([credit(twin), credit(twin)])
+
+    expect(reconcileStatement(db, stmt, 'day.xml')).toMatchObject({ inserted: 2, duplicates: 0 })
+    expect(reconcileStatement(db, stmt, 'day-again.xml')).toMatchObject({
+      inserted: 0,
+      duplicates: 2
+    })
+    expect((db.prepare('SELECT COUNT(*) n FROM bank_transactions').get() as { n: number }).n).toBe(
+      2
+    )
+  })
+
+  it('reopens a matched transaction and the invoice it had paid', () => {
+    const db = makeDb()
+    const { customerId, projectId } = makeCustomer(db, 'ACME AG')
+    const id = makeInvoice(db, { customerId, projectId, status: 'sent', amountRappen: 500000 })
+    reconcileStatement(
+      db,
+      statement([credit({ reference: buildReference(id, QR_IBAN), amountRappen: 500000 })]),
+      'jan.xml'
+    )
+    const tx = db.prepare('SELECT id, status FROM bank_transactions').get() as {
+      id: number
+      status: string
+    }
+    expect(tx.status).toBe('matched')
+
+    expect(reopenTransaction(db, tx.id)).toEqual({ invoiceId: id })
+    expect(
+      db.prepare('SELECT status, invoice_id FROM bank_transactions WHERE id = ?').get(tx.id)
+    ).toEqual({ status: 'unmatched', invoice_id: null })
+    expect(
+      db.prepare('SELECT status, paid_at, total_rappen FROM invoices WHERE id = ?').get(id)
+    ).toEqual({ status: 'sent', paid_at: null, total_rappen: null })
+    expect(() => reopenTransaction(db, tx.id)).toThrow(/not matched or ignored/)
+  })
+
+  it('stores an entry with a bank reference once, even when the file lists it twice', () => {
+    const db = makeDb()
+    const entry = { reference: null, acctSvcrRef: 'BANKREF-9', amountRappen: 12000 }
+    expect(
+      reconcileStatement(db, statement([credit(entry), credit(entry)]), 'overlap.xml')
+    ).toMatchObject({ inserted: 1, duplicates: 1 })
+  })
+
+  it('releases a match when its invoice is unmarked, so a later undo cannot touch a newer payment', () => {
+    const db = makeDb()
+    const { customerId, projectId } = makeCustomer(db, 'ACME AG')
+    const id = makeInvoice(db, { customerId, projectId, status: 'sent', amountRappen: 500000 })
+    reconcileStatement(
+      db,
+      statement([
+        credit({ reference: buildReference(id, QR_IBAN), amountRappen: 500000 }),
+        credit({ reference: null, acctSvcrRef: 'BANKREF-2', amountRappen: 500000 })
+      ]),
+      'jan.xml'
+    )
+    const [t1, t2] = db.prepare('SELECT id FROM bank_transactions ORDER BY id').all() as [
+      { id: number },
+      { id: number }
+    ]
+    const status = (txId: number) =>
+      (
+        db.prepare('SELECT status FROM bank_transactions WHERE id = ?').get(txId) as {
+          status: string
+        }
+      ).status
+    const invoice = () => db.prepare('SELECT status, paid_at FROM invoices WHERE id = ?').get(id)
+
+    // The owner unmarks the invoice in the editor: T1 no longer pays anything.
+    db.prepare("UPDATE invoices SET status = 'sent', paid_at = NULL WHERE id = ?").run(id)
+    releaseMatches(db, id)
+    expect(status(t1.id)).toBe('unmatched')
+    expect(() => reopenTransaction(db, t1.id)).toThrow(/not matched or ignored/)
+
+    // T2 pays it; undoing T2 reopens it, with no stale match keeping it paid.
+    confirmTransaction(db, t2.id, id)
+    expect(invoice()).toMatchObject({ status: 'paid' })
+    reopenTransaction(db, t2.id)
+    expect(invoice()).toEqual({ status: 'sent', paid_at: null })
+
+    // Marked paid by hand on T1's booking date: T1 is not matched, so it
+    // cannot reopen that either.
+    db.prepare("UPDATE invoices SET status = 'paid', paid_at = '2026-01-15' WHERE id = ?").run(id)
+    expect(() => reopenTransaction(db, t1.id)).toThrow(/not matched or ignored/)
+    expect(invoice()).toEqual({ status: 'paid', paid_at: '2026-01-15' })
   })
 
   it('rejects a statement for a different account', () => {

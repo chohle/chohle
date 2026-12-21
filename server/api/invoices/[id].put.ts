@@ -54,6 +54,9 @@ export default defineEventHandler(async (event) => {
       'UPDATE invoices SET number = ?, title = ?, status = ?, issue_date = ?, due_date = ?, paid_at = ?, total_rappen = ? WHERE id = ?'
     ).run(number, title, status, issueDate, dueDate, paidAt, totalSnapshot, id)
 
+    // Unmarked as paid: the bank transaction that had paid it is free again.
+    if (status !== 'paid') releaseMatches(db, id)
+
     db.prepare('DELETE FROM invoice_items WHERE invoice_id = ?').run(id)
     items.forEach((it: Record<string, unknown>, index: number) => {
       insert.run(

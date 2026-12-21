@@ -17,6 +17,11 @@ const fakeClient = {
   search: vi.fn().mockResolvedValue([] as number[]),
   fetch: vi.fn()
 }
+// The host check resolves the mailbox host through DNS; tests have no network.
+vi.mock('../server/utils/hostGuard', () => ({
+  resolveConnectableHost: async (host: string) => host
+}))
+
 vi.mock('imapflow', () => ({
   // Must be a real `function` (not an arrow) so `new ImapFlow(...)` works.
   // Returning an object from a constructor function makes JS use that as

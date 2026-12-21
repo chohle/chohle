@@ -25,12 +25,13 @@ code runs.
 
 ## Configuration
 
-| Variable              | Default         | Purpose                                                                                                                           |
-| --------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `CHOHLE_DEMO`         | _(off)_         | `true` enables demo mode                                                                                                          |
-| `DEMO_DATA_PATH`      | `data/demo`     | where templates + sandboxes live. Use a fast local disk / Docker named volume, **not** a macOS bind mount (SQLite corrupts there) |
-| `DEMO_SESSION_TTL_MS` | `7200000` (2 h) | idle time before a sandbox is evicted                                                                                             |
-| `DEMO_MAX_SESSIONS`   | `500`           | cap; the oldest sandbox is evicted past this                                                                                      |
+| Variable                        | Default         | Purpose                                                                                                                           |
+| ------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `CHOHLE_DEMO`                   | _(off)_         | `true` enables demo mode                                                                                                          |
+| `DEMO_DATA_PATH`                | `data/demo`     | where templates + sandboxes live. Use a fast local disk / Docker named volume, **not** a macOS bind mount (SQLite corrupts there) |
+| `DEMO_SESSION_TTL_MS`           | `7200000` (2 h) | idle time before a sandbox is evicted                                                                                             |
+| `DEMO_MAX_SESSIONS`             | `500`           | cap; the oldest sandbox is evicted past this, unless it was used in the last 10 minutes (then new visitors get a 503)             |
+| `DEMO_NEW_SESSIONS_PER_ADDRESS` | `20`            | new sandboxes one client address may open per 10 minutes                                                                          |
 
 To run a demo publicly, follow [Hosting](HOSTING.md) and set
 `CHOHLE_DEMO=true` (the production compose already points `DEMO_DATA_PATH` at the
@@ -49,3 +50,14 @@ safe named volume).
 The boot plugins (`migrate`, `seed-owner`, `mail-sync`) all early-return in demo
 mode. There is no shared database; each sandbox is migrated and seeded when its
 template is built.
+
+## Limits in demo mode
+
+A public sandbox is deliberately small, so one visitor cannot fill the disk or
+push the others out:
+
+- Uploads go to a folder of the visitor's own sandbox and are removed with it;
+  each sandbox may hold 40 MB of files, one upload at most 6 MB.
+- Other requests may carry at most 512 KB, and a sandbox database stops growing
+  at 64 MB.
+- One client address may open 20 new sandboxes per 10 minutes.

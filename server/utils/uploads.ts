@@ -3,9 +3,15 @@ import { readFile, rm, writeFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { basename, extname, join } from 'node:path'
 import type { H3Event } from 'h3'
+import { demoUploadsDir, isDemo } from './demo'
+import { MAX_IMAGE_SIDE, isDrawableImage } from './imageSize'
 
+// In demo mode every visitor's uploads go to a folder of their own sandbox,
+// removed together with it, so visitors never share files or fill the disk.
 export function uploadsDir(): string {
-  const dir = process.env.UPLOADS_PATH || 'data/uploads'
+  const sid = isDemo() ? (useEvent()?.context?.demoSid as string | undefined) : undefined
+  if (isDemo() && !sid) throw new Error('demo mode: no sandbox bound to this request')
+  const dir = sid ? demoUploadsDir(sid) : process.env.UPLOADS_PATH || 'data/uploads'
   mkdirSync(dir, { recursive: true })
   return dir
 }
@@ -96,8 +102,18 @@ function sniffedImageExt(
       statusMessage: `Unsupported image type: ${found?.mime ?? file.type ?? 'unknown'}`
     })
   }
+  // Images end up in PDFs, where a huge bitmap is decoded in full.
+  if (!isDrawableImage(file.data)) {
+    throw createError({
+      statusCode: 413,
+      statusMessage: `Image dimensions too large (max ${MAX_IMAGE_SIDE} px a side)`
+    })
+  }
   return found.ext
 }
+
+// Logos and inline images are small; nothing legitimate comes near this.
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 
 // Reads a single uploaded image from a multipart request, stores it, returns
 // the name. Pass `allowedTypes` to narrow the accepted formats — e.g. the
@@ -111,6 +127,9 @@ export async function saveImageUpload(
   const file = (parts ?? []).find((p) => p.filename && p.data?.length)
   if (!file) {
     throw createError({ statusCode: 400, statusMessage: 'No file' })
+  }
+  if (file.data.length > MAX_IMAGE_BYTES) {
+    throw createError({ statusCode: 413, statusMessage: 'Image too large (max 5 MB)' })
   }
   const storedName = `${randomUUID()}${sniffedImageExt(file, allowedTypes)}`
   await writeFile(join(uploadsDir(), storedName), file.data)
@@ -158,6 +177,11 @@ export async function saveDocumentUpload(
   if (!ALLOWED_DOC_TYPES.includes(mime)) {
     throw createError({ statusCode: 415, statusMessage: `Unsupported document type: ${mime}` })
   }
+  // The declared type decides how the file is served later, so a PDF has to
+  // be one: it is the only type the browser opens in place.
+  if (mime === 'application/pdf' && detectReceiptType(file.data)?.mime !== 'application/pdf') {
+    throw createError({ statusCode: 415, statusMessage: 'File is not a PDF' })
+  }
   if (file.data.length > MAX_DOC_BYTES) {
     throw createError({ statusCode: 413, statusMessage: 'Document too large (max 25 MB)' })
   }
@@ -182,9 +206,30 @@ export async function readUpload(storedName: string | null | undefined): Promise
   }
 }
 
+// A stored image that is about to be drawn into a PDF. One stored before the
+// dimension check existed is left out rather than decoded.
+export async function readImageUpload(
+  storedName: string | null | undefined
+): Promise<Buffer | null> {
+  const data = await readUpload(storedName)
+  return data && isDrawableImage(data) ? data : null
+}
+
 export async function deleteUpload(storedName: string | null | undefined): Promise<void> {
   if (!storedName) return
   await rm(join(uploadsDir(), storedName), { force: true })
+}
+
+// Remove the files of rows that are already gone. Best effort: a file that
+// cannot be removed stays behind as an orphan and must not fail the request.
+export async function deleteUploads(storedNames: (string | null | undefined)[]): Promise<void> {
+  for (const name of storedNames) {
+    try {
+      await deleteUpload(name)
+    } catch {
+      /* orphaned file, not user-facing */
+    }
+  }
 }
 
 export function serveUpload(event: H3Event, storedName: string | null | undefined) {
