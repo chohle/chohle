@@ -70,10 +70,22 @@ already been applied; add a new one instead.
 
 ### Demo data
 
-`yarn seed` (or `docker compose exec app yarn seed`) wipes the business tables, keeps the
-owner login, and fills the database with a realistic month at a glance: categories, six
-months of expenses, salary and freelance income, customers, articles, and invoices. Run
-it once the app has started (so the schema exists).
+`yarn seed` fills the database with a realistic month at a glance: categories, six
+months of expenses, salary and freelance income, customers, articles, and invoices.
+
+It **deletes the existing business records first** and keeps only the owner login, so
+use it on a development database only.
+
+The app must have started once (so the schema exists) and must not be running while
+the seed writes:
+
+```bash
+docker compose stop app
+docker compose run --rm --no-deps app yarn seed
+docker compose start app
+```
+
+Without Docker: stop `yarn dev`, run `yarn seed`, start it again.
 
 ## Project structure
 
