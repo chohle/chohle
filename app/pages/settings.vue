@@ -383,7 +383,7 @@ function cancelChange() {
   confirmOpen.value = false
 }
 
-type Tab = 'appearance' | 'general' | 'mail' | 'reminders' | 'email' | 'signatures'
+type Tab = 'appearance' | 'general' | 'mail' | 'reminders' | 'email' | 'signatures' | 'mcp'
 // Hash-driven so the OAuth callback's `#mail-sync` redirect lands on the
 // right tab without a separate state ping pong.
 const tab = ref<Tab>(route.hash === '#mail-sync' ? 'mail' : 'appearance')
@@ -393,7 +393,9 @@ const tabs = computed(() => [
   { value: 'mail', label: t('settings.mailSync.tab') },
   { value: 'reminders', label: t('settings.reminderTemplates.tab') },
   { value: 'email', label: t('settings.emailTemplate') },
-  { value: 'signatures', label: t('settings.signatures.tab') }
+  { value: 'signatures', label: t('settings.signatures.tab') },
+  // Not on a public demo: it has no access tokens and no MCP endpoint.
+  ...(useRuntimeConfig().public.demo ? [] : [{ value: 'mcp', label: t('settings.mcp.tab') }])
 ])
 
 const themes = [
@@ -680,6 +682,8 @@ const themes = [
             </button>
           </div>
         </template>
+
+        <SettingsMcp v-else-if="tab === 'mcp'" />
 
         <template v-else-if="tab === 'signatures'">
           <p class="note">{{ $t('settings.signatures.intro') }}</p>

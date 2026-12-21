@@ -32,7 +32,8 @@ cantonal public holidays, and the QR-bill are first-class, not afterthoughts.
 
 Expenses with receipts, Swiss-correct income and invoicing (MWST, 5-Rappen rounding,
 QR-bill), quotes, customers, a sales/procurement pipeline, per-project email, bank
-reconciliation, year-end tax export, and an optional AI assistant. Everything is
+reconciliation, year-end tax export, an optional AI assistant, and an optional MCP server
+for the assistant you already use. Everything is
 single-user and self-hosted.
 
 **See the full list (one page per feature) in the

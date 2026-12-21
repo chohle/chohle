@@ -47,6 +47,10 @@ export default defineEventHandler((event) => {
   }
   if (getHeader(event, 'content-length') === undefined) limitStreamedBody(event.node.req)
 
+  // The MCP endpoint is authenticated by a bearer token, never by the session
+  // cookie, so there is no ambient credential another site could ride on.
+  if ((event.path || '').split('?')[0]!.replace(/\/+$/, '') === '/mcp') return
+
   // Browsers state where a request came from; trust that when present.
   const fetchSite = getHeader(event, 'sec-fetch-site')
   if (fetchSite) {

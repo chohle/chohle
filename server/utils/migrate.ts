@@ -905,6 +905,23 @@ const migrations: Migration[] = [
     // never come with a Beleg; without this they would block the tax export
     // forever. Waived expenses stay in the journal but are not listed as missing.
     up: 'ALTER TABLE expenses ADD COLUMN receipt_waived INTEGER NOT NULL DEFAULT 0 CHECK (receipt_waived IN (0, 1))'
+  },
+  {
+    name: '0050_api_tokens',
+    // Access tokens for the MCP endpoint. Only a hash of each token is kept:
+    // the token itself is shown once, when it is created. `scope` decides
+    // whether the token may only read or also create and change records.
+    up: `
+      CREATE TABLE api_tokens (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        token_hash TEXT NOT NULL UNIQUE,
+        hint TEXT NOT NULL,
+        scope TEXT NOT NULL DEFAULT 'read' CHECK (scope IN ('read', 'write')),
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        last_used_at TEXT
+      );
+    `
   }
 ]
 
