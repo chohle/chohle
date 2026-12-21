@@ -28,9 +28,12 @@ const { t } = useI18n()
 const route = useRoute()
 const id = route.params.id as string
 
-const { data: customer, refresh: refreshCustomer } = await useFetch<Customer>(
-  `/api/customers/${id}`
-)
+const {
+  data: customer,
+  error: customerError,
+  refresh: refreshCustomer
+} = await useFetch<Customer>(`/api/customers/${id}`)
+useFound(customer, customerError)
 useHead({ title: () => customer.value?.name })
 const logoSrc = computed(() =>
   customer.value?.logo_path ? `/api/customers/${id}/logo?v=${customer.value.logo_path}` : null

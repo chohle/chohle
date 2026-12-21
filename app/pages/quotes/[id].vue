@@ -44,13 +44,14 @@ const route = useRoute()
 const id = route.params.id as string
 const toast = useToast()
 
-const { data, refresh } = await useFetch<{
+const { data, error, refresh } = await useFetch<{
   quote: QuoteRow
   items: ItemRow[]
   references: RefRow[]
   project: ProjectMini | null
   convertedInvoice: { id: number; number: string } | null
 }>(`/api/quotes/${id}`)
+useFound(data, error)
 // Snapshot only for one-shot script reads (customerId, header form).
 // The template reads the live `q` computed below so timestamps stay in
 // sync after accept/decline refresh.

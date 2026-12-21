@@ -36,11 +36,12 @@ const route = useRoute()
 const id = route.params.id as string
 const toast = useToast()
 
-const { data } = await useFetch<{
+const { data, error } = await useFetch<{
   invoice: InvoiceRow
   items: ItemRow[]
   project: ProjectMini | null
 }>(`/api/invoices/${id}`)
+useFound(data, error)
 const inv = data.value!.invoice
 const linkedProject = data.value!.project
 const customerId = inv.customer_id
