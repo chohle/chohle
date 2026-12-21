@@ -13,6 +13,13 @@ if [ -z "$NUXT_SITE_URL" ] && [ -n "$DOMAIN" ]; then
   export NUXT_SITE_URL="https://$DOMAIN"
 fi
 
+# Client addresses for rate limiting. With DOMAIN set this is the bundled Caddy
+# deployment: one proxy in front, which writes the client into X-Forwarded-For.
+# Without it the app is reached directly and that header is ignored.
+if [ -z "$NUXT_RATE_LIMIT_TRUSTED_PROXY_HOPS" ] && [ -n "$DOMAIN" ]; then
+  export NUXT_RATE_LIMIT_TRUSTED_PROXY_HOPS=1
+fi
+
 # Demo banner in the UI (the server side reads CHOHLE_DEMO itself).
 if [ "$CHOHLE_DEMO" = "true" ]; then
   export NUXT_PUBLIC_DEMO=true
