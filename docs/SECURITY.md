@@ -47,5 +47,5 @@ reports from automated scanners without a demonstrated impact.
 
 ## For operators
 
-[Hosting](HOSTING.md) describes the supported deployment and its security
+[Hosting](https://github.com/chohle/chohle/blob/main/docs/HOSTING.md) describes the supported deployment and its security
 settings: secrets, the reverse proxy, rate limiting and backups.

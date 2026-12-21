@@ -5,7 +5,7 @@ import { isDemo } from './demo'
 
 let db: Database.Database | null = null
 
-// Single shared SQLite connection. Lives under data/ (see VISION.md), so a
+// Single shared SQLite connection. Lives under data/, so a
 // backup of that folder is a backup of everything.
 //
 // In demo mode there is no shared db: each request carries its own per-session

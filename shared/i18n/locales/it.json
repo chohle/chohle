@@ -884,7 +884,7 @@
     "connEbicsStep2": "Compila i campi e salva: chohle genera le tue chiavi.",
     "connEbicsStep3": "Stampa la lettera INI, firmala e inviala alla tua banca.",
     "connEbicsStep4": "Una volta attivato dalla banca, gli estratti vengono recuperati automaticamente.",
-    "connDocsHint": "Dettagli completi: docs/BANK_RECONCILIATION.md",
+    "connDocsHint": "Dettagli completi: docs/features/bank-reconciliation.md",
     "tabReview": "Da verificare",
     "tabImports": "Importazioni",
     "tabConfig": "Configurazione"
@@ -910,7 +910,7 @@
     "done": "Fatto.",
     "commitFailed": "Impossibile applicare le modifiche.",
     "unavailable": "L'assistente non è attivato",
-    "disabledHint": "Imposta CHOHLE_ASSISTANT=true e punta NUXT_LLM_BASE_URL a un LLM locale per attivarlo. Vedi docs/ASSISTANT.md.",
+    "disabledHint": "Imposta CHOHLE_ASSISTANT=true e punta NUXT_LLM_BASE_URL a un LLM locale per attivarlo. Vedi docs/features/assistant.md.",
     "create": {
       "customer": "Nuovo cliente",
       "invoice": "Nuova fattura (bozza)",

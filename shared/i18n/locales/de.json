@@ -884,7 +884,7 @@
     "connEbicsStep2": "Felder ausfüllen und speichern. chohle erzeugt Ihre Schlüssel.",
     "connEbicsStep3": "INI-Brief drucken, unterschreiben und an Ihre Bank senden.",
     "connEbicsStep4": "Sobald die Bank Sie freischaltet, werden Auszüge automatisch abgerufen.",
-    "connDocsHint": "Alle Details: docs/BANK_RECONCILIATION.md",
+    "connDocsHint": "Alle Details: docs/features/bank-reconciliation.md",
     "tabReview": "Zu prüfen",
     "tabImports": "Importe",
     "tabConfig": "Konfiguration"
@@ -910,7 +910,7 @@
     "done": "Erledigt.",
     "commitFailed": "Die Änderungen konnten nicht angewendet werden.",
     "unavailable": "Der Assistent ist nicht aktiviert",
-    "disabledHint": "Setze CHOHLE_ASSISTANT=true und richte NUXT_LLM_BASE_URL auf ein lokales LLM, um ihn zu aktivieren. Siehe docs/ASSISTANT.md.",
+    "disabledHint": "Setze CHOHLE_ASSISTANT=true und richte NUXT_LLM_BASE_URL auf ein lokales LLM, um ihn zu aktivieren. Siehe docs/features/assistant.md.",
     "create": {
       "customer": "Neuer Kunde",
       "invoice": "Neue Rechnung (Entwurf)",

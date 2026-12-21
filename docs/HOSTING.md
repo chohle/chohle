@@ -78,6 +78,9 @@ docker compose -f docker-compose.prod.yml ps               # container status
 > (e.g. `image: ghcr.io/chohle/chohle:0.0.1`). Releases and the changelog are on the
 > [Releases page](https://github.com/chohle/chohle/releases). To build from source
 > instead of pulling, swap the `image:` line for `build: { context: ., target: prod }`.
+>
+> To try changes that are not released yet, set `CHOHLE_TAG=main`: that tag is rebuilt
+> from the main branch every night. It can break; do not run your real books on it.
 
 ## 6. Updating
 
