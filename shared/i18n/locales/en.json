@@ -884,7 +884,7 @@
     "connEbicsStep2": "Fill in the fields and save. chohle generates your keys.",
     "connEbicsStep3": "Print the INI letter, sign it, and send it to your bank.",
     "connEbicsStep4": "Once the bank activates you, statements are retrieved automatically.",
-    "connDocsHint": "Full details: docs/BANK_RECONCILIATION.md",
+    "connDocsHint": "Full details: docs/features/bank-reconciliation.md",
     "tabReview": "Review",
     "tabImports": "Imports",
     "tabConfig": "Configuration"
@@ -910,7 +910,7 @@
     "done": "Done.",
     "commitFailed": "Could not apply the changes.",
     "unavailable": "The assistant is not enabled",
-    "disabledHint": "Set CHOHLE_ASSISTANT=true and point NUXT_LLM_BASE_URL at a local LLM to turn it on. See docs/ASSISTANT.md.",
+    "disabledHint": "Set CHOHLE_ASSISTANT=true and point NUXT_LLM_BASE_URL at a local LLM to turn it on. See docs/features/assistant.md.",
     "create": {
       "customer": "New customer",
       "invoice": "New invoice (draft)",

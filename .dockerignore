@@ -17,3 +17,5 @@ ai-images
 .DS_Store
 .yarn/cache
 .yarn/install-state.gz
+.claude
+AGENTS.md
