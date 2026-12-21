@@ -33,9 +33,10 @@ sandbox per visitor). Rebuild after every code change: the instance runs
 - **Database:** read `dir/chohle.db` with `sqlite3` to confirm what was stored.
 - **MCP:** create a token with `POST /api/mcp/tokens` (`{"name","scope"}`), then
   call `POST /mcp` with `Authorization: Bearer <token>`.
-- **Mail:** nothing is sent. The instance gets no settings from your shell, so
-  it has no SMTP server and no LLM. To see what an email would contain, use
-  `--demo`, where sending is accepted and swallowed.
+- **Mail:** nothing can be sent. The instance takes no settings from your
+  shell, and its SMTP host is a name that never resolves, so a send fails with
+  a 500. With `--demo` a send is accepted and dropped; the server log then
+  shows the recipient and the subject, not the body.
 
 The rate limiter is active: more than 10 logins a minute get 429.
 

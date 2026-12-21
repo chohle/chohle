@@ -33,7 +33,7 @@ its text changes nothing there. Fix a mistake with a new migration.
   migration.** Without it, `DROP TABLE invoices` deletes every row of
   `invoice_items` through `ON DELETE CASCADE`. Do not write
   `PRAGMA foreign_keys = OFF` inside `up`: it has no effect in a transaction.
-  Migrations `0028` and `0030` show the pattern.
+  Migrations `0028` and `0029` show the pattern.
 - Money columns are `INTEGER` Rappen. Flags are `INTEGER` with
   `CHECK (x IN (0, 1))`. Timestamps are `TEXT` with `datetime('now')`.
 - Give a foreign key an explicit `ON DELETE` rule and think about which one:

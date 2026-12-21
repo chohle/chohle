@@ -40,10 +40,12 @@ paths:
 
 - Stored credentials go through `server/utils/secrets.ts` and never appear in
   an API response.
-- Uploads go through `server/utils/uploads.ts`. Images, receipts and PDFs are
-  identified by their content, not by the file name or the declared type. Other
-  quote documents (Word, Excel) are accepted on their declared type and are only
-  ever served back as downloads.
+- Uploads go through `server/utils/uploads.ts`. Images and receipts are
+  identified by their content, not by the file name or the declared type.
+- Quote documents are the exception: the declared type is checked against a
+  list (PDF, Word, OpenDocument, RTF), and only a file declared as PDF is
+  verified to be one. They are served back inline with that type, so never add
+  a type to the list that a browser would run or render as a page.
 - Hosts a user can type in (IMAP) are checked with `server/utils/hostGuard.ts`.
 - Inbound email HTML is untrusted. It is shown only through
   `app/utils/sanitizeHtml.ts`.

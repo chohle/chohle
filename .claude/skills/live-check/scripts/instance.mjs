@@ -59,6 +59,10 @@ function start(dir, port, demo) {
       NUXT_ADMIN_PASSWORD: PASSWORD,
       DATABASE_PATH: join(dir, 'chohle.db'),
       UPLOADS_PATH: join(dir, 'uploads'),
+      // A name under .invalid never resolves, so no mail can leave this
+      // instance, whatever listens on this machine.
+      NUXT_SMTP_HOST: 'live-check.invalid',
+      NUXT_SMTP_PORT: '2525',
       CHOHLE_DEMO: demo ? 'true' : 'false',
       DEMO_DATA_PATH: join(dir, 'demo')
     }
@@ -117,7 +121,9 @@ async function up(demo) {
     stop(pid)
     throw new Error(`${err.message} (log: ${join(dir, 'server.log')})`)
   }
-  writeFileSync(join(dir, MARKER), String(pid))
+  // The marker names the folder it was written for, so a copy of an instance
+  // folder is not mistaken for one.
+  writeFileSync(join(dir, MARKER), JSON.stringify({ dir: realpathSync(dir), pid }))
   console.log(
     JSON.stringify(
       demo ? { url, dir, pid } : { url, username: USERNAME, password: PASSWORD, dir, pid }
@@ -127,20 +133,24 @@ async function up(demo) {
 
 // Only a folder that `up` made is ever stopped or deleted: it sits directly in
 // the temp folder (compared by real path, so no symlink leads elsewhere), has
-// our name prefix and carries the marker `up` wrote.
+// our name prefix and carries the marker `up` wrote for exactly this path.
 function ownFolder(dir) {
   if (!dir || !existsSync(dir) || lstatSync(dir).isSymbolicLink()) return null
   const real = realpathSync(dir)
   if (dirname(real) !== realpathSync(tmpdir()) || !basename(real).startsWith(PREFIX)) return null
-  return existsSync(join(real, MARKER)) ? real : null
+  try {
+    const marker = JSON.parse(readFileSync(join(real, MARKER), 'utf8'))
+    return marker.dir === real && Number.isInteger(marker.pid) ? { real, pid: marker.pid } : null
+  } catch {
+    return null
+  }
 }
 
 function down(dir) {
-  const real = ownFolder(dir)
-  if (!real) throw new Error('Pass the "dir" that `up` printed.')
-  const pid = Number(readFileSync(join(real, MARKER), 'utf8'))
-  if (pid > 0) stop(pid)
-  rmSync(real, { recursive: true, force: true })
+  const own = ownFolder(dir)
+  if (!own) throw new Error('Pass the "dir" that `up` printed.')
+  stop(own.pid)
+  rmSync(own.real, { recursive: true, force: true })
   console.log('stopped')
 }
 
