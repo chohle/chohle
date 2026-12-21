@@ -10,12 +10,21 @@ function esc(text: string): string {
   )
 }
 
-export function inviteLink(token: string): string {
-  const base = String(useRuntimeConfig().siteUrl || '').replace(/\/+$/, '')
+/**
+ * The absolute invitation link. The configured public address wins; without
+ * one (NUXT_SITE_URL and DOMAIN unset) the address the admin is using right
+ * now is the best there is.
+ */
+export function inviteLink(token: string, requestOrigin: string): string {
+  const base = String(useRuntimeConfig().siteUrl || requestOrigin).replace(/\/+$/, '')
   return `${base}/invite/${token}`
 }
 
-export async function sendInviteMail(user: User, token: string): Promise<void> {
+export async function sendInviteMail(
+  user: User,
+  token: string,
+  requestOrigin: string
+): Promise<void> {
   const sender = useDb()
     .prepare('SELECT name, email, phone, website, mwst, logo_path FROM sender WHERE id = 1')
     .get() as
@@ -29,7 +38,7 @@ export async function sendInviteMail(user: User, token: string): Promise<void> {
       }
     | undefined
   const company = sender?.name || 'chohle'
-  const link = inviteLink(token)
+  const link = inviteLink(token, requestOrigin)
   const body =
     `<p>Hello ${esc(user.name)},</p>` +
     `<p>You have been invited to work in the chohle workspace of ${esc(company)}. ` +

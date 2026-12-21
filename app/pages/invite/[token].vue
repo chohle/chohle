@@ -9,7 +9,12 @@ const { fetch: refreshSession } = useUserSession()
 useTweaks()
 
 const token = String(route.params.token)
-const { data: invite } = await useFetch<{ name: string; username: string }>(`/api/invite/${token}`)
+const { data: invite, error: loadError } = await useFetch<{ name: string; username: string }>(
+  `/api/invite/${token}`
+)
+// Only a 404 means the link is used up or expired; anything else (a rate
+// limit, a server error) says nothing about the link.
+const linkInvalid = computed(() => loadError.value?.statusCode === 404)
 
 const MIN = 10
 const state = reactive({ password: '', repeat: '' })
@@ -85,6 +90,13 @@ async function onSubmit() {
             {{ $t('invite.submit') }}
           </button>
         </form>
+      </template>
+
+      <template v-else-if="!linkInvalid">
+        <p class="page-login__err">{{ $t('invite.loadFailed') }}</p>
+        <button type="button" class="ed-btn page-login__submit" @click="reloadNuxtApp()">
+          {{ $t('invite.retry') }}
+        </button>
       </template>
 
       <template v-else>

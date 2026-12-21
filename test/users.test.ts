@@ -144,6 +144,22 @@ describe('managing users', () => {
     expect(updateUser(db, user.id, { disabled: false }).status).toBe('active')
   })
 
+  it('saves nothing of a change that is refused in part', () => {
+    expect(() => updateUser(db, 1, { name: 'Changed', disabled: true })).toThrow(/at least one/)
+    expect(listUsers(db)[0]!.name).not.toBe('Changed')
+  })
+
+  it('takes true and false for disabled, not something that looks like them', () => {
+    setTeamEnabled(db, true)
+    const { user } = invite()
+    expect(() => updateUser(db, user.id, { disabled: 'false' })).toThrow(/true or false/)
+    expect(() => updateUser(db, user.id, { name: 7 })).toThrow(/text/)
+    expect(() => inviteUser(db, { name: ['A'], email: 'b@example.com', role: 'member' })).toThrow(
+      /required/
+    )
+    expect(listUsers(db).find((u) => u.id === user.id)!.status).toBe('invited')
+  })
+
   it('removes a user together with their open invitation', () => {
     const { user } = invite()
     removeUser(db, user.id)
@@ -156,6 +172,8 @@ describe('what a member may reach', () => {
   it('allows the daily work', () => {
     expect(memberMayCallApi('GET', '/api/customers')).toBe(true)
     expect(memberMayCallApi('POST', '/api/invoices/7/send')).toBe(true)
+    expect(memberMayCallApi('GET', '/api/invite/abc')).toBe(true)
+    expect(memberMayCallApi('POST', '/api/invite/abc')).toBe(true)
     expect(memberMayCallApi('PUT', '/api/quotes/3?x=1')).toBe(true)
     expect(memberMayCallApi('GET', '/api/sender')).toBe(true)
     expect(memberMayCallApi('POST', '/api/auth/change-password')).toBe(true)
@@ -184,6 +202,11 @@ describe('what a member may reach', () => {
     expect(memberMayCallApi('POST', '/api/signatures')).toBe(false)
     // A prefix is not enough: the segment has to match.
     expect(memberMayCallApi('GET', '/api/customers-export')).toBe(false)
+  })
+
+  it('keeps reminders with the admin although invoices are open', () => {
+    expect(memberMayCallApi('POST', '/api/invoices/7/remind')).toBe(false)
+    expect(memberMayCallApi('POST', '/api/invoices/7/remind/?preview=1')).toBe(false)
   })
 
   it('applies the same split to pages', () => {

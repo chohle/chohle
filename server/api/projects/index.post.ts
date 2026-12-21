@@ -47,6 +47,7 @@ export default defineEventHandler(async (event) => {
   if (!name) throw createError({ statusCode: 400, statusMessage: 'name is required' })
 
   const direction: Direction = body.direction === 'procurement' ? 'procurement' : 'sales'
+  requireDirectionAccess(event, direction)
   const validStages = direction === 'procurement' ? PROC_STAGES : SALES_STAGES
   const fallback = direction === 'procurement' ? 'need' : 'lead'
   const stage: Stage =

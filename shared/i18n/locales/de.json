@@ -1003,7 +1003,9 @@
     "mismatch": "Die beiden Passwörter stimmen nicht überein.",
     "invalidTitle": "Dieser Link funktioniert nicht",
     "invalid": "Der Einladungslink ist nicht mehr gültig. Bitte den Admin um einen neuen.",
-    "failed": "Das hat nicht geklappt. Versuch es noch einmal."
+    "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+    "loadFailed": "Die Einladung konnte nicht geladen werden. Das sagt nichts über den Link selbst aus.",
+    "retry": "Erneut versuchen"
   },
   "team": {
     "tab": "Team",

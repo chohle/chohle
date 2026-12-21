@@ -35,6 +35,9 @@ export default defineNitroPlugin(async () => {
     return
   }
 
+  // The .env account only starts an empty workspace. Once there are users, a
+  // removed first admin must stay removed across restarts.
+  if ((db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n > 0) return
   if (!adminUsername || !adminPassword) return
 
   // The login is the only thing between the internet and the books.

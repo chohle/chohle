@@ -41,10 +41,12 @@ export default defineEventHandler(async (event) => {
               p.due_date, p.updated_at,
               (SELECT COUNT(*) FROM project_emails pe WHERE pe.project_id = p.id) AS email_count
        FROM projects p
-       WHERE p.customer_id = ?
+       WHERE p.customer_id = ? AND (? = 0 OR p.direction = 'sales')
        ORDER BY p.updated_at DESC, p.id DESC`
     )
-    .all(id) as Array<Omit<ProjectRow, 'invoice_count' | 'invoiced_rappen' | 'paid_rappen'>>
+    .all(id, salesOnly(event) ? 1 : 0) as Array<
+    Omit<ProjectRow, 'invoice_count' | 'invoiced_rappen' | 'paid_rappen'>
+  >
 
   if (!projects.length) return []
 

@@ -58,7 +58,9 @@ without deleting them.
 - Passwords need at least 10 characters. An admin never sees or sets someone
   else's password.
 - Not available in demo mode.
-- Members can read all projects through the API, including procurement ones,
-  although the procurement pages are not shown to them.
+- Procurement projects, reminders and expenses are closed to members everywhere:
+  in lists, in the search and when a project is opened by its address.
+- The account from `.env` is only created in an empty workspace. A first admin
+  that was removed does not come back on the next start.
 - Two-factor sign-in and sign-in with Google or Microsoft are not part of this
   yet.

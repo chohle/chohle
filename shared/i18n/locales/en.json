@@ -1003,7 +1003,9 @@
     "mismatch": "The two passwords are not the same.",
     "invalidTitle": "This link does not work",
     "invalid": "The invitation link is no longer valid. Ask your admin for a new one.",
-    "failed": "That did not work. Try again."
+    "failed": "That did not work. Try again.",
+    "loadFailed": "The invitation could not be loaded. That says nothing about the link itself.",
+    "retry": "Try again"
   },
   "team": {
     "tab": "Team",

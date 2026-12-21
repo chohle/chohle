@@ -90,8 +90,11 @@ async function resend(u: TeamUser) {
 }
 
 async function change(u: TeamUser, body: { role?: string; disabled?: boolean }) {
+  // Disabling signs the user out at once and voids a pending invitation.
+  if (body.disabled && !(await confirm())) return
   try {
     await $fetch(`/api/team/users/${u.id}`, { method: 'PATCH', body })
+    if (body.disabled && lastInvite.value?.user.id === u.id) lastInvite.value = null
     await refresh()
   } catch (err) {
     failed(err, t('team.saveFailed'))

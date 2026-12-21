@@ -68,6 +68,8 @@ const MAIL = [
   /^\/api\/invoices\/[^/]+\/(send|remind)$/,
   /^\/api\/quotes\/[^/]+\/send$/,
   /^\/api\/projects\/[^/]+\/emails$/,
+  /^\/api\/team\/users$/,
+  /^\/api\/team\/users\/[^/]+\/invite$/,
   /^\/api\/_dev\/test-mail$/
 ]
 
