@@ -14,12 +14,15 @@ import {
 
 let db: Database.Database
 const now = () => totpCode(secret, totpStep())
-// A six-digit code that is certainly wrong: none of the ones accepted right now.
+// A six-digit code that is certainly wrong. The steps two either side are
+// excluded as well, so the clock moving on during the test changes nothing;
+// six candidates against five excluded codes always leave one.
 function wrongCode(): string {
-  const valid = [-1, 0, 1].map((off) => totpCode(secret, totpStep() + off))
-  return ['000000', '111111', '222222', '333333'].find((c) => !valid.includes(c))!
+  const valid = [-2, -1, 0, 1, 2].map((off) => totpCode(secret, totpStep() + off))
+  return ['000000', '111111', '222222', '333333', '444444', '555555'].find(
+    (c) => !valid.includes(c)
+  )!
 }
-let secret = ''
 
 beforeEach(() => {
   db = new Database(':memory:')
@@ -79,7 +82,10 @@ describe('two-factor sign-in', () => {
     expect(checkTwoFactor(db, 1, ` ${codes[0]!.toUpperCase().replace('-', ' ')} `)).toBe(true)
     expect(checkTwoFactor(db, 1, codes[0]!)).toBe(false)
     expect(recoveryCodesLeft(db, 1)).toBe(7)
-    const unknown = ['aaaaa-aaaaa', 'bbbbb-bbbbb'].find((c) => !codes.includes(c))!
+    // Nine candidates against eight issued codes always leave one.
+    const unknown = [...'012345678']
+      .map((d) => `${d.repeat(5)}-${d.repeat(5)}`)
+      .find((c) => !codes.includes(c))!
     expect(checkTwoFactor(db, 1, unknown)).toBe(false)
   })
 
