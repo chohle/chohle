@@ -16,14 +16,14 @@ const toast = useToast()
 const confirm = useConfirm()
 const url = useRequestURL()
 
-const { data, refresh } = await useFetch<{ tokens: Token[] }>('/api/mcp/tokens', {
+const { data, error, refresh } = await useFetch<{ tokens: Token[] }>('/api/mcp/tokens', {
   default: () => ({ tokens: [] })
 })
 
 const endpoint = computed(() => `${url.origin}/mcp`)
 const form = reactive({ name: '', scope: 'read' as 'read' | 'write' })
 const creating = ref(false)
-const fresh = ref<{ name: string; token: string } | null>(null)
+const fresh = ref<{ id: number; name: string; token: string } | null>(null)
 
 const scopes = computed(() => [
   { value: 'read', label: t('settings.mcp.scopeRead') },
@@ -45,7 +45,7 @@ async function create() {
       method: 'POST',
       body: { name: form.name, scope: form.scope }
     })
-    fresh.value = { name: created.name, token: created.token }
+    fresh.value = { id: created.id, name: created.name, token: created.token }
     form.name = ''
     form.scope = 'read'
     await refresh()
@@ -59,8 +59,13 @@ async function create() {
 
 async function revoke(token: Token) {
   if (!(await confirm())) return
-  await $fetch(`/api/mcp/tokens/${token.id}`, { method: 'DELETE' })
-  if (fresh.value?.name === token.name) fresh.value = null
+  try {
+    await $fetch(`/api/mcp/tokens/${token.id}`, { method: 'DELETE' })
+  } catch {
+    toast.add({ title: t('settings.mcp.revokeFailed'), color: 'error' })
+    return
+  }
+  if (fresh.value?.id === token.id) fresh.value = null
   await refresh()
 }
 
@@ -113,7 +118,13 @@ async function copy(text: string) {
     </template>
 
     <UiSectionLabel>{{ $t('settings.mcp.tokens') }}</UiSectionLabel>
-    <UiCard v-if="!data.tokens.length" :flush="true">
+    <UiCard v-if="error">
+      <p class="mcp__warn">{{ $t('settings.mcp.loadFailed') }}</p>
+      <button class="ed-btn" type="button" @click="refresh()">
+        <UIcon name="i-lucide-refresh-cw" class="size-3.5" /> {{ $t('settings.mcp.retry') }}
+      </button>
+    </UiCard>
+    <UiCard v-else-if="!data.tokens.length" :flush="true">
       <EmptyState
         :bordered="false"
         icon="i-lucide-key-round"

@@ -455,7 +455,10 @@
       "revoke": "Widerrufen",
       "lastUsed": "Zuletzt verwendet",
       "neverUsed": "Nie verwendet",
-      "createFailed": "Token konnte nicht erstellt werden"
+      "createFailed": "Token konnte nicht erstellt werden",
+      "loadFailed": "Die Zugriffstoken konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "revokeFailed": "Token konnte nicht widerrufen werden"
     }
   },
   "dashboard": {

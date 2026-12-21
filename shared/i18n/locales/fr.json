@@ -455,7 +455,10 @@
       "revoke": "Révoquer",
       "lastUsed": "Dernière utilisation",
       "neverUsed": "Jamais utilisé",
-      "createFailed": "Impossible de créer le jeton"
+      "createFailed": "Impossible de créer le jeton",
+      "loadFailed": "Impossible de charger les jetons d'accès.",
+      "retry": "Réessayer",
+      "revokeFailed": "Impossible de révoquer le jeton"
     }
   },
   "dashboard": {

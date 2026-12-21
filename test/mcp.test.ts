@@ -7,7 +7,7 @@ import {
   verifyApiToken,
   type ApiToken
 } from '../server/utils/apiTokens'
-import { handleMcpMessage, mcpToolsFor } from '../server/utils/mcp'
+import { handleMcpMessage, mcpToolsFor, schemaViolation } from '../server/utils/mcp'
 import { runMigrations } from '../server/utils/migrate'
 
 let db: Database.Database
@@ -89,6 +89,30 @@ describe('mcp protocol', () => {
     expect(handleMcpMessage(db, t, 'nonsense')).toMatchObject({ error: { code: -32600 } })
   })
 
+  it('accepts only a string or a number as request id', () => {
+    const t = token('read')
+    expect(handleMcpMessage(db, t, { jsonrpc: '2.0', id: {}, method: 'ping' })).toEqual({
+      jsonrpc: '2.0',
+      id: null,
+      error: { code: -32600, message: 'Invalid Request' }
+    })
+    expect(handleMcpMessage(db, t, { jsonrpc: '2.0', id: 0, method: 'ping' })).toEqual({
+      jsonrpc: '2.0',
+      id: 0,
+      result: {}
+    })
+  })
+
+  it('marks tools that overwrite stored values as destructive', () => {
+    const hint = Object.fromEntries(
+      mcpToolsFor({ scope: 'write' }).map((x) => [x.name, x.annotations.destructiveHint])
+    )
+    expect(hint.create_customer).toBe(false)
+    expect(hint.update_invoice).toBe(true)
+    expect(hint.create_signature).toBe(true)
+    expect(hint.list_invoices).toBeUndefined()
+  })
+
   it('lists write tools only for a token that may write, and none that delete or send', () => {
     const read = mcpToolsFor({ scope: 'read' }).map((x) => x.name)
     const write = mcpToolsFor({ scope: 'write' }).map((x) => x.name)
@@ -124,6 +148,46 @@ describe('mcp tools', () => {
       username: 'mcp:write token',
       status: 'committed'
     })
+  })
+
+  it('refuses a write that leaves out a required field instead of guessing it', () => {
+    const t = token('write')
+    call(t, 'create_customer', { name: 'Muster AG' })
+    const customerId = (db.prepare('SELECT id FROM customers').get() as { id: number }).id
+    const line = { description: 'Beratung', quantity: 8, unitPriceChf: 150 }
+    const made = call(t, 'create_invoice', { customerId, title: 'Beratung', lines: [line] })
+    expect(made.isError).toBe(false)
+    const id = JSON.parse(made.text).created.find((c: { kind: string }) => c.kind === 'invoice').id
+    const items = () => db.prepare('SELECT unit_price_rappen FROM invoice_items').all()
+    const before = items()
+
+    const noPrice = call(t, 'update_invoice', {
+      id,
+      lines: [{ description: 'Beratung', quantity: 1 }]
+    })
+    expect(noPrice.isError).toBe(true)
+    expect(noPrice.text).toMatch(/lines\[0\]\.unitPriceChf is required/)
+    expect(call(t, 'update_invoice', { id, lines: [{ ...line, quantity: '8' }] }).text).toMatch(
+      /lines\[0\]\.quantity must be of type number/
+    )
+    expect(items()).toEqual(before)
+
+    // A price of zero that was actually given is a valid line.
+    expect(call(t, 'update_invoice', { id, lines: [{ ...line, unitPriceChf: 0 }] }).isError).toBe(
+      false
+    )
+  })
+
+  it('checks nested values against a schema', () => {
+    const schema = {
+      type: 'object',
+      required: ['name'],
+      properties: { name: { type: 'string' }, tags: { type: 'array', minItems: 1 } }
+    }
+    expect(schemaViolation(schema, { name: 'a' })).toBeNull()
+    expect(schemaViolation(schema, {})).toBe('name is required')
+    expect(schemaViolation(schema, { name: 1 })).toBe('name must be of type string')
+    expect(schemaViolation(schema, { name: 'a', tags: [] })).toBe('tags needs at least 1 item(s)')
   })
 
   it('reports a bad call as a tool error, not a crash', () => {

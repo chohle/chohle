@@ -455,7 +455,10 @@
       "revoke": "Revoca",
       "lastUsed": "Ultimo utilizzo",
       "neverUsed": "Mai utilizzato",
-      "createFailed": "Impossibile creare il token"
+      "createFailed": "Impossibile creare il token",
+      "loadFailed": "Impossibile caricare i token di accesso.",
+      "retry": "Riprova",
+      "revokeFailed": "Impossibile revocare il token"
     }
   },
   "dashboard": {

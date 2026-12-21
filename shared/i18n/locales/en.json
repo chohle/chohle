@@ -455,7 +455,10 @@
       "revoke": "Revoke",
       "lastUsed": "Last used",
       "neverUsed": "Never used",
-      "createFailed": "Could not create the token"
+      "createFailed": "Could not create the token",
+      "loadFailed": "Could not load the access tokens.",
+      "retry": "Try again",
+      "revokeFailed": "Could not revoke the token"
     }
   },
   "dashboard": {
