@@ -158,6 +158,8 @@ describe('mcp tools', () => {
     const made = call(t, 'create_invoice', { customerId, title: 'Beratung', lines: [line] })
     expect(made.isError).toBe(false)
     const id = JSON.parse(made.text).created.find((c: { kind: string }) => c.kind === 'invoice').id
+    // A draft has no stored total; the tool works it out (8 x 150, no VAT set up).
+    expect(JSON.parse(call(t, 'get_invoice', { id }).text).totals.totalRappen).toBe(120000)
     const items = () => db.prepare('SELECT unit_price_rappen FROM invoice_items').all()
     const before = items()
 

@@ -71,6 +71,22 @@ function linesTotalRappen(lines: ProposedLine[]): number {
     senderVat()
   ).totalRappen
 }
+/**
+ * Net, VAT and total (in Rappen) of stored invoice or quote items. A draft has
+ * no total saved yet, and a model asked for one should not have to guess the
+ * VAT rules to work it out.
+ */
+function storedTotals(items: unknown[]) {
+  return computeInvoiceTotals(
+    (items as Record<string, unknown>[]).map((i) => ({
+      quantity: Number(i.quantity) || 0,
+      unitPriceRappen: Number(i.unit_price_rappen) || 0,
+      discountPercent: Number(i.discount_percent) || 0,
+      mwstPercent: Number(i.mwst_percent) || 0
+    })),
+    senderVat()
+  )
+}
 /** Two short card lines summarizing an item set: the count and the total CHF. */
 function lineSummary(count: number, totalRappen: number): string[] {
   return [`${count} ${count === 1 ? 'line' : 'lines'}`, `CHF ${chf(totalRappen)}`]
@@ -400,7 +416,7 @@ export function runReadTool(name: string, args: Record<string, unknown>): unknow
       const items = db
         .prepare('SELECT * FROM invoice_items WHERE invoice_id = ? ORDER BY position, id')
         .all(id)
-      return { invoice, items }
+      return { invoice, items, totals: storedTotals(items) }
     }
     case 'list_quotes': {
       const clauses: string[] = []
@@ -437,7 +453,7 @@ export function runReadTool(name: string, args: Record<string, unknown>): unknow
           'SELECT id, label, url FROM quote_references WHERE quote_id = ? ORDER BY sort_order'
         )
         .all(id)
-      return { quote, items, references }
+      return { quote, items, references, totals: storedTotals(items) }
     }
     case 'list_articles': {
       const search = String(args.search ?? '').trim()
