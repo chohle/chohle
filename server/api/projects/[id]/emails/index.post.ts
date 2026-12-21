@@ -82,18 +82,14 @@ export default defineEventHandler(async (event) => {
   // Setting it explicitly keeps it stable and known to us.
   const domain = sender.email.split('@')[1] || 'chohle.local'
   const messageIdHeader = `<chohle-${randomUUID()}@${domain}>`
-  try {
-    await getMailer().sendMail({
-      from,
-      to,
-      subject,
-      html: brandedHtml,
-      text,
-      messageId: messageIdHeader
-    })
-  } catch (err) {
-    throw createError({ statusCode: 502, statusMessage: 'SMTP send failed', cause: err })
-  }
+  await getMailer().sendMail({
+    from,
+    to,
+    subject,
+    html: brandedHtml,
+    text,
+    messageId: messageIdHeader
+  })
   const messageId = messageIdHeader.replace(/^<|>$/g, '')
 
   const info = db

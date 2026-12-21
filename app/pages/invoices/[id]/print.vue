@@ -41,9 +41,10 @@ interface Party {
 const route = useRoute()
 const id = route.params.id as string
 
-const { data } = await useFetch<{ invoice: Invoice; items: Item[]; totals: Totals }>(
+const { data, error } = await useFetch<{ invoice: Invoice; items: Item[]; totals: Totals }>(
   `/api/invoices/${id}`
 )
+useFound(data, error)
 const invoice = data.value!.invoice
 const items = data.value!.items
 const totals = data.value!.totals

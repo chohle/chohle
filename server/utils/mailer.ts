@@ -1,5 +1,6 @@
 import nodemailer, { type Transporter } from 'nodemailer'
 import { isDemo } from './demo'
+import { mailFailure } from './mailFailure'
 
 let transporter: Transporter | null = null
 let demoTransporter: Transporter | null = null
@@ -57,6 +58,21 @@ function guardFromDomain(t: Transporter, smtpUser: string): Transporter {
   return t
 }
 
+// Every send goes through here, so every caller reports a failed send the same
+// way: a 502 that names the reason instead of an unhandled error.
+function explainFailures(t: Transporter): Transporter {
+  const send = t.sendMail.bind(t)
+  t.sendMail = (async (opts: Parameters<Transporter['sendMail']>[0]) => {
+    try {
+      return await send(opts)
+    } catch (err) {
+      console.error('[mail] send failed:', (err as Error)?.message)
+      throw mailFailure(err)
+    }
+  }) as Transporter['sendMail']
+  return t
+}
+
 // Single shared SMTP transport, configured from runtimeConfig (Mailpit in dev).
 export function getMailer(): Transporter {
   if (isDemo()) return getDemoMailer()
@@ -82,6 +98,6 @@ export function getMailer(): Transporter {
   })
   // The presence of smtp.user IS the dev/prod switch: blank → Mailpit relay,
   // no auth, no From guard; set → real provider, authenticated + guarded.
-  transporter = smtp.user ? guardFromDomain(t, smtp.user) : t
+  transporter = explainFailures(smtp.user ? guardFromDomain(t, smtp.user) : t)
   return transporter
 }
