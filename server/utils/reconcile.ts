@@ -234,7 +234,10 @@ export function reconcileStatement(
     const seen = new Map<string, number>()
     for (const credit of statement.credits) {
       const base = dedupeHash(credit)
-      const occurrence = seen.get(base) ?? 0
+      // The bank's own entry reference is unique: the same one twice is one
+      // payment listed in two overlapping statements of the file. Only
+      // entries without it are told apart by position.
+      const occurrence = credit.acctSvcrRef ? 0 : (seen.get(base) ?? 0)
       seen.set(base, occurrence + 1)
       const res = insertTx.run(
         summary.importId,
@@ -342,8 +345,9 @@ export function ignoreTransaction(db: Database, txId: number): void {
  */
 export function reopenTransaction(db: Database, txId: number): { invoiceId: number | null } {
   const tx = db
-    .prepare('SELECT id, status, invoice_id FROM bank_transactions WHERE id = ?')
-    .get(txId) as { id: number; status: string; invoice_id: number | null } | undefined
+    .prepare('SELECT id, status, invoice_id, booking_date FROM bank_transactions WHERE id = ?')
+    .get(txId) as
+    { id: number; status: string; invoice_id: number | null; booking_date: string } | undefined
   if (!tx) throw new ReconcileError(404, 'Transaction not found')
   if (tx.status !== 'matched' && tx.status !== 'ignored') {
     throw new ReconcileError(409, 'Transaction is not matched or ignored')
@@ -351,9 +355,16 @@ export function reopenTransaction(db: Database, txId: number): { invoiceId: numb
   const invoiceId = tx.status === 'matched' ? tx.invoice_id : null
   db.transaction(() => {
     if (invoiceId !== null) {
+      // Only undo a payment this transaction made: a match stamps its booking
+      // date as the pay date. An invoice the owner has since unmarked and
+      // marked paid again by hand keeps that state. The frozen total goes
+      // too, as it does when an invoice is unmarked in the editor.
       db.prepare(
-        "UPDATE invoices SET status = 'sent', paid_at = NULL WHERE id = ? AND status = 'paid'"
-      ).run(invoiceId)
+        `UPDATE invoices SET status = 'sent', paid_at = NULL, total_rappen = NULL
+         WHERE id = ? AND status = 'paid' AND paid_at = ?
+           AND NOT EXISTS (SELECT 1 FROM bank_transactions o
+                           WHERE o.invoice_id = invoices.id AND o.status = 'matched' AND o.id != ?)`
+      ).run(invoiceId, tx.booking_date, txId)
     }
     db.prepare(
       "UPDATE bank_transactions SET status = 'unmatched', invoice_id = NULL WHERE id = ?"

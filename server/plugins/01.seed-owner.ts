@@ -38,7 +38,7 @@ export default defineNitroPlugin(async () => {
   if (!adminUsername || !adminPassword) return
 
   // The login is the only thing between the internet and the books.
-  if (!import.meta.dev && adminPassword.length < MIN_OWNER_PASSWORD_LENGTH) {
+  if (!import.meta.dev && [...adminPassword].length < MIN_OWNER_PASSWORD_LENGTH) {
     console.error(
       `[security] NUXT_ADMIN_PASSWORD is too short. Use at least ${MIN_OWNER_PASSWORD_LENGTH} characters.`
     )

@@ -42,10 +42,10 @@ if [ "$(id -u)" = "0" ] && [ "$CHOHLE_RUN_AS_ROOT" != "true" ]; then
   for dir in /app/data "$(dirname "${DATABASE_PATH:-/app/data/chohle.db}")" \
     "${UPLOADS_PATH:-/app/data/uploads}" "${DEMO_DATA_PATH:-/app/data/demo}"; do
     mkdir -p "$dir"
-    # Only when something in there is not ours yet: a no-op on later starts.
-    if [ -n "$(find "$dir" ! -user node -print -quit)" ]; then
-      chown -R node:node "$dir"
-    fi
+    # Only what root wrote, which is what earlier versions of this image left
+    # behind: files of another owner on a shared mount are not ours to take.
+    # A no-op on later starts.
+    find "$dir" -user root -exec chown node:node {} +
   done
   exec setpriv --reuid=node --regid=node --init-groups node .output/server/index.mjs
 fi

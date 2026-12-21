@@ -315,11 +315,41 @@ describe('reconcileStatement', () => {
     expect(
       db.prepare('SELECT status, invoice_id FROM bank_transactions WHERE id = ?').get(tx.id)
     ).toEqual({ status: 'unmatched', invoice_id: null })
-    expect(db.prepare('SELECT status, paid_at FROM invoices WHERE id = ?').get(id)).toEqual({
-      status: 'sent',
-      paid_at: null
-    })
+    expect(
+      db.prepare('SELECT status, paid_at, total_rappen FROM invoices WHERE id = ?').get(id)
+    ).toEqual({ status: 'sent', paid_at: null, total_rappen: null })
     expect(() => reopenTransaction(db, tx.id)).toThrow(/not matched or ignored/)
+  })
+
+  it('stores an entry with a bank reference once, even when the file lists it twice', () => {
+    const db = makeDb()
+    const entry = { reference: null, acctSvcrRef: 'BANKREF-9', amountRappen: 12000 }
+    expect(
+      reconcileStatement(db, statement([credit(entry), credit(entry)]), 'overlap.xml')
+    ).toMatchObject({ inserted: 1, duplicates: 1 })
+  })
+
+  it('does not reopen an invoice that was marked paid again by hand', () => {
+    const db = makeDb()
+    const { customerId, projectId } = makeCustomer(db, 'ACME AG')
+    const id = makeInvoice(db, { customerId, projectId, status: 'sent', amountRappen: 500000 })
+    reconcileStatement(
+      db,
+      statement([credit({ reference: buildReference(id, QR_IBAN), amountRappen: 500000 })]),
+      'jan.xml'
+    )
+    const tx = db.prepare('SELECT id FROM bank_transactions').get() as { id: number }
+    // The owner unmarks it and marks it paid on another day.
+    db.prepare("UPDATE invoices SET paid_at = '2026-02-03' WHERE id = ?").run(id)
+
+    reopenTransaction(db, tx.id)
+    expect(db.prepare('SELECT status, paid_at FROM invoices WHERE id = ?').get(id)).toEqual({
+      status: 'paid',
+      paid_at: '2026-02-03'
+    })
+    expect(
+      (db.prepare('SELECT status FROM bank_transactions').get() as { status: string }).status
+    ).toBe('unmatched')
   })
 
   it('rejects a statement for a different account', () => {

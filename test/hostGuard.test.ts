@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { isBlockedAddress, resolveConnectableHost } from '../server/utils/hostGuard'
 import { MAX_MAIL_HTML_CHARS, MAX_MAIL_TEXT_CHARS, capMailBody } from '../server/utils/mailBody'
 
@@ -55,8 +55,13 @@ describe('isBlockedAddress', () => {
 })
 
 describe('resolveConnectableHost', () => {
-  afterEach(() => {
+  const inherited = process.env.IMAP_ALLOW_PRIVATE_HOSTS
+  beforeEach(() => {
     delete process.env.IMAP_ALLOW_PRIVATE_HOSTS
+  })
+  afterEach(() => {
+    if (inherited === undefined) delete process.env.IMAP_ALLOW_PRIVATE_HOSTS
+    else process.env.IMAP_ALLOW_PRIVATE_HOSTS = inherited
   })
 
   it('refuses a literal internal address and passes a public one through', async () => {

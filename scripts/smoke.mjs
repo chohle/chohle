@@ -32,10 +32,11 @@ server.stdout.on('data', (d) => (log += d))
 server.stderr.on('data', (d) => (log += d))
 
 const cookies = new Map()
-async function call(path, { method = 'GET', body } = {}) {
+async function call(path, { method = 'GET', body, timeoutMs = 30_000 } = {}) {
   const res = await fetch(base + path, {
     method,
     redirect: 'manual',
+    signal: AbortSignal.timeout(timeoutMs),
     headers: {
       origin: base,
       'accept-language': 'en',
@@ -72,10 +73,13 @@ async function expectOk(path, opts) {
 const list = (json) => (Array.isArray(json) ? json : (json.rows ?? json.items ?? []))
 
 async function waitUntilUp() {
-  for (let i = 0; i < 60; i++) {
+  const deadline = Date.now() + 30_000
+  while (Date.now() < deadline) {
     if (server.exitCode !== null) throw new Error('server exited during startup')
     try {
-      await call('/api/sender')
+      // Never wait on one probe past the deadline, even if the server accepts
+      // the connection and then says nothing.
+      await call('/api/sender', { timeoutMs: Math.max(500, deadline - Date.now()) })
       return
     } catch {
       await new Promise((r) => setTimeout(r, 500))

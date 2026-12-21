@@ -67,7 +67,10 @@ const { data: importData, refresh: refreshImports } = await useFetch<{ imports: 
   '/api/bank/imports',
   { default: () => ({ imports: [] }) }
 )
-const { data: invoices } = await useFetch<InvoiceLite[]>('/api/invoices', { default: () => [] })
+const { data: invoices, refresh: refreshInvoices } = await useFetch<InvoiceLite[]>(
+  '/api/invoices',
+  { default: () => [] }
+)
 const { data: connData, refresh: refreshConn } = await useFetch<{
   connection: BankConnection | null
 }>('/api/bank/connection', { default: () => ({ connection: null }) })
@@ -198,7 +201,8 @@ async function ignore(tx: Tx) {
 async function reopen(tx: Tx) {
   try {
     await $fetch(`/api/bank/transactions/${tx.id}/reopen`, { method: 'POST' })
-    await Promise.all([refreshTx(), refreshImports()])
+    // The invoice is open again and has to be selectable for the next match.
+    await Promise.all([refreshTx(), refreshImports(), refreshInvoices()])
   } catch (err) {
     toast.add({ title: t('banking.actionError'), description: errMessage(err), color: 'error' })
   }

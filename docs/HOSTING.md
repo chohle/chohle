@@ -116,6 +116,11 @@ after this update.
   over to that user by itself. If you mount a folder into the container (for
   example a bank statement folder), uid 1000 must be able to read and write it.
   `CHOHLE_RUN_AS_ROOT=true` in `.env` restores the old behaviour.
+- **Rolling back.** From this version on, stored mailbox and bank credentials
+  are encrypted in a new format, and existing ones are converted on the first
+  start. An older image cannot read them: after going back to one, reconnect
+  the mailboxes and the bank connection, or restore the `appdata` backup taken
+  before the update.
 - **Owner password.** A new instance refuses to start with an owner password
   shorter than 10 characters.
 

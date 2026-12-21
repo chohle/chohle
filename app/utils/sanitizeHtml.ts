@@ -27,7 +27,27 @@ const FORBID_ATTR = ['class', 'id', 'name', 'srcset', 'action', 'formaction']
 // shown. A remote address there tells the sender when and from where the
 // message was opened, so they are held back until the reader asks for them.
 const FETCHING_ATTRS = ['src', 'background', 'poster']
-const CSS_URL = /url\s*\([^)]*\)/gi
+
+// CSS that can make the browser fetch something. Matching the URL itself is a
+// losing game (escapes like u\72l(, image-set("…") without url), so a
+// declaration that mentions any of these, or uses an escape at all, is dropped
+// whole. Plain substring checks: the work is linear in the style's length.
+const CSS_FETCHERS = ['url', 'image-set', 'image(', 'src(', 'cross-fade', 'element(', '@import']
+
+function withoutFetchingCss(style: string): { style: string; dropped: number } {
+  const kept: string[] = []
+  let dropped = 0
+  for (const declaration of style.split(';')) {
+    const text = declaration.toLowerCase()
+    if (text.includes('\\') || CSS_FETCHERS.some((f) => text.includes(f))) dropped++
+    else if (declaration.trim()) kept.push(declaration)
+  }
+  return { style: kept.join(';'), dropped }
+}
+
+// Media elements are removed outright while blocking; counted here so the
+// reader is still offered to load them.
+const MEDIA_TAG = /<(audio|video)\b/gi
 
 function isEmbedded(url: string): boolean {
   return /^\s*(data:|cid:)/i.test(url)
@@ -50,12 +70,13 @@ function ensureHooks() {
       }
     }
     const style = node.getAttribute?.('style')
-    if (style && CSS_URL.test(style)) {
-      CSS_URL.lastIndex = 0
-      node.setAttribute('style', style.replace(CSS_URL, 'none'))
-      blocking.count++
+    if (style) {
+      const cleaned = withoutFetchingCss(style)
+      if (cleaned.dropped) {
+        node.setAttribute('style', cleaned.style)
+        blocking.count += cleaned.dropped
+      }
     }
-    CSS_URL.lastIndex = 0
   })
   // Links in a message open in a new tab and never get a handle on this one.
   DOMPurify.addHook('afterSanitizeAttributes', (node) => {
@@ -88,7 +109,7 @@ export function sanitizeInboundHtml(
       FORBID_TAGS: [...FORBID_TAGS, 'audio', 'video', 'source', 'track'],
       FORBID_ATTR
     })
-    return { html: clean, blocked: blocking.count }
+    return { html: clean, blocked: blocking.count + (html.match(MEDIA_TAG)?.length ?? 0) }
   } finally {
     blocking = null
   }

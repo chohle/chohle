@@ -11,7 +11,7 @@
 import {
   DEMO_COOKIE,
   DemoUnavailableError,
-  demoUploadsSize,
+  reserveDemoUpload,
   isDemo,
   isSessionId,
   newSessionId,
@@ -63,11 +63,15 @@ function limitDemoBody(event: Parameters<typeof getHeader>[0], sid: string): voi
   if (Number(declared) > (upload ? MAX_DEMO_UPLOAD_BYTES : MAX_DEMO_JSON_BYTES)) {
     throw createError({ statusCode: 413, statusMessage: 'Too large for the demo' })
   }
-  if (upload && demoUploadsSize(sid) + Number(declared) > MAX_DEMO_UPLOADS_TOTAL) {
-    throw createError({
-      statusCode: 413,
-      statusMessage: 'Demo upload space is full, reset the demo'
-    })
+  if (upload) {
+    const release = reserveDemoUpload(sid, Number(declared), MAX_DEMO_UPLOADS_TOTAL)
+    if (!release) {
+      throw createError({
+        statusCode: 413,
+        statusMessage: 'Demo upload space is full, reset the demo'
+      })
+    }
+    event.node.res.once('close', release)
   }
 }
 

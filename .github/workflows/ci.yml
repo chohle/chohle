@@ -19,7 +19,7 @@ jobs:
     name: Lint, test & build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
 
       # Node 25+ no longer bundles Corepack, so install it instead of relying on
       # whichever Node the runner image ships. Runs before setup-node because its

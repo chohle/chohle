@@ -1,49 +1,24 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended",
-    "helpers:pinGitHubActionDigests",
-    ":semanticCommitTypeAll(chore)",
-    ":enableVulnerabilityAlerts"
+  "description": [
+    "Security updates only. Renovate opens a pull request when a dependency has a known vulnerability and leaves everything else alone; other updates are made by hand when something stops working."
   ],
+  "extends": ["config:recommended", ":semanticCommitTypeAll(chore)"],
   "timezone": "Europe/Zurich",
-  "schedule": ["before 6am on monday"],
   "labels": ["dependencies"],
-  "prConcurrentLimit": 10,
-  "prHourlyLimit": 0,
   "rangeStrategy": "bump",
-  "minimumReleaseAge": "1 day",
-  "internalChecksFilter": "strict",
   "lockFileMaintenance": {
-    "enabled": true,
-    "schedule": ["before 6am on monday"]
+    "enabled": false
   },
   "packageRules": [
     {
-      "description": "Bundle routine minor + patch bumps into a single PR to cut noise",
-      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
-      "groupName": "non-major dependencies",
-      "groupSlug": "non-major"
-    },
-    {
-      "description": "Keep the Nuxt core and its modules in their own grouped PR",
-      "matchPackageNames": ["nuxt", "/^@nuxt//", "/^@nuxtjs//"],
-      "groupName": "nuxt"
-    },
-    {
-      "description": "Group all GitHub Actions updates together",
-      "matchManagers": ["github-actions"],
-      "groupName": "github-actions"
-    },
-    {
-      "description": "TypeScript 7 (native) is not yet supported by vue-tsc and @vue/compiler-sfc, skip majors for now",
-      "matchPackageNames": ["typescript"],
-      "matchUpdateTypes": ["major"],
-      "enabled": false,
-      "matchCurrentVersion": "<7.0.0"
+      "description": "No routine version bumps, for any package manager",
+      "matchPackageNames": ["*"],
+      "enabled": false
     }
   ],
   "vulnerabilityAlerts": {
+    "enabled": true,
     "labels": ["security"],
     "schedule": ["at any time"],
     "prCreation": "immediate"

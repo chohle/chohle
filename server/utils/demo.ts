@@ -151,17 +151,46 @@ const NEW_SANDBOX_LIMIT = Number(process.env.DEMO_NEW_SESSIONS_PER_ADDRESS) || 2
 const NEW_SANDBOX_WINDOW_MS = 10 * 60 * 1000
 const created = new Map<string, { since: number; count: number }>()
 
+function assertMayOpenSandbox(address: string, now: number): void {
+  const entry = created.get(address)
+  if (entry && now - entry.since <= NEW_SANDBOX_WINDOW_MS && entry.count >= NEW_SANDBOX_LIMIT) {
+    throw new DemoUnavailableError('Too many demo sessions from this address', 429)
+  }
+}
+
+// Counted only once the sandbox exists: a visit turned away for lack of room
+// must not use up the address's allowance.
 function countNewSandbox(address: string, now: number): void {
   if (created.size > 10_000) created.clear()
   const entry = created.get(address)
   if (!entry || now - entry.since > NEW_SANDBOX_WINDOW_MS) {
     created.set(address, { since: now, count: 1 })
-    return
+  } else {
+    entry.count++
   }
-  if (entry.count >= NEW_SANDBOX_LIMIT) {
-    throw new DemoUnavailableError('Too many demo sessions from this address', 429)
+}
+
+// Upload space is promised to a request before its body is read, so requests
+// arriving together cannot each count on the same free space.
+const reservedUploads = new Map<string, number>()
+
+/**
+ * Set `bytes` of the sandbox's upload space aside. Returns the function that
+ * gives it back (call it when the request is over: by then the files it wrote
+ * are on disk and counted there), or null when the sandbox has no room.
+ */
+export function reserveDemoUpload(sid: string, bytes: number, limit: number): (() => void) | null {
+  const reserved = reservedUploads.get(sid) ?? 0
+  if (demoUploadsSize(sid) + reserved + bytes > limit) return null
+  reservedUploads.set(sid, reserved + bytes)
+  let released = false
+  return () => {
+    if (released) return
+    released = true
+    const left = (reservedUploads.get(sid) ?? 0) - bytes
+    if (left > 0) reservedUploads.set(sid, left)
+    else reservedUploads.delete(sid)
   }
-  entry.count++
 }
 
 // A sandbox someone used this recently is never pushed out to make room.
@@ -199,7 +228,7 @@ export function resolveSessionDb(sid: string, locale: string, address = ''): Dat
   const path = sessionPath(sid)
   // Reopening a sandbox that is still on disk (after a reset) is not a new one.
   const fresh = !existsSync(path)
-  if (fresh && address) countNewSandbox(address, Date.now())
+  if (fresh && address) assertMayOpenSandbox(address, Date.now())
   if (sessions.size >= MAX_SESSIONS) evictOldest()
 
   const norm = normLocale(locale)
@@ -208,6 +237,7 @@ export function resolveSessionDb(sid: string, locale: string, address = ''): Dat
 
   const db = openSessionDb(path)
   sessions.set(sid, { db, locale: norm, lastAccess: Date.now() })
+  if (fresh && address) countNewSandbox(address, Date.now())
   return db
 }
 
