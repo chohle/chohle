@@ -24,6 +24,8 @@ function wrongCode(): string {
   )!
 }
 
+let secret = ''
+
 beforeEach(() => {
   db = new Database(':memory:')
   db.pragma('foreign_keys = ON')
