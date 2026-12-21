@@ -416,7 +416,10 @@ export function runReadTool(name: string, args: Record<string, unknown>): unknow
       const items = db
         .prepare('SELECT * FROM invoice_items WHERE invoice_id = ? ORDER BY position, id')
         .all(id)
-      return { invoice, items, totals: storedTotals(items) }
+      // A paid invoice carries its own frozen total; recomputing it under
+      // today's VAT setting could hand the model a second, different figure.
+      const frozen = (invoice as { total_rappen: number | null }).total_rappen !== null
+      return frozen ? { invoice, items } : { invoice, items, totals: storedTotals(items) }
     }
     case 'list_quotes': {
       const clauses: string[] = []
