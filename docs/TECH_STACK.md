@@ -69,6 +69,8 @@ and **no external services** required to run it.
   `packageManager` in `package.json`.
 - **[TypeScript](https://www.typescriptlang.org)**: everywhere, frontend and server.
 - **[Vitest](https://vitest.dev)**: the test suite under `test/` (`yarn test`).
+- **[Playwright](https://playwright.dev)**: the browser check that signs in as
+  each role and clicks through the built app (`yarn browser-check`).
 - **[Playwright](https://playwright.dev)**: browser automation for end-to-end checks.
 - **[Prettier](https://prettier.io)** with the Tailwind plugin: formatting
   (`yarn format`).

@@ -53,3 +53,11 @@ jobs:
       # in the bundle, which the unit tests above never load.
       - name: Smoke test the build
         run: yarn smoke
+
+      # Signs in as admin, member and accountant in a real browser and clicks
+      # through the app: what each role is shown and where it is sent.
+      - name: Install the browser
+        run: yarn playwright install --with-deps chromium
+
+      - name: Browser check
+        run: yarn browser-check
