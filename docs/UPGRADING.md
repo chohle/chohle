@@ -78,6 +78,13 @@ The log says why. The two cases that come from 0.0.1:
   the `chohle admin:create` command on the server
   ([details](features/team.md#the-admin-account)). Two-factor sign-in can be set
   up under **Profile**.
+- **New and optional:** a company can invite users with roles
+  ([Team](features/team.md)), sign in with Google or Microsoft
+  ([details](features/sso.md)), and see who did what under **History**
+  ([details](features/history.md)). **Profile** lists the devices an account
+  is signed in on, and a sign-in from a new device sends an email
+  ([details](features/sessions.md)). None of it needs a setting to keep
+  working as before.
 - **Customers** with issued invoices can no longer be deleted.
 - **Bank matching** leaves payments in a foreign currency unmatched instead of
   marking a CHF invoice as paid.
