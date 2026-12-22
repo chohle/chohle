@@ -105,7 +105,7 @@ watch(
       v-model:open="open"
       :title="shown?.title"
       :ui="{
-        content: 'mobile-nav__sheet rounded-t-[22px] max-h-[88dvh]',
+        content: 'mobile-nav__sheet rounded-none max-h-[88dvh]',
         container: 'mobile-nav__container gap-3',
         header: 'min-h-0',
         title: 'mobile-nav__title eyebrow'

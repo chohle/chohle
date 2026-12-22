@@ -17,7 +17,9 @@
   }
 
   &__opt {
-    flex: 0 0 auto; // keep each tab's size; don't squeeze or wrap the labels
+    // Keep each label on one line; where the control is stretched (the page
+    // head on a phone) the options share the width instead of leaving a gap.
+    flex: 1 0 auto;
     white-space: nowrap;
     background: transparent;
     border: 0;
