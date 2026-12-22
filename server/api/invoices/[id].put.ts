@@ -28,8 +28,8 @@ export default defineEventHandler(async (event) => {
   )
 
   // Stamp paid_at when entering 'paid' (keep the original date if already set); clear otherwise.
-  const current = db.prepare('SELECT paid_at FROM invoices WHERE id = ?').get(id) as
-    { paid_at: string | null } | undefined
+  const current = db.prepare('SELECT paid_at, legacy_round5 FROM invoices WHERE id = ?').get(id) as
+    { paid_at: string | null; legacy_round5: number } | undefined
   const paidAt =
     status === 'paid' ? current?.paid_at || new Date().toISOString().slice(0, 10) : null
 
@@ -45,7 +45,8 @@ export default defineEventHandler(async (event) => {
       discountPercent: Number(it?.discountPercent) || 0,
       mwstPercent: Number(it?.mwstPercent) || 0
     })),
-    vat
+    vat,
+    !!current?.legacy_round5
   )
   const totalSnapshot = status === 'paid' ? totalRappen : null
 

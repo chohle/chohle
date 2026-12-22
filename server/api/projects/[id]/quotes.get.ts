@@ -10,6 +10,7 @@ interface QuoteRow {
   issue_date: string
   valid_until: string | null
   converted_invoice_id: number | null
+  legacy_round5: number
 }
 
 interface ItemRow {
@@ -27,7 +28,8 @@ export default defineEventHandler(async (event) => {
   const db = useDb()
   const quotes = db
     .prepare(
-      `SELECT id, number, title, status, issue_date, valid_until, converted_invoice_id
+      `SELECT id, number, title, status, issue_date, valid_until, converted_invoice_id,
+              legacy_round5
        FROM quotes WHERE project_id = ? ORDER BY issue_date DESC, id DESC`
     )
     .all(id) as QuoteRow[]
@@ -49,7 +51,8 @@ export default defineEventHandler(async (event) => {
         discountPercent: i.discount_percent,
         mwstPercent: i.mwst_percent
       })),
-      vat
+      vat,
+      !!q.legacy_round5
     )
     return { ...q, total_rappen: totalRappen }
   })

@@ -12,8 +12,10 @@ export default defineEventHandler(async (event) => {
   const id = requireIdParam(event)
 
   const db = useDb()
-  const current = db.prepare('SELECT project_id, customer_id FROM quotes WHERE id = ?').get(id) as
-    { project_id: number | null; customer_id: number } | undefined
+  const current = db
+    .prepare('SELECT project_id, customer_id, legacy_round5 FROM quotes WHERE id = ?')
+    .get(id) as
+    { project_id: number | null; customer_id: number; legacy_round5: number } | undefined
   if (!current) {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })
   }
@@ -84,7 +86,8 @@ export default defineEventHandler(async (event) => {
       discountPercent: Number(it?.discountPercent) || 0,
       mwstPercent: Number(it?.mwstPercent) || 0
     })),
-    vat
+    vat,
+    !!current?.legacy_round5
   )
 
   db.transaction(() => {

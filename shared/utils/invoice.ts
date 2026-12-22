@@ -18,7 +18,9 @@ export interface InvoiceTotals {
   totalRappen: number
 }
 
-// Swiss 5-Rappen (Rappenrundung): round to the nearest 0.05 CHF.
+// Rounding to the nearest 0.05 CHF. Only documents issued before chohle
+// calculated to the Rappen still use it (their `legacy_round5` flag), so their
+// amounts stay what the customer was sent.
 export function round5(rappen: number): number {
   return Math.round(rappen / 5) * 5
 }
@@ -48,7 +50,14 @@ export function lineNetRappen(line: InvoiceLine): number {
 
 // When vatRegistered is false (e.g. a private person under the CHF 100k threshold),
 // no MWST is charged: the total is just the net and there are no rate breakdowns.
-export function computeInvoiceTotals(lines: InvoiceLine[], vatRegistered = true): InvoiceTotals {
+// MWST is calculated to the Rappen, per rate; `legacyRound5` is for documents
+// issued under the old 5-Rappen rounding.
+export function computeInvoiceTotals(
+  lines: InvoiceLine[],
+  vatRegistered = true,
+  legacyRound5 = false
+): InvoiceTotals {
+  const round = legacyRound5 ? round5 : Math.round
   let netto = 0
   const netByRate = new Map<number, number>()
 
@@ -67,11 +76,11 @@ export function computeInvoiceTotals(lines: InvoiceLine[], vatRegistered = true)
     .map(([rate, netRappen]) => ({
       rate,
       netRappen,
-      mwstRappen: round5((netRappen * rate) / 100)
+      mwstRappen: round((netRappen * rate) / 100)
     }))
 
   const totalMwstRappen = mwstByRate.reduce((sum, r) => sum + r.mwstRappen, 0)
-  const totalRappen = round5(netto + totalMwstRappen)
+  const totalRappen = legacyRound5 ? round5(netto + totalMwstRappen) : netto + totalMwstRappen
 
   return { nettoRappen: netto, mwstByRate, totalMwstRappen, totalRappen }
 }

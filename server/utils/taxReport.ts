@@ -8,7 +8,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Database } from 'better-sqlite3'
-import { computeInvoiceTotals, round5 } from '../../shared/utils/invoice'
+import { computeInvoiceTotals } from '../../shared/utils/invoice'
 import { uploadsDir } from './uploads'
 
 export interface TaxReportAttachment {
@@ -78,7 +78,7 @@ export interface TaxReceiptRef {
 /** Input VAT (Vorsteuer) contained in a gross amount at the given rate.
  *  Rounded to 5 Rappen, consistent with the rest of the CHF money math. */
 function inputVat(grossRappen: number, rate: number): number {
-  return rate > 0 ? round5((grossRappen * rate) / (100 + rate)) : 0
+  return rate > 0 ? Math.round((grossRappen * rate) / (100 + rate)) : 0
 }
 
 /** Build the full tax-year report object for a 4-digit year. */
@@ -186,12 +186,14 @@ export function buildTaxReport(db: Database, year: number): TaxReport {
   const outputRateMap = new Map<number, number>()
   if (sender.vatRegistered) {
     const ids = db
-      .prepare(`SELECT id FROM invoices WHERE status = 'paid' AND substr(paid_at, 1, 4) = ?`)
-      .all(y) as { id: number }[]
+      .prepare(
+        `SELECT id, legacy_round5 FROM invoices WHERE status = 'paid' AND substr(paid_at, 1, 4) = ?`
+      )
+      .all(y) as { id: number; legacy_round5: number }[]
     const itemStmt = db.prepare(
       'SELECT quantity, unit_price_rappen, discount_percent, mwst_percent FROM invoice_items WHERE invoice_id = ?'
     )
-    for (const { id } of ids) {
+    for (const { id, legacy_round5 } of ids) {
       const items = itemStmt.all(id) as {
         quantity: number
         unit_price_rappen: number
@@ -205,7 +207,8 @@ export function buildTaxReport(db: Database, year: number): TaxReport {
           discountPercent: it.discount_percent,
           mwstPercent: it.mwst_percent
         })),
-        true
+        true,
+        !!legacy_round5
       )
       for (const r of totals.mwstByRate) {
         outputRateMap.set(r.rate, (outputRateMap.get(r.rate) ?? 0) + r.mwstRappen)

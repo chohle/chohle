@@ -28,7 +28,7 @@ reviews:
         Nuxt/Nitro backend for a single-user Swiss finance app. Flag missing
         input validation, unsafe better-sqlite3 queries (SQL injection), and any
         leakage of secrets, auth tokens, or IMAP/SMTP credentials. Money math
-        must respect CHF, 8.1% MWST and 5-Rappen rounding.
+        must respect CHF, 8.1% MWST, amounts exact to the Rappen.
     - path: '**/*.vue'
       instructions: >-
         Vue 3 + Nuxt UI. Flag accessibility issues, unhandled async/error

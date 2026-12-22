@@ -1096,6 +1096,18 @@ const migrations: Migration[] = [
         UNIQUE (user_id, provider)
       );
     `
+  },
+  {
+    name: '0058_exact_rappen',
+    // Totals and MWST are calculated to the Rappen from here on. Invoices and
+    // quotes that have already left the house were rounded to 5 Rappen; the
+    // flag keeps their amounts as the customer received them.
+    up: `
+      ALTER TABLE invoices ADD COLUMN legacy_round5 INTEGER NOT NULL DEFAULT 0 CHECK (legacy_round5 IN (0, 1));
+      ALTER TABLE quotes ADD COLUMN legacy_round5 INTEGER NOT NULL DEFAULT 0 CHECK (legacy_round5 IN (0, 1));
+      UPDATE invoices SET legacy_round5 = 1 WHERE status != 'draft';
+      UPDATE quotes SET legacy_round5 = 1 WHERE status != 'draft';
+    `
   }
 ]
 

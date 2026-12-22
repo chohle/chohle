@@ -18,7 +18,7 @@ understanding of the project are unlikely to be accepted.
 ## Ways to help
 
 - Bugs, quality fixes, and issues labelled `good first issue`
-- Swiss correctness: MWST, 5-Rappen rounding, cantonal holidays, and the QR-bill
+- Swiss correctness: MWST, cantonal holidays, and the QR-bill
 - Translations (German, French, Italian, English)
 - Performance, on the server and the frontend
 - Documentation and developer experience

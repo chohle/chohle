@@ -63,11 +63,16 @@ export default defineEventHandler(async (event) => {
   // 0 to the totals.
   const invoiceRows = db
     .prepare(
-      `SELECT i.id, i.status, i.project_id
+      `SELECT i.id, i.status, i.project_id, i.legacy_round5
        FROM invoices i
        WHERE i.project_id IN (${ids.map(() => '?').join(',')})`
     )
-    .all(...ids) as Array<{ id: number; status: 'draft' | 'sent' | 'paid'; project_id: number }>
+    .all(...ids) as Array<{
+    id: number
+    status: 'draft' | 'sent' | 'paid'
+    project_id: number
+    legacy_round5: number
+  }>
 
   const items = invoiceRows.length
     ? (db
@@ -99,7 +104,8 @@ export default defineEventHandler(async (event) => {
         discountPercent: r.discount_percent,
         mwstPercent: r.mwst_percent
       })),
-      vat
+      vat,
+      !!inv.legacy_round5
     )
     const s = stats.get(inv.project_id) ?? { count: 0, invoiced: 0, paid: 0 }
     s.count += 1

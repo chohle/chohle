@@ -60,7 +60,7 @@ function parseLines(raw: unknown): ProposedLine[] {
   }))
 }
 /** Total (in Rappen) of the proposed lines, using the sender's VAT setting. */
-function linesTotalRappen(lines: ProposedLine[]): number {
+function linesTotalRappen(lines: ProposedLine[], legacyRound5 = false): number {
   return computeInvoiceTotals(
     lines.map((l) => ({
       quantity: l.quantity,
@@ -68,7 +68,8 @@ function linesTotalRappen(lines: ProposedLine[]): number {
       discountPercent: l.discountPercent ?? 0,
       mwstPercent: l.mwstPercent ?? 8.1
     })),
-    senderVat()
+    senderVat(),
+    legacyRound5
   ).totalRappen
 }
 /**
@@ -76,7 +77,7 @@ function linesTotalRappen(lines: ProposedLine[]): number {
  * no total saved yet, and a model asked for one should not have to guess the
  * VAT rules to work it out.
  */
-function storedTotals(items: unknown[]) {
+function storedTotals(items: unknown[], doc: unknown) {
   return computeInvoiceTotals(
     (items as Record<string, unknown>[]).map((i) => ({
       quantity: Number(i.quantity) || 0,
@@ -84,7 +85,8 @@ function storedTotals(items: unknown[]) {
       discountPercent: Number(i.discount_percent) || 0,
       mwstPercent: Number(i.mwst_percent) || 0
     })),
-    senderVat()
+    senderVat(),
+    !!(doc as { legacy_round5?: number }).legacy_round5
   )
 }
 /** Two short card lines summarizing an item set: the count and the total CHF. */
@@ -419,7 +421,7 @@ export function runReadTool(name: string, args: Record<string, unknown>): unknow
       // A paid invoice carries its own frozen total; recomputing it under
       // today's VAT setting could hand the model a second, different figure.
       const frozen = (invoice as { total_rappen: number | null }).total_rappen !== null
-      return frozen ? { invoice, items } : { invoice, items, totals: storedTotals(items) }
+      return frozen ? { invoice, items } : { invoice, items, totals: storedTotals(items, invoice) }
     }
     case 'list_quotes': {
       const clauses: string[] = []
@@ -456,7 +458,7 @@ export function runReadTool(name: string, args: Record<string, unknown>): unknow
           'SELECT id, label, url FROM quote_references WHERE quote_id = ? ORDER BY sort_order'
         )
         .all(id)
-      return { quote, items, references, totals: storedTotals(items) }
+      return { quote, items, references, totals: storedTotals(items, quote) }
     }
     case 'list_articles': {
       const search = String(args.search ?? '').trim()
@@ -766,8 +768,9 @@ export function buildProposal(name: string, args: Record<string, unknown>): Prop
       const table = isQuote ? 'quotes' : 'invoices'
       const itemsTable = isQuote ? 'quote_items' : 'invoice_items'
       const fk = isQuote ? 'quote_id' : 'invoice_id'
-      const cur = db.prepare(`SELECT number, title FROM ${table} WHERE id = ?`).get(id) as
-        { number: string; title: string } | undefined
+      const cur = db
+        .prepare(`SELECT number, title, legacy_round5 FROM ${table} WHERE id = ?`)
+        .get(id) as { number: string; title: string; legacy_round5: number } | undefined
       if (!cur)
         throw createError({
           statusCode: 400,
@@ -795,7 +798,8 @@ export function buildProposal(name: string, args: Record<string, unknown>): Prop
               discountPercent: it.discount_percent,
               mwstPercent: it.mwst_percent
             })),
-            senderVat()
+            senderVat(),
+            !!cur.legacy_round5
           ).totalRappen
         )
       )
@@ -803,7 +807,8 @@ export function buildProposal(name: string, args: Record<string, unknown>): Prop
       const lines = args.lines !== undefined ? parseLines(args.lines) : undefined
       const title = args.title !== undefined ? String(args.title).trim() : cur.title
       const summary: string[] = [title || cur.number || `#${id}`]
-      if (lines) summary.push(...lineSummary(lines.length, linesTotalRappen(lines)))
+      if (lines)
+        summary.push(...lineSummary(lines.length, linesTotalRappen(lines, !!cur.legacy_round5)))
       else summary.push(...before.slice(1))
 
       const action = isQuote

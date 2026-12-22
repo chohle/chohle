@@ -29,7 +29,7 @@ export interface ConvertResult {
 export function convertQuoteToInvoice(db: Database, quoteId: number): ConvertResult {
   const quote = db
     .prepare(
-      `SELECT id, customer_id, project_id, title, status, converted_invoice_id
+      `SELECT id, customer_id, project_id, title, status, converted_invoice_id, legacy_round5
        FROM quotes WHERE id = ?`
     )
     .get(quoteId) as
@@ -40,6 +40,7 @@ export function convertQuoteToInvoice(db: Database, quoteId: number): ConvertRes
         title: string
         status: string
         converted_invoice_id: number | null
+        legacy_round5: number
       }
     | undefined
   if (!quote) throw new QuoteConvertError(404, 'Quote not found')
@@ -73,10 +74,13 @@ export function convertQuoteToInvoice(db: Database, quoteId: number): ConvertRes
   db.transaction(() => {
     const r = db
       .prepare(
-        `INSERT INTO invoices (customer_id, project_id, number, title, issue_date, due_date)
-         VALUES (?, ?, ?, ?, ?, ?)`
+        // An invoice for a quote from before exact Rappen keeps that quote's
+        // rounding, so it asks for the amount the customer accepted.
+        `INSERT INTO invoices
+           (customer_id, project_id, number, title, issue_date, due_date, legacy_round5)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`
       )
-      .run(quote.customer_id, quote.project_id, '', quote.title, issue, due)
+      .run(quote.customer_id, quote.project_id, '', quote.title, issue, due, quote.legacy_round5)
     invoiceId = Number(r.lastInsertRowid)
 
     db.prepare(

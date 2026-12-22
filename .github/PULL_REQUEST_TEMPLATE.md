@@ -31,7 +31,7 @@ Closes #
 
 <!-- Delete any line that does not apply to this PR. -->
 
-- [ ] Money/tax logic (CHF, 8.1% MWST, 5-Rappen rounding) still correct
+- [ ] Money/tax logic (CHF, 8.1% MWST, exact Rappen) still correct
 - [ ] New DB migration is append-only and applies on a fresh and an existing database
 - [ ] UI change includes before / after screenshots
 - [ ] User-facing change is reflected in `docs/`

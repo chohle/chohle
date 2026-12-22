@@ -51,8 +51,8 @@ The VAT field only appears when the sender is **VAT-registered**
 (`/api/sender` → `vat_registered`); for everyone else it stays hidden and
 `vat_rate` stays `0`. When set, the [tax export](tax-export.md) computes
 the input VAT contained in the gross amount as
-`round5(gross × rate / (100 + rate))` (i.e. the Vorsteuer you can
-reclaim), rounded to 5 Rappen like the rest of the CHF math.
+`gross × rate / (100 + rate)` (i.e. the Vorsteuer you can
+reclaim), rounded to the Rappen.
 
 ## Receipts (attachments)
 

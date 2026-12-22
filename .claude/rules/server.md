@@ -53,8 +53,9 @@ paths:
 
 - Amounts are integer Rappen in the database and in calculations. CHF with
   decimals exists only at the edges (input and display).
-- Totals, VAT and 5-Rappen rounding come from `computeInvoiceTotals` in
-  `shared/utils/invoice.ts`. Do not recompute them by hand.
+- Totals and VAT come from `computeInvoiceTotals` in `shared/utils/invoice.ts`,
+  to the Rappen. Do not recompute them by hand, and pass the document's
+  `legacy_round5` flag: documents sent before 0.0.2 keep their 5-Rappen rounding.
 - A paid invoice keeps the total it was paid with (`total_rappen`). Do not
   recalculate it later.
 

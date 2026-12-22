@@ -69,6 +69,8 @@ function liveTotalRappen(db: Database, invoiceId: number, vat: boolean): number 
       'SELECT quantity, unit_price_rappen, discount_percent, mwst_percent FROM invoice_items WHERE invoice_id = ?'
     )
     .all(invoiceId) as ItemRow[]
+  const invoice = db.prepare('SELECT legacy_round5 FROM invoices WHERE id = ?').get(invoiceId) as
+    { legacy_round5: number } | undefined
   return computeInvoiceTotals(
     items.map((i) => ({
       quantity: i.quantity,
@@ -76,7 +78,8 @@ function liveTotalRappen(db: Database, invoiceId: number, vat: boolean): number 
       discountPercent: i.discount_percent,
       mwstPercent: i.mwst_percent
     })),
-    vat
+    vat,
+    !!invoice?.legacy_round5
   ).totalRappen
 }
 

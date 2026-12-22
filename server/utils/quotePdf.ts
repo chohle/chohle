@@ -20,6 +20,7 @@ interface QuoteRow {
   title: string
   issue_date: string
   valid_until: string | null
+  legacy_round5: number
 }
 interface ItemRow {
   article_name: string
@@ -108,7 +109,8 @@ export async function generateQuotePdf(id: number): Promise<Buffer> {
       discountPercent: i.discount_percent,
       mwstPercent: i.mwst_percent
     })),
-    vat
+    vat,
+    !!quote.legacy_round5
   )
 
   const pdf = new PDFDocument({ size: 'A4', margin: 50, bufferPages: true })

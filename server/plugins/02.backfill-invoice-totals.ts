@@ -4,8 +4,10 @@ export default defineNitroPlugin(() => {
   if (isDemo()) return
   const db = useDb()
   const pending = db
-    .prepare("SELECT id FROM invoices WHERE status = 'paid' AND total_rappen IS NULL")
-    .all() as { id: number }[]
+    .prepare(
+      "SELECT id, legacy_round5 FROM invoices WHERE status = 'paid' AND total_rappen IS NULL"
+    )
+    .all() as { id: number; legacy_round5: number }[]
   if (!pending.length) return
 
   const vat = !!(
@@ -18,7 +20,7 @@ export default defineNitroPlugin(() => {
   const update = db.prepare('UPDATE invoices SET total_rappen = ? WHERE id = ?')
 
   let filled = 0
-  for (const { id } of pending) {
+  for (const { id, legacy_round5 } of pending) {
     try {
       const items = itemsStmt.all(id) as Array<{
         quantity: number
@@ -33,7 +35,8 @@ export default defineNitroPlugin(() => {
           discountPercent: i.discount_percent,
           mwstPercent: i.mwst_percent
         })),
-        vat
+        vat,
+        !!legacy_round5
       )
       update.run(totalRappen, id)
       filled++
