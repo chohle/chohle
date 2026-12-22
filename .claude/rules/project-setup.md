@@ -41,7 +41,7 @@ app/components/       shared UI
 server/api/           endpoints, one file per route and method (invoices/[id].put.ts)
 server/routes/        endpoints outside /api (the MCP endpoint)
 server/middleware/    rate limit, demo mode, cross-site guard, session guard; run in file-name order
-server/plugins/       start-up work: migrations, owner account, secret rotation
+server/plugins/       start-up work: migrations, account check, secret rotation, backups
 server/utils/         business logic, database access, PDF, mail, bank
 server/utils/assistant/   tool registry shared by the in-app assistant and the MCP server
 shared/               code used by both sides; translations in shared/i18n/locales/

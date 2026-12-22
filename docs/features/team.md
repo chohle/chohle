@@ -26,8 +26,11 @@ argument (`chohle admin:create eli 'a-long-password'`) or pipe it in; a password
 on the command line ends up in the shell history, so prefer the prompt. A
 password that starts with dashes goes after `--`.
 
-Without Docker the command reads the same `.env` as the app, so it opens the
-database the app uses (`DATABASE_PATH`).
+Without Docker the command reads the `.env` of the folder it is run in, as
+`yarn dev` does, so both open the same database (`DATABASE_PATH`). A server
+started by hand with `node .output/server/index.mjs` reads no `.env`: give it
+the same paths in its environment, or the command works on another database
+than the one the server uses.
 
 The command can be run again for a further admin. It never changes an existing
 account unless you add `--reset`:

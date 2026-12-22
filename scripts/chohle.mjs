@@ -2,6 +2,8 @@
 // chohle's command line, for what must not be reachable from a browser.
 //
 //   chohle admin:create <username> [password] [--reset]
+//   chohle backup:list
+//   chohle backup:restore <name> [--yes]
 //
 // Creates an admin account. The password is taken from the second argument,
 // from standard input when it is piped, or asked for without echo. With
@@ -11,7 +13,8 @@
 // Standalone on purpose: it runs next to the built server in the production
 // image, where there is no source tree, so it needs nothing but the database
 // driver and the same password hash the app uses.
-import { existsSync } from 'node:fs'
+import { copyFileSync, cpSync, existsSync, readdirSync, renameSync, rmSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { pathToFileURL } from 'node:url'
 import Database from 'better-sqlite3'
@@ -76,7 +79,7 @@ function checkPassword(password) {
   return password
 }
 
-function ask(question) {
+function ask(question, { echo = false } = {}) {
   return new Promise((resolve, reject) => {
     const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true })
     let answered = false
@@ -84,10 +87,10 @@ function ask(question) {
     rl.question(question, (answer) => {
       answered = true
       rl.close()
-      process.stdout.write('\n')
+      if (!echo) process.stdout.write('\n')
       resolve(answer)
     })
-    rl._writeToOutput = () => {}
+    if (!echo) rl._writeToOutput = () => {}
     // Ctrl+D or Ctrl+C: closed without an answer.
     rl.on('close', () => {
       if (answered) return
@@ -111,14 +114,98 @@ async function readPassword(argument) {
   return first
 }
 
+// The folder names server/utils/backup.ts gives its backups.
+const BACKUP_NAME = /^\d{4}-\d{2}-\d{2}_\d{6}_(nightly|before-upgrade)$/
+
+function paths() {
+  const database = process.env.DATABASE_PATH || 'data/chohle.db'
+  return {
+    database,
+    uploads: process.env.UPLOADS_PATH || 'data/uploads',
+    backups: process.env.BACKUP_PATH || join(dirname(database), 'backups')
+  }
+}
+
+export function listBackups(dir) {
+  if (!existsSync(dir)) return []
+  return readdirSync(dir)
+    .filter((name) => BACKUP_NAME.test(name) && existsSync(join(dir, name, 'chohle.db')))
+    .sort()
+}
+
+/**
+ * Put a backup back. The app must not be running. The database that is
+ * replaced is kept next to the new one, so a restore can itself be undone.
+ * Uploaded files from the backup are put back; files added since stay.
+ */
+export function restoreBackup({ database, uploads, backups, name, now = new Date() }) {
+  if (!BACKUP_NAME.test(String(name)) || !existsSync(join(backups, name, 'chohle.db'))) {
+    throw new CommandError(
+      `No backup "${name}" in ${backups}. See what is there with: chohle backup:list`
+    )
+  }
+  const source = join(backups, name)
+  let replaced = null
+  const moved = []
+  if (existsSync(database)) {
+    // Never onto an earlier kept copy: two restores in the same second would
+    // otherwise lose the original books.
+    const base = `${database}.replaced-${now.toISOString().slice(0, 19).replace(/[-:T]/g, '')}`
+    replaced = base
+    for (let n = 2; existsSync(replaced); n++) replaced = `${base}-${n}`
+    renameSync(database, replaced)
+    moved.push('')
+  }
+  // The write-ahead log holds the old database's latest changes: it moves
+  // with it, so the kept copy is complete. Left in place it would be replayed
+  // into the restored database.
+  for (const suffix of ['-wal', '-shm']) {
+    if (replaced && existsSync(database + suffix)) {
+      renameSync(database + suffix, replaced + suffix)
+      moved.push(suffix)
+    } else rmSync(database + suffix, { force: true })
+  }
+  try {
+    copyFileSync(join(source, 'chohle.db'), database)
+  } catch (err) {
+    // Without this the app would start on an empty database. Put the old one
+    // back, with its write-ahead log, and say so.
+    try {
+      rmSync(database, { force: true })
+      for (const suffix of moved) renameSync(replaced + suffix, database + suffix)
+    } catch {
+      throw new CommandError(
+        `The backup could not be copied (${err.message}) and the database could not be put back. ` +
+          `It is kept as ${replaced}: with the app stopped, move it back to ${database}, ` +
+          `and ${replaced}-wal and ${replaced}-shm, if they exist, to ${database}-wal and ${database}-shm.`
+      )
+    }
+    throw new CommandError(`The backup could not be copied (${err.message}). Nothing was changed.`)
+  }
+  if (existsSync(join(source, 'uploads'))) {
+    // With their times, so the next backup sees them as unchanged.
+    cpSync(join(source, 'uploads'), uploads, {
+      recursive: true,
+      force: true,
+      preserveTimestamps: true
+    })
+  }
+  return { replaced }
+}
+
 const USAGE = `Usage:
   chohle admin:create <username> [password] [--reset]
+  chohle backup:list
+  chohle backup:restore <name> [--yes]
 
   Without a password argument it is read from standard input, or asked for.
   A password that starts with dashes goes after "--":
     chohle admin:create <username> --reset -- '--my-password'
   --reset   give an existing account this password, make it an active admin
-            again and switch its two-factor sign-in off`
+            again and switch its two-factor sign-in off
+
+  backup:restore puts a backup back. Stop the app first. --yes skips the
+  question.`
 
 /**
  * Split the arguments into options and operands. After `--` everything is an
@@ -138,15 +225,48 @@ export function parseArgs(argv) {
 async function main(argv) {
   const { flags, operands } = parseArgs(argv)
   const [command, username, password] = operands
-  const unknown = flags.filter((f) => f !== '--reset')
-  if (command !== 'admin:create' || !username || unknown.length || operands.length > 3) {
-    throw new CommandError(USAGE)
-  }
-
   // A checkout keeps its settings in .env, which Nuxt loads for the app. Read
   // it here too, so both open the same database. What is already set in the
   // environment wins, as it does for the app.
   if (existsSync('.env')) process.loadEnvFile('.env')
+
+  if (command === 'backup:list' && operands.length === 1 && !flags.length) {
+    const { backups } = paths()
+    const names = listBackups(backups)
+    console.log(names.length ? names.join('\n') : `No backups in ${backups}.`)
+    return
+  }
+  if (command === 'backup:restore') {
+    if (operands.length !== 2 || flags.some((f) => f !== '--yes')) throw new CommandError(USAGE)
+    const where = paths()
+    // Said every time, --yes included: a server started without this .env
+    // may be using another database than the one named here.
+    console.log(
+      `Database: ${resolve(where.database)}\nUploads:  ${resolve(where.uploads)}\nBackups:  ${resolve(where.backups)}`
+    )
+    if (!flags.includes('--yes')) {
+      if (!process.stdin.isTTY) {
+        throw new CommandError('Add --yes to restore without being asked.')
+      }
+      const answer = await ask(
+        `This replaces ${where.database} with the backup ${username}. The app must be stopped. Type yes to go on: `,
+        { echo: true }
+      )
+      if (answer.trim() !== 'yes') throw new CommandError('Cancelled. Nothing was changed.')
+    }
+    const { replaced } = restoreBackup({ ...where, name: username })
+    console.log(
+      `Restored ${username}.` +
+        (replaced ? ` The database it replaced is kept as ${replaced}.` : '') +
+        ' Start the app again.'
+    )
+    return
+  }
+
+  const unknown = flags.filter((f) => f !== '--reset')
+  if (command !== 'admin:create' || !username || unknown.length || operands.length > 3) {
+    throw new CommandError(USAGE)
+  }
   const path = process.env.DATABASE_PATH || 'data/chohle.db'
   let db
   try {
