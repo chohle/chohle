@@ -191,7 +191,10 @@ function describe(e: Entry): { area: string; what: string; link?: string } {
               :key="e.id"
               :class="{ 'page-audit__refused': e.status >= 400 }"
             >
-              <td class="mono page-audit__when">{{ when(e.at) }}</td>
+              <!-- Times are shown in the viewer's time zone, which the server does not know. -->
+              <td class="mono page-audit__when">
+                <ClientOnly>{{ when(e.at) }}</ClientOnly>
+              </td>
               <td>{{ e.actor }}</td>
               <td>
                 <span class="page-audit__area">{{ describe(e).area }}</span>
