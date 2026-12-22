@@ -275,6 +275,7 @@ function download() {
               <span class="tax-receipts__amount mono tabular">CHF {{ chf(m.grossRappen, 2) }}</span>
               <span class="tax-receipts__actions">
                 <button
+                  data-write
                   type="button"
                   class="tax-receipts__btn"
                   :disabled="busy"
@@ -283,6 +284,7 @@ function download() {
                   <UIcon name="i-lucide-upload" class="size-3" /> {{ $t('taxExport.addReceipt') }}
                 </button>
                 <button
+                  data-write
                   type="button"
                   class="tax-receipts__btn"
                   :disabled="busy"
@@ -303,6 +305,7 @@ function download() {
               <span class="tax-receipts__actions">
                 <span class="note">{{ $t('taxExport.noReceipt') }}</span>
                 <button
+                  data-write
                   type="button"
                   class="tax-receipts__btn"
                   :disabled="busy"

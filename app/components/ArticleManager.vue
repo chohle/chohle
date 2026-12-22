@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const canWrite = useCanWrite()
+
 interface Article {
   id: number
   name: string
@@ -89,7 +91,7 @@ async function remove(id: number) {
   <div class="article-manager">
     <div v-if="articles.length && !headless" class="article-manager__head">
       <div class="eyebrow">{{ articles.length }} {{ $t('nav.articles') }}</div>
-      <button class="ed-btn-primary" @click="openCreate">
+      <button data-write class="ed-btn-primary" @click="openCreate">
         <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('articles.add') }}
       </button>
     </div>
@@ -102,7 +104,7 @@ async function remove(id: number) {
       :description="$t('articles.emptyText')"
     >
       <template #action>
-        <button class="ed-btn-primary" @click="openCreate">
+        <button data-write class="ed-btn-primary" @click="openCreate">
           <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('articles.add') }}
         </button>
       </template>
@@ -119,16 +121,16 @@ async function remove(id: number) {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="a in articles" :key="a.id" class="row" @click="openEdit(a)">
+          <tr v-for="a in articles" :key="a.id" class="row" @click="canWrite && openEdit(a)">
             <td>{{ a.name }}</td>
             <td class="mono">{{ a.unit || '—' }}</td>
             <td class="right mono">CHF {{ chf(a.default_price_rappen) }}</td>
             <td class="right mono">{{ a.default_mwst ? `${a.default_mwst}%` : '—' }}</td>
             <td class="actions">
-              <button class="icon-btn" @click.stop="openEdit(a)">
+              <button data-write class="icon-btn" @click.stop="openEdit(a)">
                 <UIcon name="i-lucide-pencil" />
               </button>
-              <button class="icon-btn" @click.stop="remove(a.id)">
+              <button data-write class="icon-btn" @click.stop="remove(a.id)">
                 <UIcon name="i-lucide-trash-2" />
               </button>
             </td>

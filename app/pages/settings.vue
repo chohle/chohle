@@ -7,7 +7,7 @@ const { tweaks, setTheme } = useTweaks()
 // A member only has their own preferences here; the workspace's settings are
 // the admin's, so nothing of them is loaded for a member.
 const { user: sessionUser } = useUserSession()
-const isAdmin = computed(() => sessionUser.value?.role !== 'member')
+const isAdmin = computed(() => sessionUser.value?.role === 'admin')
 
 const selected = ref(current.value)
 watch(current, (v) => {

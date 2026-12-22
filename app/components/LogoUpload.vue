@@ -67,11 +67,11 @@ async function remove() {
       <UIcon v-else name="i-lucide-image" class="logo-upload__empty" />
     </div>
     <div class="logo-upload__actions">
-      <button class="ed-btn ed-btn-sm" :disabled="busy" @click="input?.click()">
+      <button data-write class="ed-btn ed-btn-sm" :disabled="busy" @click="input?.click()">
         <UIcon name="i-lucide-upload" class="size-3" />
         {{ src ? $t('logoUpload.replace') : $t('logoUpload.upload') }}
       </button>
-      <button v-if="src" class="ed-btn-ghost ed-btn-sm" :disabled="busy" @click="remove">
+      <button data-write v-if="src" class="ed-btn-ghost ed-btn-sm" :disabled="busy" @click="remove">
         <UIcon name="i-lucide-trash-2" class="size-3" />
         {{ $t('logoUpload.remove') }}
       </button>

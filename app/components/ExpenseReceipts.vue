@@ -40,12 +40,12 @@ async function remove(id: number) {
         <UIcon name="i-lucide-paperclip" class="size-3" />
         <span class="rec__fname">{{ a.filename }}</span>
       </a>
-      <button type="button" class="rec__rm" @click="remove(a.id)">
+      <button data-write type="button" class="rec__rm" @click="remove(a.id)">
         <UIcon name="i-lucide-x" class="size-3" />
       </button>
     </span>
 
-    <button class="rec__up" :disabled="uploading" @click="input?.click()">
+    <button data-write class="rec__up" :disabled="uploading" @click="input?.click()">
       <UIcon name="i-lucide-upload" class="size-3" />
       <span>{{ $t('expenses.receipt') }}</span>
     </button>

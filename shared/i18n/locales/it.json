@@ -487,6 +487,7 @@
     "outstandingShort": "CHF {amount} in sospeso"
   },
   "expenses": {
+    "details": "Dettagli della spesa",
     "subtitle": "Tieni traccia di ciò che compri, con la ricevuta.",
     "add": "Aggiungi spesa",
     "edit": "Modifica spesa",
@@ -1026,8 +1027,6 @@
     "statusInvited": "Invitato, ancora senza password",
     "statusDisabled": "Disattivato",
     "lastLogin": "Ultimo accesso",
-    "makeAdmin": "Rendi admin",
-    "makeMember": "Rendi membro",
     "resend": "Invia di nuovo l'invito",
     "resetLink": "Invia un nuovo link per la password",
     "enable": "Attiva",
@@ -1058,7 +1057,8 @@
     "reset2fa": "Reimposta due fattori",
     "securityTitle": "Sicurezza",
     "require2fa": "Richiedi l'accesso a due fattori a tutti",
-    "require2faText": "Tutti devono configurare un'app di autenticazione prima di poter fare altro, i nuovi utenti subito dopo aver scelto la password. Configurala prima per il tuo account."
+    "require2faText": "Tutti devono configurare un'app di autenticazione prima di poter fare altro, i nuovi utenti subito dopo aver scelto la password. Configurala prima per il tuo account.",
+    "roleAccountant": "Contabile (sola lettura)"
   },
   "twoFactor": {
     "title": "Accesso a due fattori",

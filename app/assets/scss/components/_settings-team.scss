@@ -43,6 +43,10 @@
     border-top: 1px solid var(--line, rgba(128, 128, 128, 0.3));
   }
 
+  &__role {
+    width: 11rem;
+  }
+
   &__you {
     margin-left: 0.4rem;
     font-size: 0.65rem;

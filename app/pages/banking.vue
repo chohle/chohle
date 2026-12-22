@@ -331,7 +331,7 @@ function errMessage(err: unknown): string {
       :subtitle="$t('banking.subtitle')"
     >
       <template #actions>
-        <button class="ed-btn-primary" :disabled="uploading" @click="fileInput?.click()">
+        <button data-write class="ed-btn-primary" :disabled="uploading" @click="fileInput?.click()">
           <UIcon name="i-lucide-upload" class="size-3.5" /> {{ $t('banking.import') }}
         </button>
       </template>
@@ -384,6 +384,7 @@ function errMessage(err: unknown): string {
       <div class="conn__actions">
         <template v-if="connection">
           <button
+            data-write
             v-if="connection.provider === 'folder'"
             class="ed-btn-ghost"
             :disabled="connSyncing"
@@ -392,14 +393,14 @@ function errMessage(err: unknown): string {
             <UIcon name="i-lucide-refresh-cw" class="size-3.5" :class="{ spin: connSyncing }" />
             {{ $t('banking.connSyncNow') }}
           </button>
-          <button class="ed-btn-ghost" @click="openConnManage">
+          <button data-write class="ed-btn-ghost" @click="openConnManage">
             {{ $t('banking.connManage') }}
           </button>
-          <button class="ed-btn-ghost" @click="disconnect">
+          <button data-write class="ed-btn-ghost" @click="disconnect">
             {{ $t('banking.connDisconnect') }}
           </button>
         </template>
-        <button v-else class="ed-btn-primary" @click="openConnManage">
+        <button data-write v-else class="ed-btn-primary" @click="openConnManage">
           <UIcon name="i-lucide-link" class="size-3.5" /> {{ $t('banking.connConnect') }}
         </button>
       </div>
@@ -408,6 +409,7 @@ function errMessage(err: unknown): string {
     <!-- Imports tab: drop zone (history is rendered further down) -->
     <div
       v-if="tab === 'imports'"
+      data-write
       class="drop"
       :class="{ 'is-drag': dragging, 'is-busy': uploading }"
       @click="fileInput?.click()"
@@ -482,6 +484,7 @@ function errMessage(err: unknown): string {
             </div>
             <div class="tx__actions">
               <button
+                data-write
                 class="icon-btn is-good"
                 :title="$t('banking.confirm')"
                 :aria-label="$t('banking.confirm')"
@@ -490,6 +493,7 @@ function errMessage(err: unknown): string {
                 <UIcon name="i-lucide-check" />
               </button>
               <button
+                data-write
                 class="icon-btn"
                 :title="$t('banking.ignore')"
                 :aria-label="$t('banking.ignore')"
@@ -540,6 +544,7 @@ function errMessage(err: unknown): string {
                 </td>
                 <td class="right">
                   <button
+                    data-write
                     class="icon-btn"
                     :title="$t('banking.undo')"
                     :aria-label="$t('banking.undo')"
@@ -580,6 +585,7 @@ function errMessage(err: unknown): string {
                 </td>
                 <td class="right">
                   <button
+                    data-write
                     class="icon-btn"
                     :title="$t('banking.undo')"
                     :aria-label="$t('banking.undo')"
@@ -622,6 +628,7 @@ function errMessage(err: unknown): string {
               <td class="right mono">{{ imp.tx_count }}</td>
               <td class="actions">
                 <button
+                  data-write
                   class="icon-btn"
                   :title="
                     imp.matched_count

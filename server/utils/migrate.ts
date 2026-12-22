@@ -1040,6 +1040,44 @@ const migrations: Migration[] = [
       ALTER TABLE invoices ADD COLUMN created_by INTEGER REFERENCES users(id) ON DELETE SET NULL;
       ALTER TABLE quotes ADD COLUMN created_by INTEGER REFERENCES users(id) ON DELETE SET NULL;
     `
+  },
+  {
+    name: '0056_accountant_role',
+    fkOff: true,
+    // A third role, 'accountant', that reads the books and changes nothing.
+    // SQLite cannot widen a CHECK in place, so the table is rebuilt; `fkOff`
+    // keeps DROP TABLE users from deleting the sessions, invitations and
+    // recovery codes that hang on it. The id counter is carried over, so a
+    // new account never gets the id, and with it the history, of a removed one.
+    up: `
+      CREATE TABLE users_new (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        name TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL DEFAULT '',
+        password_hash TEXT NOT NULL DEFAULT '',
+        role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('admin', 'member', 'accountant')),
+        status TEXT NOT NULL DEFAULT 'invited' CHECK (status IN ('invited', 'active', 'disabled')),
+        locale TEXT NOT NULL DEFAULT 'en',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        last_login_at TEXT,
+        totp_secret_enc TEXT,
+        totp_enabled INTEGER NOT NULL DEFAULT 0 CHECK (totp_enabled IN (0, 1)),
+        totp_last_step INTEGER NOT NULL DEFAULT 0
+      );
+      INSERT INTO users_new (id, username, name, email, password_hash, role, status, locale,
+                             created_at, last_login_at, totp_secret_enc, totp_enabled, totp_last_step)
+        SELECT id, username, name, email, password_hash, role, status, locale,
+               created_at, last_login_at, totp_secret_enc, totp_enabled, totp_last_step
+        FROM users;
+      INSERT INTO sqlite_sequence (name, seq)
+        SELECT 'users_new', 0 WHERE NOT EXISTS (SELECT 1 FROM sqlite_sequence WHERE name = 'users_new');
+      UPDATE sqlite_sequence
+        SET seq = COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'users'), seq)
+        WHERE name = 'users_new';
+      DROP TABLE users;
+      ALTER TABLE users_new RENAME TO users;
+    `
   }
 ]
 

@@ -487,6 +487,7 @@
     "outstandingShort": "CHF {amount} dus"
   },
   "expenses": {
+    "details": "Détails de la dépense",
     "subtitle": "Suivez vos achats, avec le reçu.",
     "add": "Ajouter une dépense",
     "edit": "Modifier la dépense",
@@ -1026,8 +1027,6 @@
     "statusInvited": "Invité, pas encore de mot de passe",
     "statusDisabled": "Désactivé",
     "lastLogin": "Dernière connexion",
-    "makeAdmin": "Nommer admin",
-    "makeMember": "Nommer membre",
     "resend": "Renvoyer l'invitation",
     "resetLink": "Envoyer un nouveau lien de mot de passe",
     "enable": "Activer",
@@ -1058,7 +1057,8 @@
     "reset2fa": "Réinitialiser la double authentification",
     "securityTitle": "Sécurité",
     "require2fa": "Exiger la double authentification pour tous",
-    "require2faText": "Chacun doit configurer une application d'authentification avant de pouvoir faire autre chose, les nouveaux utilisateurs juste après avoir choisi leur mot de passe. Configurez-la d'abord pour votre propre compte."
+    "require2faText": "Chacun doit configurer une application d'authentification avant de pouvoir faire autre chose, les nouveaux utilisateurs juste après avoir choisi leur mot de passe. Configurez-la d'abord pour votre propre compte.",
+    "roleAccountant": "Comptable (lecture seule)"
   },
   "twoFactor": {
     "title": "Double authentification",

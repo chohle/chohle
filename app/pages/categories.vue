@@ -98,7 +98,7 @@ const income = computed(() => categories.value.filter((c) => c.type === 'income'
       :subtitle="$t('categories.subtitle')"
     >
       <template #actions>
-        <button class="ed-btn-primary" @click="openCreate">
+        <button data-write class="ed-btn-primary" @click="openCreate">
           <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('categories.add') }}
         </button>
       </template>
@@ -114,7 +114,7 @@ const income = computed(() => categories.value.filter((c) => c.type === 'income'
         :description="$t('categories.emptyText')"
       >
         <template #action>
-          <button class="ed-btn-primary" @click="openCreate">
+          <button data-write class="ed-btn-primary" @click="openCreate">
             <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('categories.add') }}
           </button>
         </template>

@@ -2,6 +2,7 @@
 const paletteOpen = ref(false)
 const { isOpen: mobileNavOpen, close: closeMobileNav } = useMobileNav()
 const { isCollapsed } = useSidebarCollapse()
+const canWrite = useCanWrite()
 
 onMounted(() => {
   function onKey(e: KeyboardEvent) {
@@ -19,7 +20,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="app-shell" :class="{ 'is-nav-collapsed': isCollapsed }">
+  <div class="app-shell" :class="{ 'is-nav-collapsed': isCollapsed, 'is-read-only': !canWrite }">
     <AppSidebar />
     <div
       v-if="mobileNavOpen"

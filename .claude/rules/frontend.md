@@ -23,6 +23,10 @@ paths:
 - A page members may open is listed in `shared/permissions.ts`, and must not
   load admin-only data for them.
 - HTML from outside (emails) is rendered only through `InboundHtml`.
+- A button or link that adds, changes, sends or deletes something gets the
+  attribute `data-write`. An account that only reads (the accountant role) is
+  then not shown it. A page that saves on its own (on a step change, before a
+  preview) asks `useCanWrite()` first.
 
 ## Styles
 

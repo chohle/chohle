@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const canWrite = useCanWrite()
+
 interface Category {
   id: number
   name: string
@@ -173,6 +175,7 @@ function validate(state: typeof form) {
 }
 /** Create or update the expense, then upload any receipts picked in the form. */
 async function save() {
+  if (!canWrite.value) return
   saving.value = true
   try {
     // 1) Save the expense itself. On failure, keep the form open to retry.
@@ -223,7 +226,7 @@ async function removeExpense(id: number) {
     >
       <template #actions>
         <MonthSelect v-model="month" />
-        <button class="ed-btn-primary" @click="openCreate">
+        <button data-write class="ed-btn-primary" @click="openCreate">
           <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('expenses.add') }}
         </button>
       </template>
@@ -306,7 +309,7 @@ async function removeExpense(id: number) {
         :description="$t('expenses.emptyText')"
       >
         <template #action>
-          <button class="ed-btn-primary" @click="openCreate">
+          <button data-write class="ed-btn-primary" @click="openCreate">
             <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('expenses.add') }}
           </button>
         </template>
@@ -345,10 +348,18 @@ async function removeExpense(id: number) {
               </td>
               <td class="right mono">−{{ e.currency }} {{ chf(e.amount_rappen) }}</td>
               <td class="actions">
-                <button class="icon-btn" @click="openEdit(e)">
+                <button data-write class="icon-btn" @click="openEdit(e)">
                   <UIcon name="i-lucide-pencil" />
                 </button>
-                <button class="icon-btn" @click="removeExpense(e.id)">
+                <button
+                  v-if="!canWrite"
+                  class="icon-btn"
+                  :aria-label="$t('expenses.details')"
+                  @click="openEdit(e)"
+                >
+                  <UIcon name="i-lucide-eye" />
+                </button>
+                <button data-write class="icon-btn" @click="removeExpense(e.id)">
                   <UIcon name="i-lucide-trash-2" />
                 </button>
               </td>
@@ -360,7 +371,9 @@ async function removeExpense(id: number) {
 
     <USlideover
       v-model:open="open"
-      :title="form.id ? $t('expenses.edit') : $t('expenses.add')"
+      :title="
+        !canWrite ? $t('expenses.details') : form.id ? $t('expenses.edit') : $t('expenses.add')
+      "
       :ui="{ content: 'max-w-full sm:max-w-xl' }"
     >
       <template #body>
@@ -372,91 +385,98 @@ async function removeExpense(id: number) {
           class="grid grid-cols-1 gap-4 sm:grid-cols-2"
           @submit="save"
         >
-          <UFormField name="title" :label="$t('common.title')" class="sm:col-span-2">
-            <UInput v-model="form.title" class="w-full" />
-          </UFormField>
-          <UFormField name="amount" :label="$t('expenses.amountField')">
-            <UInput v-model.number="form.amount" type="number" step="0.05" class="w-full" />
-          </UFormField>
-          <UFormField :label="$t('common.date')">
-            <UiDatePicker v-model="form.date" />
-          </UFormField>
-          <UFormField :label="$t('common.category')">
-            <USelect v-model="form.categoryId" :items="categoryItems" class="w-full" />
-          </UFormField>
-          <UFormField :label="$t('common.vendor')">
-            <UInput v-model="form.vendor" class="w-full" />
-          </UFormField>
-          <UFormField
-            v-if="vatRegistered"
-            name="vatRate"
-            :label="$t('taxExport.expenseVat')"
-            :help="$t('taxExport.expenseVatHint')"
-          >
-            <UInput
-              v-model.number="form.vatRate"
-              type="number"
-              step="0.1"
-              min="0"
-              max="100"
-              class="w-full"
-            />
-          </UFormField>
-          <UFormField :label="$t('common.notes')" class="sm:col-span-2">
-            <UTextarea v-model="form.notes" :rows="3" autoresize class="w-full" />
-          </UFormField>
-          <UFormField :label="$t('expenses.receipts')" class="sm:col-span-2">
-            <div class="rec">
-              <span v-for="a in editAttachments" :key="a.id" class="rec__chip mono">
-                <a :href="`/api/attachments/${a.id}`" target="_blank" class="rec__link">
-                  <UIcon name="i-lucide-paperclip" class="size-3" />
-                  <span class="rec__fname">{{ a.filename }}</span>
-                </a>
-                <button
-                  type="button"
-                  class="rec__rm"
-                  :aria-label="`${$t('common.delete')}: ${a.filename}`"
-                  :title="`${$t('common.delete')}: ${a.filename}`"
-                  @click="removeAttachment(a.id)"
-                >
-                  <UIcon name="i-lucide-x" class="size-3" />
-                </button>
-              </span>
-              <span v-for="(f, i) in pendingFiles" :key="`p${i}`" class="rec__chip mono">
-                <span class="rec__link">
-                  <UIcon name="i-lucide-file-plus" class="size-3" />
-                  <span class="rec__fname">{{ f.name }}</span>
-                </span>
-                <button
-                  type="button"
-                  class="rec__rm"
-                  :aria-label="`${$t('common.delete')}: ${f.name}`"
-                  :title="`${$t('common.delete')}: ${f.name}`"
-                  @click="removePending(i)"
-                >
-                  <UIcon name="i-lucide-x" class="size-3" />
-                </button>
-              </span>
-              <button type="button" class="rec__up" @click="fileInput?.click()">
-                <UIcon name="i-lucide-upload" class="size-3" />
-                <span>{{ $t('expenses.receipt') }}</span>
-              </button>
-              <input
-                ref="fileInput"
-                type="file"
-                multiple
-                accept="application/pdf,image/*"
-                class="rec__file"
-                @change="pickFiles"
+          <fieldset class="ro-fields" :disabled="!canWrite">
+            <UFormField name="title" :label="$t('common.title')" class="sm:col-span-2">
+              <UInput v-model="form.title" class="w-full" />
+            </UFormField>
+            <UFormField name="amount" :label="$t('expenses.amountField')">
+              <UInput v-model.number="form.amount" type="number" step="0.05" class="w-full" />
+            </UFormField>
+            <UFormField :label="$t('common.date')">
+              <UiDatePicker v-model="form.date" />
+            </UFormField>
+            <UFormField :label="$t('common.category')">
+              <USelect v-model="form.categoryId" :items="categoryItems" class="w-full" />
+            </UFormField>
+            <UFormField :label="$t('common.vendor')">
+              <UInput v-model="form.vendor" class="w-full" />
+            </UFormField>
+            <UFormField
+              v-if="vatRegistered"
+              name="vatRate"
+              :label="$t('taxExport.expenseVat')"
+              :help="$t('taxExport.expenseVatHint')"
+            >
+              <UInput
+                v-model.number="form.vatRate"
+                type="number"
+                step="0.1"
+                min="0"
+                max="100"
+                class="w-full"
               />
-            </div>
-          </UFormField>
+            </UFormField>
+            <UFormField :label="$t('common.notes')" class="sm:col-span-2">
+              <UTextarea v-model="form.notes" :rows="3" autoresize class="w-full" />
+            </UFormField>
+            <UFormField :label="$t('expenses.receipts')" class="sm:col-span-2">
+              <div class="rec">
+                <span v-for="a in editAttachments" :key="a.id" class="rec__chip mono">
+                  <a :href="`/api/attachments/${a.id}`" target="_blank" class="rec__link">
+                    <UIcon name="i-lucide-paperclip" class="size-3" />
+                    <span class="rec__fname">{{ a.filename }}</span>
+                  </a>
+                  <button
+                    type="button"
+                    class="rec__rm"
+                    :aria-label="`${$t('common.delete')}: ${a.filename}`"
+                    :title="`${$t('common.delete')}: ${a.filename}`"
+                    @click="removeAttachment(a.id)"
+                  >
+                    <UIcon name="i-lucide-x" class="size-3" />
+                  </button>
+                </span>
+                <span v-for="(f, i) in pendingFiles" :key="`p${i}`" class="rec__chip mono">
+                  <span class="rec__link">
+                    <UIcon name="i-lucide-file-plus" class="size-3" />
+                    <span class="rec__fname">{{ f.name }}</span>
+                  </span>
+                  <button
+                    type="button"
+                    class="rec__rm"
+                    :aria-label="`${$t('common.delete')}: ${f.name}`"
+                    :title="`${$t('common.delete')}: ${f.name}`"
+                    @click="removePending(i)"
+                  >
+                    <UIcon name="i-lucide-x" class="size-3" />
+                  </button>
+                </span>
+                <button type="button" class="rec__up" @click="fileInput?.click()">
+                  <UIcon name="i-lucide-upload" class="size-3" />
+                  <span>{{ $t('expenses.receipt') }}</span>
+                </button>
+                <input
+                  ref="fileInput"
+                  type="file"
+                  multiple
+                  accept="application/pdf,image/*"
+                  class="rec__file"
+                  @change="pickFiles"
+                />
+              </div>
+            </UFormField>
+          </fieldset>
         </UForm>
       </template>
       <template #footer>
         <div class="flex w-full justify-end gap-2">
           <button class="ed-btn-ghost" @click="open = false">{{ $t('common.cancel') }}</button>
-          <button class="ed-btn-primary" :disabled="saving" @click="formRef?.submit()">
+          <button
+            v-if="canWrite"
+            class="ed-btn-primary"
+            :disabled="saving"
+            @click="formRef?.submit()"
+          >
             {{ $t('common.save') }}
           </button>
         </div>

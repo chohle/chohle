@@ -10,7 +10,7 @@ const articleRef = ref<{ openCreate: () => void }>()
       :subtitle="$t('articles.subtitle')"
     >
       <template #actions>
-        <button class="ed-btn-primary" @click="articleRef?.openCreate()">
+        <button data-write class="ed-btn-primary" @click="articleRef?.openCreate()">
           <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('articles.add') }}
         </button>
       </template>

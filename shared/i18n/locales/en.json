@@ -487,6 +487,7 @@
     "outstandingShort": "CHF {amount} outstanding"
   },
   "expenses": {
+    "details": "Expense details",
     "subtitle": "Track what you buy, with the receipt.",
     "add": "Add expense",
     "edit": "Edit expense",
@@ -1026,8 +1027,6 @@
     "statusInvited": "Invited, no password yet",
     "statusDisabled": "Disabled",
     "lastLogin": "Last sign-in",
-    "makeAdmin": "Make admin",
-    "makeMember": "Make member",
     "resend": "Send invitation again",
     "resetLink": "Send new password link",
     "enable": "Enable",
@@ -1058,7 +1057,8 @@
     "reset2fa": "Reset two-factor",
     "securityTitle": "Security",
     "require2fa": "Require two-factor sign-in for everyone",
-    "require2faText": "Everyone has to set up an authenticator app before they can do anything else, new users right after choosing their password. Set it up for your own account first."
+    "require2faText": "Everyone has to set up an authenticator app before they can do anything else, new users right after choosing their password. Set it up for your own account first.",
+    "roleAccountant": "Accountant (reads only)"
   },
   "twoFactor": {
     "title": "Two-factor sign-in",

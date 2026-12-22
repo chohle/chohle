@@ -37,6 +37,7 @@ const props = defineProps<{ direction: Direction }>()
 const DIR_TO_SLUG: Record<Direction, string> = { sales: 'sales', procurement: 'procurement' }
 
 const { t } = useI18n()
+const canWrite = useCanWrite()
 const toast = useToast()
 const route = useRoute()
 
@@ -327,7 +328,7 @@ function goToDetail(p: Project) {
             >{{ tab.label }}</NuxtLink
           >
         </div>
-        <button class="ed-btn-primary" type="button" @click="openCreate()">
+        <button data-write class="ed-btn-primary" type="button" @click="openCreate()">
           <UIcon name="i-lucide-plus" class="size-3.5" />
           {{ newLabel }}
         </button>
@@ -354,6 +355,7 @@ function goToDetail(p: Project) {
           :delay-on-touch-only="true"
           :delay="220"
           :touch-start-threshold="5"
+          :disabled="!canWrite"
           class="page-pipeline__col-body"
           @end="persistOrder"
         >
@@ -387,6 +389,7 @@ function goToDetail(p: Project) {
                 ]"
               >
                 <button
+                  data-write
                   type="button"
                   class="icon-btn deal-card__menu"
                   :aria-label="$t('pipeline.projectMenu')"
@@ -411,7 +414,7 @@ function goToDetail(p: Project) {
           </div>
         </VueDraggable>
 
-        <button class="page-pipeline__add" type="button" @click="openCreate(s)">
+        <button data-write class="page-pipeline__add" type="button" @click="openCreate(s)">
           <UIcon name="i-lucide-plus" class="size-3.5" />
           <span>{{ addLabel }}</span>
         </button>
