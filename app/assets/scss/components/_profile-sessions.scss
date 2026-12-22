@@ -1,0 +1,52 @@
+.profile-sessions {
+  &__hint {
+    margin: 0 0 0.75rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    opacity: 0.8;
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0;
+  }
+
+  &__row + &__row {
+    border-top: 1px solid var(--line, rgba(128, 128, 128, 0.3));
+  }
+
+  &__who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__device {
+    font-weight: 600;
+  }
+
+  &__current {
+    margin-left: 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    opacity: 0.7;
+  }
+
+  &__meta {
+    font-size: 0.78rem;
+    opacity: 0.7;
+  }
+
+  &__all {
+    margin-top: 0.75rem;
+  }
+}

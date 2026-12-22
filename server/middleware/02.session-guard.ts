@@ -7,6 +7,7 @@ import type { H3Event } from 'h3'
 import { passwordVersion } from '~~/server/utils/sessionVersion'
 import { sessionUserOf } from '~~/server/utils/sessionUser'
 import { twoFactorRequired } from '~~/server/utils/twoFactor'
+import { openSession } from '~~/server/utils/sessions'
 import { maySignIn } from '~~/server/utils/users'
 import type { Role } from '~~/shared/permissions'
 
@@ -66,12 +67,17 @@ export default defineEventHandler(async (event) => {
       ? db.prepare(`SELECT ${FIELDS} FROM users WHERE id = ?`).get(claimed.id)
       : db.prepare(`SELECT ${FIELDS} FROM users WHERE username = ?`).get(claimed.username ?? '')
   ) as StoredUser | undefined
-  const valid =
+  // The cookie must also belong to a session that is still open: signing out,
+  // "sign out everywhere" and a changed password close it on the server, so a
+  // copied cookie stops working with them.
+  const open =
     user &&
     claimed.username === user.username &&
     session.pwv === passwordVersion(user.password_hash) &&
     maySignIn(user)
-  if (!valid) {
+      ? openSession(db, user.id, (session.secure as { sid?: unknown } | undefined)?.sid)
+      : undefined
+  if (!user || !open) {
     await clearUserSession(event)
     stripSession(event)
     return
@@ -83,6 +89,7 @@ export default defineEventHandler(async (event) => {
   // set it up (enforced in 03.permissions).
   const needs2fa = !user.totp_enabled && twoFactorRequired(db)
   event.context.user = { id: user.id, username: user.username, role: user.role, needs2fa }
+  event.context.sessionId = open.id
   const fresh = { ...sessionUserOf(user), needs2fa }
   const kept = session.user as Record<string, unknown>
   if (Object.entries(fresh).some(([key, value]) => kept[key] !== value)) {

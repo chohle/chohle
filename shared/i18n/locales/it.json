@@ -1084,5 +1084,17 @@
     "failed": "Non ha funzionato",
     "loadFailed": "Impossibile caricare lo stato dell'accesso a due fattori.",
     "retry": "Riprova"
+  },
+  "sessions": {
+    "title": "Dispositivi connessi",
+    "text": "Tutti i luoghi in cui questo account è connesso. Chiudi una sessione che non riconosci, poi cambia la password.",
+    "thisDevice": "questo dispositivo",
+    "lastActive": "ultima attività {when}",
+    "signedIn": "accesso {when}",
+    "end": "Disconnetti",
+    "endOthers": "Disconnetti ovunque altrove",
+    "endedOthers": "Disconnesso ovunque altrove",
+    "failed": "Non ha funzionato.",
+    "loadFailed": "Impossibile caricare l'elenco dei dispositivi."
   }
 }

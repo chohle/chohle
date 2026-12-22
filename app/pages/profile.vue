@@ -19,6 +19,8 @@ function validate(state: typeof form) {
   return errors
 }
 
+const sessionList = ref<{ refresh: () => Promise<void> } | null>(null)
+
 async function changePassword() {
   error.value = ''
   saving.value = true
@@ -31,6 +33,7 @@ async function changePassword() {
     form.current = ''
     form.next = ''
     form.confirm = ''
+    await sessionList.value?.refresh()
   } catch {
     error.value = t('profile.errGeneric')
   } finally {
@@ -92,5 +95,7 @@ async function changePassword() {
         </div>
       </UForm>
     </UiCard>
+
+    <ProfileSessions v-if="!isDemo" ref="sessionList" />
   </div>
 </template>

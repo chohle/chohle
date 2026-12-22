@@ -40,6 +40,7 @@ const MEMBER_API: ApiRule[] = [
   // The member's own account.
   { path: /^\/api\/auth\/change-password$/ },
   { path: /^\/api\/auth\/2fa(\/|$)/ },
+  { path: /^\/api\/auth\/sessions(\/|$)/ },
   { path: /^\/api\/locale$/ },
   { path: /^\/api\/_auth\// },
   // Icons the interface loads on demand.

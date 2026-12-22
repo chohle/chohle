@@ -32,6 +32,11 @@ export function requestUser(event: H3Event): SessionUser | undefined {
   return event.context.user as SessionUser | undefined
 }
 
+/** The id of the session this request came in on, as the guard found it. */
+export function currentSessionId(event: H3Event): number | null {
+  return (event.context.sessionId as number | undefined) ?? null
+}
+
 /** The signed-in user, for endpoints that act on the caller's own account. */
 export async function requireUser(event: H3Event): Promise<SessionUser> {
   await requireUserSession(event)

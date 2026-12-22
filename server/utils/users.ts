@@ -186,6 +186,7 @@ export function updateUser(
     if (change.disabled === true) {
       keepAnAdmin(db, user)
       db.prepare("UPDATE users SET status = 'disabled' WHERE id = ?").run(id)
+      db.prepare('DELETE FROM user_sessions WHERE user_id = ?').run(id)
       db.prepare('DELETE FROM user_invites WHERE user_id = ?').run(id)
     } else if (change.disabled === false && user.status === 'disabled') {
       // Back to where the account was: usable if it ever had a password.

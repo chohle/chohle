@@ -1,5 +1,6 @@
-import { requestUser } from '~~/server/utils/sessionUser'
+import { currentSessionId } from '~~/server/utils/sessionUser'
 import { passwordVersion } from '~~/server/utils/sessionVersion'
+import { endOtherSessions, rotateSession } from '~~/server/utils/sessions'
 import { MIN_PASSWORD_LENGTH } from '~~/server/utils/users'
 
 export default defineEventHandler(async (event) => {
@@ -30,7 +31,12 @@ export default defineEventHandler(async (event) => {
   const hash = await hashPassword(newPassword)
   db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, me.id)
   // Keep this browser signed in; every other session carries the old
-  // fingerprint and is rejected from now on.
-  await setUserSession(event, { pwv: passwordVersion(hash) })
+  // fingerprint and is rejected from now on, so their rows go too.
+  const keep = currentSessionId(event)
+  await setUserSession(event, {
+    pwv: passwordVersion(hash),
+    ...(keep ? { secure: { sid: rotateSession(db, keep) } } : {})
+  })
+  endOtherSessions(db, me.id, keep)
   return { ok: true }
 })
