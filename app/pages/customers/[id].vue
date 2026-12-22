@@ -157,7 +157,7 @@ const details = computed(() => {
   <div v-if="customer" class="page-customer-detail">
     <NuxtLink to="/customers" class="page-customer-detail__back">
       <UIcon name="i-lucide-arrow-left" class="size-3.5" />
-      <span class="mono">Customers</span>
+      <span class="mono">{{ $t('nav.customers') }}</span>
     </NuxtLink>
 
     <header class="page-customer-detail__head">

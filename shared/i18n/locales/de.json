@@ -459,7 +459,10 @@
       "loadFailed": "Die Zugriffstoken konnten nicht geladen werden.",
       "retry": "Erneut versuchen",
       "revokeFailed": "Token konnte nicht widerrufen werden"
-    }
+    },
+    "tabAppearance": "Darstellung",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel"
   },
   "dashboard": {
     "subtitle": "Dein Monat auf einen Blick.",

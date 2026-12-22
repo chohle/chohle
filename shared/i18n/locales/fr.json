@@ -459,7 +459,10 @@
       "loadFailed": "Impossible de charger les jetons d'accès.",
       "retry": "Réessayer",
       "revokeFailed": "Impossible de révoquer le jeton"
-    }
+    },
+    "tabAppearance": "Apparence",
+    "themeLight": "Clair",
+    "themeDark": "Sombre"
   },
   "dashboard": {
     "subtitle": "Votre mois en bref.",

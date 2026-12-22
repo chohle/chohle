@@ -396,7 +396,7 @@ const tab = ref<Tab>(route.hash === '#mail-sync' ? 'mail' : 'appearance')
 // A public demo has neither access tokens nor users.
 const isDemo = !!useRuntimeConfig().public.demo
 const tabs = computed(() => [
-  { value: 'appearance', label: 'Appearance' },
+  { value: 'appearance', label: t('settings.tabAppearance') },
   { value: 'general', label: t('settings.tabGeneral') },
   ...(isAdmin.value
     ? [
@@ -420,10 +420,13 @@ watchEffect(() => {
   if (!tabs.value.some((entry) => entry.value === tab.value)) tab.value = 'appearance'
 })
 
-const themes = [
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' }
-] as const
+const themes = computed(
+  () =>
+    [
+      { value: 'light', label: t('settings.themeLight') },
+      { value: 'dark', label: t('settings.themeDark') }
+    ] as const
+)
 </script>
 
 <template>
