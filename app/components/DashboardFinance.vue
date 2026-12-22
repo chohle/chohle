@@ -7,6 +7,7 @@ interface Summary {
   net: number
   expected: number
   outstanding: number
+  invoices: { open: number; overdue: number }
   byCategory: { name: string; color: string; icon: string; total: number }[]
   trend: { month: string; income: number; expenses: number }[]
   recurring: {
@@ -109,6 +110,12 @@ const netDelta = computed(() => {
   return pctDelta(data.value?.net ?? 0, p ? p.income - p.expenses : undefined)
 })
 
+const overdueText = computed(() =>
+  data.value?.invoices.overdue
+    ? t('dashboard.overdueShort', { amount: chf(data.value.invoices.overdue) })
+    : ''
+)
+
 const money = (rappen: number) => `CHF ${chf(rappen)}`
 const series = computed(() => [
   { label: t('dashboard.income'), values: months.value.map((m) => m.income) },
@@ -178,14 +185,27 @@ const greeting = useState('dashboard-greeting', () => {
         :delta="deltaText(netDelta)"
       />
 
-      <UiSubStrip>
-        <UiSubStripItem
-          :label="$t('dashboard.kpiFromCustomers')"
+      <UiKpiRow>
+        <UiKpiCell
+          :label="$t('dashboard.income')"
           currency="CHF"
-          :value="chf(data.invoiceIncome || data.income)"
+          :value="chf(data.income)"
           :delta="deltaText(incomeDelta)"
         />
-        <UiSubStripItem
+        <UiKpiCell
+          :label="$t('dashboard.expenses')"
+          currency="CHF"
+          :value="chf(data.expenses)"
+          :delta="deltaText(expensesDelta)"
+        />
+        <UiKpiCell
+          :label="$t('dashboard.openInvoices')"
+          currency="CHF"
+          :value="chf(data.invoices.open)"
+          :delta="overdueText"
+          warn
+        />
+        <UiKpiCell
           :label="$t('dashboard.kpiExpected')"
           currency="CHF"
           :value="chf(data.expected)"
@@ -195,35 +215,24 @@ const greeting = useState('dashboard-greeting', () => {
               : ''
           "
         />
-        <UiSubStripItem
-          :label="$t('dashboard.kpiExpensesOut')"
-          currency="CHF"
-          :value="chf(data.expenses)"
-          :delta="deltaText(expensesDelta)"
-        />
-      </UiSubStrip>
+      </UiKpiRow>
     </template>
 
     <template v-else>
       <UiHero :eyebrow="$t('dashboard.netPeriod')" currency="CHF" :value="chf(totals.net)" />
 
-      <UiSubStrip>
-        <UiSubStripItem
-          :label="$t('dashboard.income')"
+      <UiKpiRow>
+        <UiKpiCell :label="$t('dashboard.income')" currency="CHF" :value="chf(totals.income)" />
+        <UiKpiCell :label="$t('dashboard.expenses')" currency="CHF" :value="chf(totals.expenses)" />
+        <UiKpiCell :label="$t('dashboard.avgNet')" currency="CHF" :value="chf(totals.average)" />
+        <UiKpiCell
+          :label="$t('dashboard.openInvoices')"
           currency="CHF"
-          :value="chf(totals.income)"
+          :value="chf(data.invoices.open)"
+          :delta="overdueText"
+          warn
         />
-        <UiSubStripItem
-          :label="$t('dashboard.expenses')"
-          currency="CHF"
-          :value="chf(totals.expenses)"
-        />
-        <UiSubStripItem
-          :label="$t('dashboard.avgNet')"
-          currency="CHF"
-          :value="chf(totals.average)"
-        />
-      </UiSubStrip>
+      </UiKpiRow>
 
       <UiCard class="page-overview__chart">
         <div class="page-overview__card-head">
@@ -239,7 +248,13 @@ const greeting = useState('dashboard-greeting', () => {
             </span>
           </div>
         </div>
-        <UiBarChart :series="series" :labels="labels" :titles="titles" :format="money" />
+        <UiBarChart
+          :series="series"
+          :labels="labels"
+          :titles="titles"
+          :format="money"
+          :figure="chf"
+        />
       </UiCard>
     </template>
 
