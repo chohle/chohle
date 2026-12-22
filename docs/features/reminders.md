@@ -11,7 +11,7 @@ template you can edit per workspace.
 
 ## Where to find it
 
-- **Sidebar → Finance → Reminders** opens the Mahnungen page.
+- **Sidebar → Invoicing → Reminders** opens the Mahnungen page.
 - The page splits overdue invoices into two groups:
   - **Ready to send**: the next reminder level's wait window has
     elapsed; clicking **Preview** shows what the customer will see,

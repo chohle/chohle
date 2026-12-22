@@ -264,7 +264,7 @@ function go(link: string | undefined) {
   <FetchError v-if="error" @retry="refresh()" />
   <div v-else-if="data" class="page-activity">
     <UiPageHead
-      :crumb="`${$t('nav.workspace')} / ${$t('nav.activity')}`"
+      :crumb="`${$t('nav.overview')} / ${$t('nav.activity')}`"
       :title="$t('activity.title')"
       :subtitle="$t('activity.subtitle')"
     >

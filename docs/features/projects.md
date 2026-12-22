@@ -8,7 +8,7 @@ money coming in) and **Einkauf** (procurement, money going out).
 
 ## Where to find it
 
-- **Sidebar -> Workspace -> Pipeline** holds two items:
+- **Sidebar -> Invoicing -> Projects** holds two items:
   - **Vertrieb** (Sales, route `/sales`, `i-lucide-trending-up`)
   - **Einkauf** (Procurement, route `/procurement`, `i-lucide-shopping-cart`)
 - Each route renders the same `PipelineBoard.vue` kanban (sales and

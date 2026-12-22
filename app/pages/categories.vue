@@ -93,7 +93,7 @@ const income = computed(() => categories.value.filter((c) => c.type === 'income'
 <template>
   <div class="page-categories">
     <UiPageHead
-      :crumb="`${$t('nav.finance')} / ${$t('nav.categories')}`"
+      :crumb="`${$t('nav.catalog')} / ${$t('nav.categories')}`"
       :title="$t('nav.categories')"
       :subtitle="$t('categories.subtitle')"
     >

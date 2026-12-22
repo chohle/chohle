@@ -8,7 +8,7 @@ empty until you add your own.
 
 ## Where to find it
 
-**Sidebar -> Finance -> Categories** (route `/categories`, the
+**Sidebar -> Catalog -> Categories** (route `/categories`, the
 `i-lucide-tags` icon) opens a single card split into two columns,
 **Expenses** and **Income**, fed from `GET /api/categories` and
 filtered client-side by `type`. **Add category** in the top right opens

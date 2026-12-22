@@ -42,7 +42,7 @@ function open(id: number) {
 <template>
   <div class="page-invoices">
     <UiPageHead
-      :crumb="`${$t('nav.workspace')} / ${$t('nav.invoices')}`"
+      :crumb="`${$t('nav.invoicing')} / ${$t('nav.invoices')}`"
       :title="$t('nav.invoices')"
       :subtitle="$t('invoices.allSubtitle')"
     >

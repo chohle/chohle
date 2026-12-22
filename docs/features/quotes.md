@@ -8,7 +8,7 @@ date instead.
 
 ## Where to find it
 
-- **Sidebar -> Workspace -> Quotes** opens the list page with a KPI
+- **Sidebar -> Invoicing -> Quotes** opens the list page with a KPI
   strip (drafts / sent / accepted / all), a status filter, and a row
   per quote.
 - **New quote** in the top right opens a small modal asking only for

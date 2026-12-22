@@ -118,7 +118,7 @@ function levelLabel(level: 1 | 2 | 3 | null) {
 <template>
   <div class="page-reminders">
     <UiPageHead
-      :crumb="`${$t('nav.finance')} / ${$t('nav.reminders')}`"
+      :crumb="`${$t('nav.invoicing')} / ${$t('nav.reminders')}`"
       :title="$t('reminders.title')"
       :subtitle="$t('reminders.subtitle')"
     />

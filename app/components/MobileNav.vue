@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { isNavGroup, type NavItem } from '~/composables/useAppNav'
+import { isNavGroup, type NavItem, type NavSection } from '~/composables/useAppNav'
 
-// The navigation on a phone: a tab per area at the bottom of the screen. A tab
-// opens a sheet with the pages of its area; an area with a single page opens
-// that page right away.
+// The navigation on a phone: a tab per area at the bottom of the screen, and a
+// last one for the account and the rarely opened sections. A tab opens a sheet
+// with its pages; an area with a single page opens that page right away.
 const { t } = useI18n()
 const route = useRoute()
 const { sections, accountLinks, isActive, signOut } = useAppNav()
@@ -21,31 +21,45 @@ interface Tab {
   account?: boolean
 }
 
+/** A section's pages as the blocks of a sheet: its plain links, then each group. */
+function blocks(section: NavSection, label?: string) {
+  const plain = section.items.filter((e): e is NavItem => !isNavGroup(e))
+  return [
+    ...(plain.length ? [{ label, links: plain }] : []),
+    ...section.items.filter(isNavGroup).map((g) => ({ label: g.label, links: g.children }))
+  ]
+}
+
 const tabs = computed<Tab[]>(() => {
-  const areas = sections.value.map((section): Tab => {
-    const plain = section.items.filter((e): e is NavItem => !isNavGroup(e))
-    const groups = [
-      ...(plain.length ? [{ links: plain }] : []),
-      ...section.items.filter(isNavGroup).map((g) => ({ label: g.label, links: g.children }))
-    ]
-    return {
-      key: section.key,
-      label: section.tabLabel ?? section.label,
-      title: section.label,
-      icon: section.icon,
-      groups,
-      links: groups.flatMap((g) => g.links)
-    }
-  })
+  const areas = sections.value
+    .filter((section) => !section.more)
+    .map((section): Tab => {
+      const groups = blocks(section)
+      return {
+        key: section.key,
+        label: section.label,
+        title: section.label,
+        icon: section.icon,
+        groups,
+        links: groups.flatMap((g) => g.links)
+      }
+    })
+  // The last tab: the account's own pages, then the sections that get no tab.
+  const more = [
+    { links: accountLinks.value },
+    ...sections.value
+      .filter((section) => section.more)
+      .flatMap((section) => blocks(section, section.label))
+  ]
   return [
     ...areas,
     {
       key: 'account',
-      label: t('user.profile'),
-      title: t('user.profile'),
-      icon: 'i-lucide-circle-user',
-      groups: [{ links: accountLinks.value }],
-      links: accountLinks.value,
+      label: t('nav.tabMore'),
+      title: t('nav.tabMore'),
+      icon: 'i-lucide-menu',
+      groups: more,
+      links: more.flatMap((g) => g.links),
       account: true
     }
   ]

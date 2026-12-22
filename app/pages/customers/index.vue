@@ -178,7 +178,7 @@ async function remove(id: number) {
 <template>
   <div>
     <UiPageHead
-      :crumb="`${$t('nav.workspace')} / ${$t('nav.customers')}`"
+      :crumb="`${$t('nav.invoicing')} / ${$t('nav.customers')}`"
       :title="$t('nav.customers')"
       :subtitle="$t('customers.subtitle')"
     >

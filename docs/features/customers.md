@@ -7,7 +7,7 @@ language, the default payment term, and a per-customer article library.
 
 ## Where to find it
 
-- **Sidebar -> Workspace -> Customers** (route `/customers`, users
+- **Sidebar -> Invoicing -> Customers** (route `/customers`, users
   icon) opens the list page with a type filter (all / company /
   person), a name sort, and a row per customer showing name, customer
   number, city, and payment term.

@@ -8,7 +8,7 @@ paid once the money lands.
 
 ## Where to find it
 
-- **Sidebar -> Workspace -> Invoices** (route `/invoices`,
+- **Sidebar -> Invoicing -> Invoices** (route `/invoices`,
   `i-lucide-file-text` icon) opens the list page: a KPI strip
   (paid / sent-awaiting / drafts / total, each summing `total_rappen`),
   a draft/sent/paid/all segmented filter, and a row per invoice

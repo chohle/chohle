@@ -8,7 +8,7 @@ library, and per-customer articles scoped to a single
 
 ## Where to find it
 
-- **Sidebar -> Workspace -> Articles** (route `/articles`, package
+- **Sidebar -> Catalog -> Articles** (route `/articles`, package
   icon `i-lucide-package`) opens the global library: a table of
   name / unit / price / VAT with edit + delete per row.
 - **New article** (top right) opens a slideover form. The same

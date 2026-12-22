@@ -21,8 +21,10 @@ export type NavEntry = NavItem | NavGroup
 export interface NavSection {
   key: string
   label: string
-  /** A shorter name for the phone's tab bar, where the full one does not fit. */
-  tabLabel?: string
+  /** Shown without a heading in the sidebar. */
+  plain?: boolean
+  /** On a phone, part of the last tab ("More") instead of a tab of its own. */
+  more?: boolean
   icon: string
   items: NavEntry[]
 }
@@ -35,31 +37,32 @@ export function useAppNav() {
   const { t } = useI18n()
   const route = useRoute()
   const { user, clear } = useUserSession()
-  // Pending inbound-triage count drives the badge next to the Triage link.
+  // The number of unassigned inbound mails drives the badge next to their link.
   const { count: triageCount } = useTriageCount()
   // The assistant link only appears when the assistant is enabled for this instance.
   const assistantEnabled = computed(() => !!useRuntimeConfig().public.assistantEnabled)
 
+  // Grouped by task: what you look at first, billing a customer, the books,
+  // the mail, and the lists that are set up once.
   const allSections = computed<NavSection[]>(() => [
     {
-      key: 'workspace',
-      label: t('nav.workspace'),
-      tabLabel: t('nav.tabWorkspace'),
-      icon: 'i-lucide-layout-grid',
+      key: 'overview',
+      label: t('nav.overview'),
+      plain: true,
+      icon: 'i-lucide-layout-dashboard',
       items: [
         { label: t('nav.dashboard'), icon: 'i-lucide-layout-dashboard', to: '/' },
-        { label: t('nav.customers'), icon: 'i-lucide-users', to: '/customers' },
-        { label: t('nav.quotes'), icon: 'i-lucide-file-pen', to: '/quotes' },
+        { label: t('nav.activity'), icon: 'i-lucide-activity', to: '/activity' }
+      ]
+    },
+    {
+      key: 'invoicing',
+      label: t('nav.invoicing'),
+      icon: 'i-lucide-file-text',
+      items: [
         { label: t('nav.invoices'), icon: 'i-lucide-file-text', to: '/invoices' },
-        { label: t('nav.articles'), icon: 'i-lucide-package', to: '/articles' },
-        { label: t('nav.activity'), icon: 'i-lucide-activity', to: '/activity' },
-        { label: t('nav.conversations'), icon: 'i-lucide-mail', to: '/conversations' },
-        {
-          label: t('nav.triage'),
-          icon: 'i-lucide-inbox',
-          to: '/triage',
-          count: triageCount.value > 0 ? triageCount.value : undefined
-        },
+        { label: t('nav.quotes'), icon: 'i-lucide-file-pen', to: '/quotes' },
+        { label: t('nav.customers'), icon: 'i-lucide-users', to: '/customers' },
         {
           label: t('nav.pipeline'),
           icon: 'i-lucide-kanban',
@@ -67,7 +70,8 @@ export function useAppNav() {
             { label: t('nav.vertrieb'), icon: 'i-lucide-trending-up', to: '/sales' },
             { label: t('nav.einkauf'), icon: 'i-lucide-shopping-cart', to: '/procurement' }
           ]
-        }
+        },
+        { label: t('nav.reminders'), icon: 'i-lucide-bell', to: '/reminders' }
       ]
     },
     {
@@ -75,13 +79,42 @@ export function useAppNav() {
       label: t('nav.finance'),
       icon: 'i-lucide-wallet',
       items: [
-        { label: t('nav.income'), icon: 'i-lucide-banknote', to: '/income' },
         { label: t('nav.expenses'), icon: 'i-lucide-receipt', to: '/expenses' },
+        { label: t('nav.income'), icon: 'i-lucide-banknote', to: '/income' },
         { label: t('nav.payments'), icon: 'i-lucide-wallet', to: '/payments' },
         { label: t('nav.banking'), icon: 'i-lucide-landmark', to: '/banking' },
-        { label: t('nav.reminders'), icon: 'i-lucide-bell', to: '/reminders' },
-        { label: t('nav.categories'), icon: 'i-lucide-tags', to: '/categories' },
         { label: t('nav.taxExport'), icon: 'i-lucide-file-down', to: '/tax-export' }
+      ]
+    },
+    {
+      key: 'mail',
+      label: t('nav.mail'),
+      icon: 'i-lucide-mail',
+      items: [
+        { label: t('nav.conversations'), icon: 'i-lucide-mail', to: '/conversations' },
+        {
+          label: t('nav.triage'),
+          icon: 'i-lucide-inbox',
+          to: '/triage',
+          count: triageCount.value > 0 ? triageCount.value : undefined
+        }
+      ]
+    },
+    {
+      key: 'catalog',
+      label: t('nav.catalog'),
+      plain: true,
+      more: true,
+      icon: 'i-lucide-library',
+      items: [
+        {
+          label: t('nav.catalog'),
+          icon: 'i-lucide-library',
+          children: [
+            { label: t('nav.articles'), icon: 'i-lucide-package', to: '/articles' },
+            { label: t('nav.categories'), icon: 'i-lucide-tags', to: '/categories' }
+          ]
+        }
       ]
     },
     // The assistant is its own section, shown only when enabled for this instance.
@@ -90,6 +123,7 @@ export function useAppNav() {
           {
             key: 'assistant',
             label: t('nav.assistantSection'),
+            more: true,
             icon: 'i-lucide-sparkles',
             items: [{ label: t('nav.assistant'), icon: 'i-lucide-sparkles', to: '/assistant' }]
           }
@@ -99,7 +133,7 @@ export function useAppNav() {
     {
       key: 'admin',
       label: t('nav.admin'),
-      tabLabel: t('nav.tabAdmin'),
+      more: true,
       icon: 'i-lucide-shield',
       items: [{ label: t('nav.history'), icon: 'i-lucide-history', to: '/audit' }]
     }

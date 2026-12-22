@@ -80,7 +80,7 @@ async function submitCreate() {
 <template>
   <div class="page-quotes">
     <UiPageHead
-      :crumb="`${$t('nav.workspace')} / ${$t('nav.quotes')}`"
+      :crumb="`${$t('nav.invoicing')} / ${$t('nav.quotes')}`"
       :title="$t('nav.quotes')"
       :subtitle="$t('quotes.allSubtitle')"
     >

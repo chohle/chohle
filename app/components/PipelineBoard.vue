@@ -291,7 +291,7 @@ const crumb = computed(() => {
     direction === 'procurement'
       ? t('pipeline.direction.procurement')
       : t('pipeline.direction.sales')
-  return `${t('nav.workspace')} / ${dir}`
+  return `${t('nav.invoicing')} / ${dir}`
 })
 const newLabel = computed(() =>
   direction === 'procurement' ? t('pipeline.newProcurement') : t('pipeline.newProject')
