@@ -58,11 +58,12 @@
     min-height: 200px;
   }
 
+  // The stage name with its count, and the stage's total on a line of its
+  // own: side by side the longer names ("Quote requested") were cut off.
   &__col-head {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    flex-direction: column;
+    gap: 5px;
     padding-bottom: 12px;
     margin-bottom: 10px;
     border-bottom: 1px solid var(--border);
@@ -113,7 +114,7 @@
     background: var(--surface-3);
   }
   &__col-total {
-    flex-shrink: 0;
+    padding-left: 16px;
     font-size: 11px;
     color: var(--ink-3);
     white-space: nowrap;
