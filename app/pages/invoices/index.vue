@@ -5,6 +5,7 @@ interface InvoiceRow {
   title: string
   status: 'draft' | 'sent' | 'paid'
   issue_date: string
+  due_date: string | null
   customer_id: number
   customer_name: string
   project_id: number | null
@@ -106,6 +107,7 @@ function open(id: number) {
               <th>{{ $t('common.title') }}</th>
               <th>{{ $t('invoices.projectCol') }}</th>
               <th>{{ $t('invoices.issueDate') }}</th>
+              <th>{{ $t('invoices.dueDate') }}</th>
               <th>{{ $t('invoices.statusLabel') }}</th>
               <th class="right">{{ $t('common.total') }}</th>
             </tr>
@@ -131,6 +133,7 @@ function open(id: number) {
                 <span v-else class="page-invoices__muted">—</span>
               </td>
               <td class="mono">{{ dateCh(inv.issue_date) }}</td>
+              <td class="mono">{{ inv.due_date ? dateCh(inv.due_date) : '—' }}</td>
               <td>
                 <UiOutlinedChip :status="inv.status">{{
                   $t(`status.${inv.status}`)

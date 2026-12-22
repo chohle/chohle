@@ -743,6 +743,8 @@
     "toastSaved": "Rechnung gespeichert",
     "send": "Senden",
     "continue": "Weiter",
+    "saveForLater": "Speichern, später senden",
+    "dueInDays": "{n} Tage nach dem Rechnungsdatum",
     "markPaid": "Als bezahlt markieren",
     "markUnpaid": "Als unbezahlt markieren",
     "recipient": "Empfänger",

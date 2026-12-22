@@ -743,6 +743,8 @@
     "toastSaved": "Invoice saved",
     "send": "Send",
     "continue": "Continue",
+    "saveForLater": "Save, send later",
+    "dueInDays": "{n} days after the issue date",
     "markPaid": "Mark as paid",
     "markUnpaid": "Mark as unpaid",
     "recipient": "Recipient",

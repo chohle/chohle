@@ -154,6 +154,12 @@ function lineAmount(r: EditRow) {
   return lineNetRappen(toLine(r))
 }
 
+// How long the customer has, counted from the issue date.
+const dueHint = computed(() => {
+  const days = Math.round((Date.parse(header.dueDate) - Date.parse(header.issueDate)) / 86_400_000)
+  return Number.isFinite(days) && days >= 0 ? t('invoices.dueInDays', { n: days }) : undefined
+})
+
 const saving = ref(false)
 const confirmDelete = ref(false)
 const formRef = ref()
@@ -190,6 +196,11 @@ async function save() {
   } finally {
     saving.value = false
   }
+}
+// The draft is kept and the list of invoices shows it; nothing is sent.
+async function saveForLater() {
+  await save()
+  await navigateTo('/invoices')
 }
 async function removeInvoice() {
   await $fetch(`/api/invoices/${id}`, { method: 'DELETE' })
@@ -362,6 +373,9 @@ const sendPreview = ref(false)
               <UFormField :label="$t('invoices.issueDate')">
                 <UiDatePicker v-model="header.issueDate" />
               </UFormField>
+              <UFormField :label="$t('invoices.dueDate')" :help="dueHint">
+                <UiDatePicker v-model="header.dueDate" />
+              </UFormField>
             </div>
           </UiCard>
 
@@ -462,8 +476,8 @@ const sendPreview = ref(false)
       </UForm>
 
       <div class="foot">
-        <button data-write class="ed-btn-ghost" :disabled="saving" @click="save">
-          {{ $t('common.save') }}
+        <button data-write class="ed-btn-ghost" :disabled="saving" @click="saveForLater">
+          {{ $t('invoices.saveForLater') }}
         </button>
         <button data-write class="ed-btn-primary" :disabled="saving" @click="formRef?.submit()">
           {{ $t('invoices.continue') }} <UIcon name="i-lucide-arrow-right" class="size-3.5" />

@@ -743,6 +743,8 @@
     "toastSaved": "Facture enregistrée",
     "send": "Envoyer",
     "continue": "Continuer",
+    "saveForLater": "Enregistrer, envoyer plus tard",
+    "dueInDays": "{n} jours après la date de facture",
     "markPaid": "Marquer comme payée",
     "markUnpaid": "Marquer comme impayée",
     "recipient": "Destinataire",
