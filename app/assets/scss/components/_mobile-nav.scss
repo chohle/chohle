@@ -26,7 +26,8 @@
     padding: 0 2px;
     background: transparent;
     border: 0;
-    color: var(--ink-3);
+    // Dark enough to read as small text on the grey bar.
+    color: var(--ink-2);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
 
