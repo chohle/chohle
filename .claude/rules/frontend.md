@@ -22,6 +22,9 @@ paths:
 - Destructive actions ask first (`useConfirm`).
 - A page members may open is listed in `shared/permissions.ts`, and must not
   load admin-only data for them.
+- A page gets its place in the navigation in `app/composables/useAppNav.ts`.
+  The desktop sidebar (`AppSidebar`) and the phone's tab bar (`MobileNav`) both
+  render that list; do not add a link to only one of them.
 - HTML from outside (emails) is rendered only through `InboundHtml`.
 - A button or link that adds, changes, sends or deletes something gets the
   attribute `data-write`. An account that only reads (the accountant role) is

@@ -1,129 +1,28 @@
 <script setup lang="ts">
 import { mayOpenPage } from '~~/shared/permissions'
+import { isNavGroup, type NavGroup, type NavItem } from '~/composables/useAppNav'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import { useRouter } from 'vue-router'
 
 const { t } = useI18n()
-const route = useRoute()
-const { user, clear } = useUserSession()
+const { user } = useUserSession()
 const username = computed(() => user.value?.username ?? 'Owner')
 const userEmail = computed(() => (user.value as { email?: string } | null)?.email ?? '')
 
-const { isOpen: mobileOpen, close: closeMobile } = useMobileNav()
 const { isCollapsed } = useSidebarCollapse()
 const router = useRouter()
 
-// Pending inbound-triage count drives the badge next to the Triage link.
-const { count: triageCount, refresh: refreshTriageCount } = useTriageCount()
+// The Triage badge's count is loaded here once; the mobile bar shows the same state.
+const { refresh: refreshTriageCount } = useTriageCount()
 // The shared inbox is the admin's; a member has no count to load.
 onMounted(() => {
   if (mayOpenPage(user.value?.role, '/triage')) refreshTriageCount()
 })
 
-async function onSignOut() {
-  await clear()
-  await navigateTo('/login')
-}
-
-// A `Group` is a parent that holds children but isn't itself a route; it
-// renders as a collapsible header in the sidebar. A regular `Item` is a
-// link (with no children). `to` is required on items, omitted on groups.
-interface Item {
-  label: string
-  icon: string
-  to: string
-  count?: number | string
-}
-interface Group {
-  label: string
-  icon: string
-  children: Item[]
-}
-type Entry = Item | Group
-interface Section {
-  label: string
-  items: Entry[]
-}
-
-function isGroup(e: Entry): e is Group {
-  return 'children' in e
-}
-
-// The assistant link only appears when the assistant is enabled for this instance.
-const assistantEnabled = computed(() => !!useRuntimeConfig().public.assistantEnabled)
-
-const allSections = computed<Section[]>(() => [
-  {
-    label: t('nav.workspace'),
-    items: [
-      { label: t('nav.dashboard'), icon: 'i-lucide-layout-dashboard', to: '/' },
-      { label: t('nav.customers'), icon: 'i-lucide-users', to: '/customers' },
-      { label: t('nav.quotes'), icon: 'i-lucide-file-pen', to: '/quotes' },
-      { label: t('nav.invoices'), icon: 'i-lucide-file-text', to: '/invoices' },
-      { label: t('nav.articles'), icon: 'i-lucide-package', to: '/articles' },
-      { label: t('nav.activity'), icon: 'i-lucide-activity', to: '/activity' },
-      { label: t('nav.conversations'), icon: 'i-lucide-mail', to: '/conversations' },
-      {
-        label: t('nav.triage'),
-        icon: 'i-lucide-inbox',
-        to: '/triage',
-        count: triageCount.value > 0 ? triageCount.value : undefined
-      },
-      {
-        label: t('nav.pipeline'),
-        icon: 'i-lucide-kanban',
-        children: [
-          { label: t('nav.vertrieb'), icon: 'i-lucide-trending-up', to: '/sales' },
-          { label: t('nav.einkauf'), icon: 'i-lucide-shopping-cart', to: '/procurement' }
-        ]
-      }
-    ]
-  },
-  {
-    label: t('nav.finance'),
-    items: [
-      { label: t('nav.income'), icon: 'i-lucide-banknote', to: '/income' },
-      { label: t('nav.expenses'), icon: 'i-lucide-receipt', to: '/expenses' },
-      { label: t('nav.payments'), icon: 'i-lucide-wallet', to: '/payments' },
-      { label: t('nav.banking'), icon: 'i-lucide-landmark', to: '/banking' },
-      { label: t('nav.reminders'), icon: 'i-lucide-bell', to: '/reminders' },
-      { label: t('nav.categories'), icon: 'i-lucide-tags', to: '/categories' },
-      { label: t('nav.taxExport'), icon: 'i-lucide-file-down', to: '/tax-export' }
-    ]
-  },
-  // The assistant is its own section, shown only when enabled for this instance.
-  ...(assistantEnabled.value
-    ? [
-        {
-          label: t('nav.assistantSection'),
-          items: [{ label: t('nav.assistant'), icon: 'i-lucide-sparkles', to: '/assistant' }]
-        }
-      ]
-    : []),
-  // Admin-only pages; the section disappears for every other role.
-  {
-    label: t('nav.admin'),
-    items: [{ label: t('nav.history'), icon: 'i-lucide-history', to: '/audit' }]
-  }
-])
-
-// A member only sees the areas they may open (shared/permissions.ts).
-const allowed = (to: string) => mayOpenPage(user.value?.role, to)
-const sections = computed<Section[]>(() =>
-  allSections.value
-    .map((section) => ({
-      ...section,
-      items: section.items
-        .map((e) => (isGroup(e) ? { ...e, children: e.children.filter((c) => allowed(c.to)) } : e))
-        .filter((e) => (isGroup(e) ? e.children.length > 0 : allowed(e.to)))
-    }))
-    .filter((section) => section.items.length > 0)
-)
-
-function isActive(to: string) {
-  if (to === '/') return route.path === '/'
-  return route.path === to || route.path.startsWith(to + '/')
-}
+const { sections, accountLinks, isActive, signOut } = useAppNav()
+type Item = NavItem
+type Group = NavGroup
+const isGroup = isNavGroup
 
 function groupContainsRoute(g: Group) {
   return g.children.some((c) => isActive(c.to))
@@ -155,30 +54,18 @@ function groupMenu(g: Group): DropdownMenuItem[][] {
 }
 
 const userMenu = computed<DropdownMenuItem[][]>(() => [
-  [
-    { label: t('user.profile'), icon: 'i-lucide-user', to: '/profile' },
-    { label: t('user.billing'), icon: 'i-lucide-credit-card', to: '/billing' },
-    { label: t('user.settings'), icon: 'i-lucide-settings', to: '/settings' }
-  ].filter((item) => allowed(item.to)),
-  [{ label: t('user.logout'), icon: 'i-lucide-log-out', onSelect: onSignOut }]
+  accountLinks.value,
+  [{ label: t('user.logout'), icon: 'i-lucide-log-out', onSelect: signOut }]
 ])
 </script>
 
 <template>
-  <aside class="app-sidebar" :class="{ 'is-open': mobileOpen, 'is-collapsed': isCollapsed }">
+  <aside class="app-sidebar" :class="{ 'is-collapsed': isCollapsed }">
     <div class="brand">
       <NuxtLink to="/" class="brand-link" aria-label="chohle">
         <img v-if="!isCollapsed" src="/chohle.svg" alt="chohle" class="brand-logo" />
         <span v-else class="brand-mark" aria-hidden="true">c</span>
       </NuxtLink>
-      <button
-        class="app-sidebar__close"
-        type="button"
-        :aria-label="$t('common.close')"
-        @click="closeMobile"
-      >
-        <UIcon name="i-lucide-x" class="size-4" />
-      </button>
     </div>
 
     <nav class="nav">

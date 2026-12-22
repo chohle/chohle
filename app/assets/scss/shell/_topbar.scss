@@ -100,12 +100,37 @@
     color: var(--ink-3);
   }
 
+  // Shown instead of the panel toggle where there is no sidebar to collapse.
+  &__brand {
+    display: none;
+    justify-self: start;
+    align-items: center;
+  }
+
+  &__brand-logo {
+    height: 22px;
+    width: auto;
+    display: block;
+  }
+
+  // Logo is shipped in ink-black; flip it to ink-white in dark theme.
+  :root[data-theme="dark"] & &__brand-logo {
+    filter: invert(1);
+  }
+
   @media (max-width: 900px) {
     padding: 0 16px;
+
+    &__panel {
+      display: none;
+    }
+    &__brand {
+      display: inline-flex;
+    }
   }
 
   // On mobile the search moves to the right edge as an icon-only button,
-  // matching the panel toggle on the left. The 3-zone grid flattens to
+  // opposite the brand on the left. The 3-zone grid flattens to
   // a simple two-end flex layout.
   @media (max-width: 700px) {
     display: flex;
