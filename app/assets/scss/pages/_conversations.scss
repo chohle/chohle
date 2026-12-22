@@ -1,54 +1,31 @@
 .page-conversations {
-  &__shell {
-    display: grid;
-    grid-template-columns: minmax(280px, 360px) 1fr;
-    gap: 22px;
-    align-items: start;
-    margin-top: 22px;
-    min-height: 60vh;
+  // The filters: which customer, awaiting a reply or not, and a text search.
+  &__bar {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 22px 0 14px;
   }
 
-  // One column: the list, or the conversation that was picked from it.
-  @media (max-width: 960px) {
-    &__shell {
-      grid-template-columns: 1fr;
-      margin-top: 8px;
-    }
-    &__shell.is-picked .conv-list,
-    &__shell:not(.is-picked) .conv-thread {
-      display: none;
-    }
-    // Nothing is open while the list shows, so no row is marked.
-    &__shell:not(.is-picked) .conv-list__row.is-active {
-      background: transparent;
-    }
+  &__company {
+    min-width: 220px;
   }
-}
-
-.conv-list {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  max-height: 70vh;
-  overflow-y: auto;
 
   &__search {
-    position: sticky;
-    top: 0;
-    z-index: 1;
+    flex: 1 1 220px;
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 0 16px;
-    border-bottom: 1px solid var(--border-strong);
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--ink-3);
 
     input {
       flex: 1;
       min-width: 0;
-      height: 44px;
+      height: 34px;
       border: 0;
       outline: 0;
       background: transparent;
@@ -61,9 +38,26 @@
     }
 
     &:focus-within {
+      border-color: var(--ink);
       color: var(--ink);
     }
   }
+
+  @media (max-width: 700px) {
+    &__bar {
+      margin-top: 8px;
+    }
+    &__company {
+      flex: 1 1 100%;
+    }
+  }
+}
+
+.conv-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
 
   &__none {
     margin: 0;
@@ -72,16 +66,18 @@
     color: var(--ink-3);
   }
 
-  @media (max-width: 960px) {
-    max-height: none;
-  }
-
+  // One conversation per line: customer, project, last subject, number of
+  // messages, date of the last one.
   &__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 2fr) 36px 84px;
+    align-items: baseline;
+    gap: 14px;
     text-align: left;
     background: transparent;
     border: 0;
     border-bottom: 1px solid var(--border);
-    padding: 12px 14px;
+    padding: 13px 16px;
     cursor: pointer;
     color: var(--ink);
     transition: background-color 0.12s ease;
@@ -92,68 +88,82 @@
     &:hover {
       background: var(--surface-2);
     }
-    &.is-active {
-      background: var(--surface-3);
-    }
     &:focus-visible {
       outline: 2px solid var(--ink);
       outline-offset: -2px;
     }
   }
 
-  &__row-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
+  &__name,
+  &__project,
+  &__snippet {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__name {
     font-size: 13px;
     font-weight: 500;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
-  &__time {
-    font-size: 10.5px;
-    color: var(--ink-3);
-    flex-shrink: 0;
+  // Marks a conversation whose last message came from the contact.
+  &__dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    background: var(--ink);
+    vertical-align: 1px;
   }
 
-  &__row-sub {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 2px;
+  &__project {
     font-size: 11px;
     color: var(--ink-3);
   }
 
-  &__project {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__count {
-    color: var(--ink-3);
-    flex-shrink: 0;
-  }
-
-  &__row-snippet {
-    margin-top: 4px;
-    font-size: 12px;
+  &__snippet {
+    font-size: 12.5px;
     color: var(--ink-2);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   &__dir {
     color: var(--ink-3);
     margin-right: 4px;
+  }
+
+  &__count,
+  &__time {
+    font-size: 10.5px;
+    color: var(--ink-3);
+    text-align: right;
+  }
+
+  // Phone: name and date, then project and count, then the subject.
+  @media (max-width: 700px) {
+    &__row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "name time"
+        "project count"
+        "snippet snippet";
+      gap: 3px 10px;
+    }
+    &__name {
+      grid-area: name;
+    }
+    &__time {
+      grid-area: time;
+    }
+    &__project {
+      grid-area: project;
+    }
+    &__count {
+      grid-area: count;
+    }
+    &__snippet {
+      grid-area: snippet;
+    }
   }
 }
 
@@ -163,14 +173,8 @@
   padding: 18px 20px 24px;
   min-height: 60vh;
 
-  // Only where the list and the conversation do not fit side by side.
   &__back {
-    display: none;
     margin: -6px 0 12px -8px;
-
-    @media (max-width: 960px) {
-      display: inline-flex;
-    }
   }
 
   &__head {
@@ -250,6 +254,11 @@
   }
 
   &__filter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
     margin-top: 12px;
   }
 
