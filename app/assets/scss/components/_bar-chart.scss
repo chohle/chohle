@@ -129,6 +129,15 @@
     }
   }
 
+  &__plot--dense &__figure {
+    font-size: 9px;
+    letter-spacing: -0.02em;
+
+    @media (max-width: 1100px) {
+      display: none;
+    }
+  }
+
   &__labels {
     display: grid;
     grid-template-columns: repeat(var(--n), minmax(0, 1fr));

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Bars side by side per column. With up to six columns each bar carries its
-// figure; pointing at, tapping or focusing a column shows its figures in a
+// Bars side by side per column, each with its figure above it where there is
+// room. Pointing at, tapping or focusing a column shows its figures in a
 // tooltip beside it.
 interface Series {
   label: string
@@ -33,8 +33,9 @@ const max = computed(
   () => Math.max(0, ...props.series.flatMap((s) => s.values.slice(0, n.value))) || 1
 )
 
-// More than six columns leave no room for a figure on every bar.
-const figures = computed(() => !!props.figure && n.value <= 6)
+const figures = computed(() => !!props.figure)
+// More than six columns: the figures are set smaller, and only on a wide screen.
+const dense = computed(() => n.value > 6)
 
 const active = ref<number | null>(null)
 watch(n, () => (active.value = null))
@@ -59,7 +60,7 @@ const describe = (i: number) =>
   <figure class="bar-chart" :style="{ '--n': n }">
     <div
       class="bar-chart__plot"
-      :class="{ 'bar-chart__plot--figures': figures }"
+      :class="{ 'bar-chart__plot--figures': figures, 'bar-chart__plot--dense': dense }"
       :style="{ height: `${height}px` }"
       @pointerleave="onLeave"
     >
