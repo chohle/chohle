@@ -1,8 +1,5 @@
 // The phone navigation: a tab bar fixed to the bottom and the sheet a tab opens.
-// Its rounded shapes are its own; the rest of the shell keeps the shared radius.
 .mobile-nav {
-  --mobile-nav-radius: 14px;
-
   display: none;
 
   @media (max-width: 900px) {
@@ -13,10 +10,9 @@
     align-items: stretch;
     height: calc(var(--mobile-nav-h) + env(safe-area-inset-bottom));
     padding: 0 6px env(safe-area-inset-bottom);
-    border-top: 1px solid var(--border);
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
-    backdrop-filter: saturate(140%) blur(12px);
-    -webkit-backdrop-filter: saturate(140%) blur(12px);
+    // Grey, so the bar stands apart from the white page above it.
+    border-top: 1px solid var(--border-strong);
+    background: var(--surface-3);
   }
 
   &__tab {
@@ -47,13 +43,13 @@
     justify-content: center;
     width: 52px;
     height: 30px;
-    border-radius: 999px;
+    border-radius: var(--radius);
     transition:
       background 0.15s ease,
       color 0.15s ease;
 
     .is-open > & {
-      background: var(--surface-3);
+      background: var(--surface);
     }
     .is-current > & {
       background: var(--accent);
@@ -75,7 +71,7 @@
     height: 7px;
     border-radius: 50%;
     background: var(--warn);
-    box-shadow: 0 0 0 2px var(--bg);
+    box-shadow: 0 0 0 2px var(--surface-3);
   }
 
   &__label {
@@ -95,7 +91,6 @@
   // --- the sheet (rendered at the end of <body>, outside .mobile-nav) ---
 
   &__sheet {
-    --mobile-nav-radius: 14px;
     background: var(--surface);
     color: var(--ink);
   }
@@ -116,7 +111,7 @@
   }
 
   &__group {
-    border-radius: var(--mobile-nav-radius);
+    border-radius: var(--radius);
     background: var(--surface-3);
     overflow: hidden;
   }
@@ -152,7 +147,7 @@
     }
 
     &.is-current {
-      border-radius: var(--mobile-nav-radius);
+      border-radius: var(--radius);
       background: var(--accent);
       color: var(--accent-ink);
       font-weight: 600;
