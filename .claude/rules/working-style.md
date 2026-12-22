@@ -24,8 +24,11 @@ owner real money, so correctness comes before speed and before elegance.
 - Logic in `server/utils/` or `shared/` gets a unit test.
 - A change a user can see gets tried in the running app (the `live-check`
   skill), not only type-checked.
-- Run `yarn format:check`, `yarn typecheck`, `yarn test`, `yarn build` and
-  `yarn smoke` before calling a change done. CI runs the same five.
+- Run `yarn format:check`, `yarn typecheck`, `yarn test`, `yarn build`,
+  `yarn smoke` and `yarn browser-check` before calling a change done. CI runs
+  the same six.
+- A change to what a role may see or do gets a line in
+  `scripts/browser-check.mjs`.
 
 ## Report plainly
 

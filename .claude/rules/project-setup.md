@@ -31,6 +31,7 @@ yarn typecheck
 yarn test                # Vitest unit tests
 yarn build
 yarn smoke               # boots the build and exercises PDFs and the main pages
+yarn browser-check       # signs in as each role in a browser (once: yarn playwright install chromium)
 ```
 
 ## Where things live
