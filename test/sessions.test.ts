@@ -9,6 +9,7 @@ import {
   listSessions,
   openSession,
   pruneSessions,
+  rotateSession,
   startSession
 } from '../server/utils/sessions'
 
@@ -41,6 +42,30 @@ describe('describeAgent', () => {
     ).toBe('Edge on Linux')
     expect(describeAgent('curl/8.7.1')).toBe('Unknown device')
     expect(describeAgent(undefined)).toBe('Unknown device')
+  })
+})
+
+describe('describeAgent on iOS', () => {
+  const ios = (name: string) =>
+    `Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ${name} Mobile/15E148 Safari/604.1`
+  it('tells the browsers apart, which all carry Safari in their name there', () => {
+    expect(describeAgent(ios('CriOS/131.0.6778.73'))).toBe('Chrome on iOS')
+    expect(describeAgent(ios('FxiOS/133.0'))).toBe('Firefox on iOS')
+    expect(describeAgent(ios('EdgiOS/131.0'))).toBe('Edge on iOS')
+    expect(describeAgent(ios('Version/18.1'))).toBe('Safari on iOS')
+  })
+})
+
+describe('rotateSession', () => {
+  it('keeps the session and makes the old secret worthless', () => {
+    const first = startSession(db, 1, { ip: '1.1.1.1', userAgent: CHROME_MAC })
+    const sid = rotateSession(db, first.id)
+    expect(sid).not.toBe(first.sid)
+    expect(openSession(db, 1, first.sid)).toBeUndefined()
+    expect(openSession(db, 1, sid)).toEqual({ id: first.id })
+    // Signing out with the old cookie no longer ends it.
+    endSessionByToken(db, first.sid)
+    expect(openSession(db, 1, sid)).toEqual({ id: first.id })
   })
 })
 

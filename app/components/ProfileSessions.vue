@@ -39,6 +39,7 @@ function failed(err: unknown) {
 }
 
 async function end(session: Session) {
+  if (!(await confirm())) return
   try {
     await $fetch(`/api/auth/sessions/${session.id}`, { method: 'DELETE' })
     await refresh()
@@ -57,6 +58,10 @@ async function endOthers() {
     failed(err)
   }
 }
+
+// The profile page reloads the list after a password change, which ends the
+// other sessions.
+defineExpose({ refresh })
 </script>
 
 <template>

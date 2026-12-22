@@ -20,11 +20,13 @@ A session nobody has used for 30 days ends by itself.
 
 When an account signs in from a browser it has not used before, it gets an
 email naming the device, the address and the time. The very first sign-in of an
-account sends nothing.
+account sends nothing, and neither does the first one after upgrading to the
+version that introduced this: there is nothing to compare it with yet.
 
 The email goes to the account's own address. An admin created with
 `chohle admin:create` has no address of their own; theirs goes to the email
-address in the business profile. Without a mail server nothing is sent, and
+address in the business profile, so fill that in to get these notices. Without
+a mail server nothing is sent, and
 signing in is never delayed by it.
 
 If you get such an email and it was not you: sign in, change your password,
@@ -37,6 +39,8 @@ choose **Sign out everywhere else**, and set up
   set `NUXT_RATE_LIMIT_TRUSTED_PROXY_HOPS` as described in
   [Hosting](../HOSTING.md), or every session shows the proxy's address.
 - "New device" is decided from the browser's identification, which a browser
-  update changes. An occasional notice after an update is normal.
+  update changes. An occasional notice after an update is normal. Two machines
+  with the very same browser and system version look alike and count as one,
+  so this is a warning sign, not a guarantee.
 - Upgrading to the version that introduced this signs everyone out once.
 - Not available in demo mode.

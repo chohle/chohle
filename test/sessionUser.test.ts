@@ -1,6 +1,7 @@
 import type { H3Event } from 'h3'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  currentSessionId,
   requestUser,
   requireAdmin,
   requireUser,
@@ -21,6 +22,11 @@ beforeEach(() => {
 })
 
 describe('session helpers', () => {
+  it('names the session the guard found, or none', () => {
+    expect(currentSessionId({ context: { sessionId: 7 } } as unknown as H3Event)).toBe(7)
+    expect(currentSessionId(eventFor())).toBeNull()
+  })
+
   it('reads the user the session guard verified, or nothing', () => {
     expect(requestUser(eventFor())).toBeUndefined()
     expect(requestUser(member)).toMatchObject({ id: 2, role: 'member' })

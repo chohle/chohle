@@ -26,13 +26,15 @@ function hash(value: string): string {
 /** "Firefox on Windows" from a User-Agent header. Coarse on purpose. */
 export function describeAgent(userAgent: string | undefined): string {
   const ua = userAgent ?? ''
-  const browser = /Edg\//.test(ua)
+  // On iOS every browser carries "Safari/" and its own short name instead of
+  // the desktop one.
+  const browser = /Edg\/|EdgiOS\//.test(ua)
     ? 'Edge'
     : /OPR\/|Opera/.test(ua)
       ? 'Opera'
-      : /Firefox\//.test(ua)
+      : /Firefox\/|FxiOS\//.test(ua)
         ? 'Firefox'
-        : /Chrome\//.test(ua)
+        : /Chrome\/|CriOS\//.test(ua)
           ? 'Chrome'
           : /Safari\//.test(ua)
             ? 'Safari'
@@ -121,6 +123,17 @@ export function listSessions(db: Database, userId: number): SessionRow[] {
        WHERE user_id = ? ORDER BY last_seen_at DESC, id DESC`
     )
     .all(userId) as SessionRow[]
+}
+
+/**
+ * Give an open session a new secret and return it. After a password change
+ * the browser that stays signed in gets one, so a request still on its way
+ * with the old cookie is refused without taking the session down with it.
+ */
+export function rotateSession(db: Database, id: number): string {
+  const sid = randomBytes(32).toString('hex')
+  db.prepare('UPDATE user_sessions SET token_hash = ? WHERE id = ?').run(hash(sid), id)
+  return sid
 }
 
 /** End one session of this user. False when it is not theirs or already gone. */
