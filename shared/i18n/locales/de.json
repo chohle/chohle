@@ -490,7 +490,7 @@
       "subtitle": "Was wartet, und was du zuletzt geschrieben hast.",
       "draftQuotes": "Offerten im Entwurf",
       "quotesWaiting": "Offerten ohne Antwort",
-      "quotesExpiring": "{n} laufen innert einer Woche ab",
+      "quotesExpiring": "{n} sind abgelaufen oder laufen innert einer Woche ab",
       "draftInvoices": "Rechnungen im Entwurf",
       "invoicesOpen": "Rechnungen versendet, nicht bezahlt",
       "invoicesOverdue": "{n} überfällig",

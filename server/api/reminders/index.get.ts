@@ -32,7 +32,7 @@ export interface ReminderListRow {
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
   const db = useDb()
-  const today = new Date().toISOString().slice(0, 10)
+  const today = businessDay()
 
   const cfg = db
     .prepare(

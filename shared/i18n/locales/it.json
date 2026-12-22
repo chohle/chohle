@@ -490,7 +490,7 @@
       "subtitle": "Cosa è in attesa, e cosa hai scritto per ultimo.",
       "draftQuotes": "Offerte in bozza",
       "quotesWaiting": "Offerte in attesa di risposta",
-      "quotesExpiring": "{n} scadono entro una settimana",
+      "quotesExpiring": "{n} sono scaduti o scadono entro una settimana",
       "draftInvoices": "Fatture in bozza",
       "invoicesOpen": "Fatture inviate, non pagate",
       "invoicesOverdue": "{n} scadute",

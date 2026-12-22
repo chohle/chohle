@@ -32,7 +32,7 @@ function escapeMd(s: string) {
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
   const db = useDb()
-  const today = new Date().toISOString().slice(0, 10)
+  const today = businessDay()
 
   // Constrain queries to the last year so the feed doesn't degrade as the
   // workspace ages. Custom-month picks before this window will fall outside

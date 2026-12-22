@@ -490,7 +490,7 @@
       "subtitle": "Ce qui attend, et ce que vous avez écrit en dernier.",
       "draftQuotes": "Offres en brouillon",
       "quotesWaiting": "Offres en attente de réponse",
-      "quotesExpiring": "{n} expirent dans la semaine",
+      "quotesExpiring": "{n} ont expiré ou expirent dans la semaine",
       "draftInvoices": "Factures en brouillon",
       "invoicesOpen": "Factures envoyées, non payées",
       "invoicesOverdue": "{n} en retard",
