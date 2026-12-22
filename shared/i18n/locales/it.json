@@ -484,7 +484,22 @@
     "recurringIncome": "Entrate ricorrenti",
     "netHeroEyebrow": "Netto questo mese · dopo spese",
     "last6Months": "Entrate & uscite · ultimi 6 mesi",
-    "outstandingShort": "CHF {amount} in sospeso"
+    "outstandingShort": "CHF {amount} in sospeso",
+    "work": {
+      "title": "Ciao, {name}.",
+      "subtitle": "Cosa è in attesa, e cosa hai scritto per ultimo.",
+      "draftQuotes": "Offerte in bozza",
+      "quotesWaiting": "Offerte in attesa di risposta",
+      "quotesExpiring": "{n} scadono entro una settimana",
+      "draftInvoices": "Fatture in bozza",
+      "invoicesOpen": "Fatture inviate, non pagate",
+      "invoicesOverdue": "{n} scadute",
+      "mine": "I tuoi ultimi documenti",
+      "emptyTitle": "Ancora niente",
+      "emptyText": "Le offerte e le fatture che scrivi appariranno qui.",
+      "invoice": "Fattura",
+      "quote": "Offerta"
+    }
   },
   "expenses": {
     "details": "Dettagli della spesa",

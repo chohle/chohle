@@ -91,46 +91,48 @@ and download the tax export, and cannot change anything.
 
 ### What each role can do
 
-| Area                  | What                                                     | Admin | Member | Accountant |
-| --------------------- | -------------------------------------------------------- | :---: | :----: | :--------: |
-| **Customers**         | See                                                      |   ✓   |   ✓    |     ✓      |
-|                       | Create, change, delete                                   |   ✓   |   ✓    |            |
-| **Articles**          | See                                                      |   ✓   |   ✓    |     ✓      |
-|                       | Create, change, delete                                   |   ✓   |   ✓    |            |
-| **Quotes**            | See, PDF                                                 |   ✓   |   ✓    |     ✓      |
-|                       | Write, change, send by email, attach documents           |   ✓   |   ✓    |            |
-| **Invoices**          | See, PDF with QR-bill                                    |   ✓   |   ✓    |     ✓      |
-|                       | Write, change, send by email                             |   ✓   |   ✓    |            |
-|                       | Send payment reminders                                   |   ✓   |        |            |
-| **Sales pipeline**    | See projects, stages, notes                              |   ✓   |   ✓    |     ✓      |
-|                       | Read the email conversations of a project                |   ✓   |   ✓    |            |
-|                       | Change them                                              |   ✓   |   ✓    |            |
-| **Procurement**       | See supplier projects                                    |   ✓   |        |     ✓      |
-|                       | Change them (closing one books an expense)               |   ✓   |        |            |
-| **Search**            | Customers, quotes, invoices, sales projects              |   ✓   |   ✓    |     ✓      |
-|                       | Expenses, procurement projects in the results            |   ✓   |        |     ✓      |
-| **Dashboard**         | Turnover, open amounts, profit                           |   ✓   |        |     ✓      |
-| **Money**             | See income, expenses with receipts, payments, categories |   ✓   |        |     ✓      |
-|                       | Change them                                              |   ✓   |        |            |
-| **Bank**              | See statements and reconciliation                        |   ✓   |        |     ✓      |
-|                       | Bank connection, import, reconcile                       |   ✓   |        |            |
-| **Reminders**         | See what is overdue                                      |   ✓   |        |     ✓      |
-| **Tax export**        | Download the year-end export                             |   ✓   |        |     ✓      |
-|                       | Add receipts, mark as not needed                         |   ✓   |        |            |
-| **Shared inbox**      | Triage of incoming mail                                  |   ✓   |        |            |
-| **Activity**          | Feed of business events (paid, sent, overdue)            |   ✓   |        |     ✓      |
-| **History**           | Who did what, sign-ins, refused attempts                 |   ✓   |        |            |
-| **Assistant and MCP** | In-app assistant, access tokens                          |   ✓   |        |            |
-| **Business profile**  | Read the sender details (for documents)                  |   ✓   |   ✓    |     ✓      |
-|                       | Change them, logo, email template, reminder texts        |   ✓   |        |            |
-| **Settings**          | Appearance (theme) and language, for oneself             |   ✓   |   ✓    |     ✓      |
-|                       | Mail connections, everything else                        |   ✓   |        |            |
-| **Own account**       | Password, two-factor sign-in, signed-in devices          |   ✓   |   ✓    |     ✓      |
-| **Users**             | Invite, change role, disable, remove, reset two-factor   |   ✓   |        |            |
-|                       | Require two-factor sign-in for everyone                  |   ✓   |        |            |
+| Area                  | What                                                      | Admin | Member | Accountant |
+| --------------------- | --------------------------------------------------------- | :---: | :----: | :--------: |
+| **Customers**         | See                                                       |   ✓   |   ✓    |     ✓      |
+|                       | Create, change, delete                                    |   ✓   |   ✓    |            |
+| **Articles**          | See                                                       |   ✓   |   ✓    |     ✓      |
+|                       | Create, change, delete                                    |   ✓   |   ✓    |            |
+| **Quotes**            | See, PDF                                                  |   ✓   |   ✓    |     ✓      |
+|                       | Write, change, send by email, attach documents            |   ✓   |   ✓    |            |
+| **Invoices**          | See, PDF with QR-bill                                     |   ✓   |   ✓    |     ✓      |
+|                       | Write, change, send by email                              |   ✓   |   ✓    |            |
+|                       | Send payment reminders                                    |   ✓   |        |            |
+| **Sales pipeline**    | See projects, stages, notes                               |   ✓   |   ✓    |     ✓      |
+|                       | Read the email conversations of a project                 |   ✓   |   ✓    |            |
+|                       | Change them                                               |   ✓   |   ✓    |            |
+| **Procurement**       | See supplier projects                                     |   ✓   |        |     ✓      |
+|                       | Change them (closing one books an expense)                |   ✓   |        |            |
+| **Search**            | Customers, quotes, invoices, sales projects               |   ✓   |   ✓    |     ✓      |
+|                       | Expenses, procurement projects in the results             |   ✓   |        |     ✓      |
+| **Dashboard**         | Turnover, open amounts, profit                            |   ✓   |        |     ✓      |
+|                       | Own start page: documents that wait, own latest documents |       |   ✓    |            |
+| **Money**             | See income, expenses with receipts, payments, categories  |   ✓   |        |     ✓      |
+|                       | Change them                                               |   ✓   |        |            |
+| **Bank**              | See statements and reconciliation                         |   ✓   |        |     ✓      |
+|                       | Bank connection, import, reconcile                        |   ✓   |        |            |
+| **Reminders**         | See what is overdue                                       |   ✓   |        |     ✓      |
+| **Tax export**        | Download the year-end export                              |   ✓   |        |     ✓      |
+|                       | Add receipts, mark as not needed                          |   ✓   |        |            |
+| **Shared inbox**      | Triage of incoming mail                                   |   ✓   |        |            |
+| **Activity**          | Feed of business events (paid, sent, overdue)             |   ✓   |        |     ✓      |
+| **History**           | Who did what, sign-ins, refused attempts                  |   ✓   |        |            |
+| **Assistant and MCP** | In-app assistant, access tokens                           |   ✓   |        |            |
+| **Business profile**  | Read the sender details (for documents)                   |   ✓   |   ✓    |     ✓      |
+|                       | Change them, logo, email template, reminder texts         |   ✓   |        |            |
+| **Settings**          | Appearance (theme) and language, for oneself              |   ✓   |   ✓    |     ✓      |
+|                       | Mail connections, everything else                         |   ✓   |        |            |
+| **Own account**       | Password, two-factor sign-in, signed-in devices           |   ✓   |   ✓    |     ✓      |
+| **Users**             | Invite, change role, disable, remove, reset two-factor    |   ✓   |        |            |
+|                       | Require two-factor sign-in for everyone                   |   ✓   |        |            |
 
-A member opens the app on the invoice list, and the navigation only shows what
-they may use. An accountant sees the pages of the books without any button
+A member opens the app on their own start page (drafts, quotes without an
+answer, unpaid invoices, their latest documents), and the navigation only shows
+what they may use. An accountant sees the pages of the books without any button
 that adds, changes, sends or deletes.
 
 ### How it is enforced

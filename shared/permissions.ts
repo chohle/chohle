@@ -49,6 +49,8 @@ const MEMBER_API: ApiRule[] = [
   { path: /^\/api\/email\/preview$/ },
   { path: /^\/api\/uploads(\/|$)/ },
   { path: /^\/api\/search$/ },
+  // Their own start page. The rest of /api/summary is the company's finances.
+  { path: /^\/api\/summary\/work$/, methods: READ },
   // Needed to write and send documents, but not to change.
   { path: /^\/api\/sender$/, methods: READ },
   { path: /^\/api\/sender\/logo$/, methods: READ },
@@ -106,6 +108,8 @@ const ACCOUNTANT_PAGES = [
 
 /** Pages a member may open, by first path segment. */
 const MEMBER_PAGES = [
+  // The start page shows a member their own work (app/pages/index.vue).
+  '',
   'customers',
   'quotes',
   'invoices',
@@ -116,11 +120,6 @@ const MEMBER_PAGES = [
   'profile',
   'settings'
 ]
-
-/** Where an account lands; the dashboard shows the company's finances, which are not a member's. */
-export function homeFor(role: Role | undefined): string {
-  return role === 'member' ? '/invoices' : '/'
-}
 
 function clean(path: string): string {
   return (path.split('?')[0] || '/').replace(/\/+$/, '') || '/'
