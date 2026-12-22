@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { Role } from '~~/shared/permissions'
+
 // Settings > Team: the switch between working alone and working as a company,
 // and the people of the company. An invited user chooses their own password
 // through a link; the admin never sees it.
@@ -7,7 +9,7 @@ interface TeamUser {
   username: string
   name: string
   email: string
-  role: 'admin' | 'member'
+  role: Role
   status: 'invited' | 'active' | 'disabled'
   last_login_at: string | null
   totp_enabled: number
@@ -31,14 +33,16 @@ const { data, error, refresh } = await useFetch<{
   default: () => ({ require2fa: false, users: [], mailReady: false })
 })
 
-const form = reactive({ name: '', email: '', role: 'member' as 'admin' | 'member' })
+const form = reactive({ name: '', email: '', role: 'member' as Role })
 const busy = ref(false)
 const lastInvite = ref<Invited | null>(null)
 
 const roles = computed(() => [
   { value: 'member', label: t('team.roleMember') },
+  { value: 'accountant', label: t('team.roleAccountant') },
   { value: 'admin', label: t('team.roleAdmin') }
 ])
+const roleLabel = (role: Role) => roles.value.find((r) => r.value === role)?.label ?? role
 
 function failed(err: unknown, fallback: string) {
   toast.add({
@@ -172,9 +176,7 @@ async function copy(text: string) {
               </div>
               <div class="settings-team__meta mono">
                 <span>{{ u.username }}</span>
-                <span
-                  >· {{ u.role === 'admin' ? $t('team.roleAdmin') : $t('team.roleMember') }}</span
-                >
+                <span>· {{ roleLabel(u.role) }}</span>
                 <span v-if="u.totp_enabled">· {{ $t('team.has2fa') }}</span>
                 <span v-if="u.status === 'invited'">· {{ $t('team.statusInvited') }}</span>
                 <span v-else-if="u.status === 'disabled'">· {{ $t('team.statusDisabled') }}</span>
@@ -184,13 +186,13 @@ async function copy(text: string) {
               </div>
             </div>
             <div v-if="u.id !== me?.id" class="settings-team__actions">
-              <button
-                class="ed-btn"
-                type="button"
-                @click="change(u, { role: u.role === 'admin' ? 'member' : 'admin' })"
-              >
-                {{ u.role === 'admin' ? $t('team.makeMember') : $t('team.makeAdmin') }}
-              </button>
+              <USelect
+                :model-value="u.role"
+                :items="roles"
+                :aria-label="$t('team.role')"
+                class="settings-team__role"
+                @update:model-value="(role) => change(u, { role: role as Role })"
+              />
               <button
                 v-if="u.status !== 'disabled'"
                 class="ed-btn"

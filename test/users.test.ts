@@ -11,7 +11,15 @@ import {
   updateUser,
   userForInvite
 } from '../server/utils/users'
-import { mayOpenPage, memberMayCallApi, setupOnlyApi } from '../shared/permissions'
+import {
+  accountantMayCallApi,
+  homeFor,
+  mayCallApi,
+  mayOpenPage,
+  mayWrite,
+  memberMayCallApi,
+  setupOnlyApi
+} from '../shared/permissions'
 
 let db: Database.Database
 
@@ -54,6 +62,42 @@ describe('migration from the single owner', () => {
         locale: 'de'
       }
     ])
+  })
+})
+
+describe('migration to three roles', () => {
+  it('keeps every account and what hangs on it, and never reuses an id', () => {
+    const old = new Database(':memory:')
+    old.pragma('foreign_keys = ON')
+    runMigrations(old)
+    old.exec(`
+      INSERT INTO users (id, username, role, status, totp_enabled) VALUES
+        (1, 'owner', 'admin', 'active', 1), (2, 'anna', 'member', 'active', 0), (3, 'gone', 'member', 'active', 0);
+      INSERT INTO user_invites (user_id, token_hash, expires_at) VALUES (2, 'h', '2030-01-01');
+      INSERT INTO user_recovery_codes (user_id, code_hash) VALUES (1, 'c');
+      DELETE FROM users WHERE id = 3;
+    `)
+    // Back to the state before the migration, with the data in place.
+    old.exec("DELETE FROM schema_migrations WHERE name = '0056_accountant_role'")
+    expect(runMigrations(old).applied).toEqual(['0056_accountant_role'])
+
+    expect(old.prepare('SELECT id, username, role, totp_enabled FROM users').all()).toEqual([
+      { id: 1, username: 'owner', role: 'admin', totp_enabled: 1 },
+      { id: 2, username: 'anna', role: 'member', totp_enabled: 0 }
+    ])
+    expect(old.prepare('SELECT user_id FROM user_invites').all()).toEqual([{ user_id: 2 }])
+    expect(old.prepare('SELECT user_id FROM user_recovery_codes').all()).toEqual([{ user_id: 1 }])
+    // The removed account's id stays retired: the history still names it.
+    const { lastInsertRowid } = old
+      .prepare("INSERT INTO users (username, role) VALUES ('meier', 'accountant')")
+      .run()
+    expect(lastInsertRowid).toBe(4)
+    expect(() =>
+      old.prepare("INSERT INTO users (username, role) VALUES ('x', 'owner')").run()
+    ).toThrow(/CHECK/)
+    // Removing an account still takes its invitations along.
+    old.prepare('DELETE FROM users WHERE id = 2').run()
+    expect(old.prepare('SELECT COUNT(*) AS n FROM user_invites').get()).toEqual({ n: 0 })
   })
 })
 
@@ -250,5 +294,83 @@ describe('what a member may reach', () => {
     expect(mayOpenPage('member', '/banking')).toBe(false)
     expect(mayOpenPage('admin', '/banking')).toBe(true)
     expect(mayOpenPage(undefined, '/banking')).toBe(true)
+  })
+
+  it('lets an accountant read the books and change nothing', () => {
+    for (const path of [
+      '/api/invoices',
+      '/api/invoices/7/qrbill',
+      '/api/expenses',
+      '/api/attachments/3',
+      '/api/income/overview',
+      '/api/bank/transactions?status=open',
+      '/api/bank/connection',
+      '/api/tax-export/2026',
+      '/api/summary/year',
+      '/api/projects/4',
+      '/api/projects/4/invoices',
+      '/api/sender'
+    ]) {
+      expect(accountantMayCallApi('GET', path), path).toBe(true)
+      for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+        expect(accountantMayCallApi(method, path), `${method} ${path}`).toBe(false)
+      }
+    }
+    // Not part of the books, not even to read.
+    for (const path of [
+      '/api/team',
+      '/api/audit',
+      '/api/mcp/tokens',
+      '/api/mailboxes',
+      '/api/triage',
+      '/api/conversations',
+      '/api/assistant/status',
+      '/api/signatures',
+      '/api/bank/connection/ini-letter',
+      '/api/projects/4/emails',
+      '/api/projects/4/emails/',
+      '/api/bank/connection/sync',
+      '/api/invoices-export'
+    ]) {
+      expect(accountantMayCallApi('GET', path), path).toBe(false)
+    }
+  })
+
+  it('leaves an accountant their own account', () => {
+    expect(accountantMayCallApi('POST', '/api/auth/change-password')).toBe(true)
+    expect(accountantMayCallApi('POST', '/api/auth/2fa/enable')).toBe(true)
+    expect(accountantMayCallApi('DELETE', '/api/auth/sessions/3')).toBe(true)
+    expect(accountantMayCallApi('PUT', '/api/locale')).toBe(true)
+    expect(accountantMayCallApi('DELETE', '/api/_auth/session')).toBe(true)
+  })
+
+  it('asks the right list for each role', () => {
+    expect(mayCallApi('admin', 'DELETE', '/api/team/users/2')).toBe(true)
+    expect(mayCallApi('member', 'POST', '/api/invoices')).toBe(true)
+    expect(mayCallApi('member', 'GET', '/api/expenses')).toBe(false)
+    expect(mayCallApi('accountant', 'GET', '/api/expenses')).toBe(true)
+    expect(mayCallApi('accountant', 'POST', '/api/invoices')).toBe(false)
+    expect(mayWrite('accountant')).toBe(false)
+    expect(mayWrite('member')).toBe(true)
+    expect(mayWrite(undefined)).toBe(true)
+  })
+
+  it('opens the pages of the books for an accountant, and nothing else', () => {
+    for (const page of [
+      '/',
+      '/invoices/7',
+      '/expenses',
+      '/banking',
+      '/tax-export',
+      '/procurement/2'
+    ]) {
+      expect(mayOpenPage('accountant', page), page).toBe(true)
+    }
+    for (const page of ['/audit', '/triage', '/conversations', '/assistant']) {
+      expect(mayOpenPage('accountant', page), page).toBe(false)
+    }
+    expect(homeFor('accountant')).toBe('/')
+    expect(homeFor('member')).toBe('/invoices')
+    expect(homeFor('admin')).toBe('/')
   })
 })

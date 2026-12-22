@@ -1,11 +1,11 @@
 // What the signed-in user may call, decided in one place rather than in every
 // handler. Runs after the session guard, which established who is asking.
 //
-// - Members may only reach what shared/permissions.ts lists for them: an
-//   endpoint that is not on the list is admin-only by default.
+// - Members and accountants may only reach what shared/permissions.ts lists
+//   for them: an endpoint that is not on the list is admin-only by default.
 // - Where two-factor sign-in is mandatory, an account that has not set it up
 //   may reach nothing but the setup.
-import { memberMayCallApi, setupOnlyApi } from '~~/shared/permissions'
+import { mayCallApi, setupOnlyApi } from '~~/shared/permissions'
 import { requestUser } from '~~/server/utils/sessionUser'
 import { teamEnabled } from '~~/server/utils/users'
 
@@ -22,10 +22,10 @@ export default defineEventHandler((event) => {
   if (user.needs2fa && !setupOnlyApi(path)) {
     throw createError({ statusCode: 403, statusMessage: 'Set up two-factor sign-in first' })
   }
-  if (user.role !== 'member') return
-  if (!memberMayCallApi(event.method, path)) {
+  if (!mayCallApi(user.role, event.method, path)) {
     throw createError({ statusCode: 403, statusMessage: 'Not available for your account' })
   }
+  if (user.role !== 'member') return
   // Members work in the sales pipeline. A procurement project, and everything
   // under it, is the admin's; the handlers for lists and new projects check
   // the direction themselves.

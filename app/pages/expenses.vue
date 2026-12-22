@@ -223,7 +223,7 @@ async function removeExpense(id: number) {
     >
       <template #actions>
         <MonthSelect v-model="month" />
-        <button class="ed-btn-primary" @click="openCreate">
+        <button data-write class="ed-btn-primary" @click="openCreate">
           <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('expenses.add') }}
         </button>
       </template>
@@ -306,7 +306,7 @@ async function removeExpense(id: number) {
         :description="$t('expenses.emptyText')"
       >
         <template #action>
-          <button class="ed-btn-primary" @click="openCreate">
+          <button data-write class="ed-btn-primary" @click="openCreate">
             <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('expenses.add') }}
           </button>
         </template>
@@ -345,10 +345,10 @@ async function removeExpense(id: number) {
               </td>
               <td class="right mono">−{{ e.currency }} {{ chf(e.amount_rappen) }}</td>
               <td class="actions">
-                <button class="icon-btn" @click="openEdit(e)">
+                <button data-write class="icon-btn" @click="openEdit(e)">
                   <UIcon name="i-lucide-pencil" />
                 </button>
-                <button class="icon-btn" @click="removeExpense(e.id)">
+                <button data-write class="icon-btn" @click="removeExpense(e.id)">
                   <UIcon name="i-lucide-trash-2" />
                 </button>
               </td>

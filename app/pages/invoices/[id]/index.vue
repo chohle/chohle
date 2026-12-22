@@ -102,9 +102,12 @@ const items = ref<EditRow[]>(
 
 const articleItems = computed(() => articles.value.map((a) => ({ label: a.name, value: a.id })))
 
+const canWrite = useCanWrite()
 const stepLabels = computed(() => [t('status.draft'), t('invoices.send'), t('status.paid')])
 const step = ref(inv.status === 'draft' ? inv.step : 2)
 watch(step, (v) => {
+  // Remembered for whoever works on the invoice, not for someone looking at it.
+  if (!canWrite.value) return
   $fetch(`/api/invoices/${id}/step`, { method: 'PATCH', body: { step: v } }).catch(() => {})
 })
 
@@ -191,7 +194,7 @@ async function removeInvoice() {
   await navigateTo(`/customers/${customerId}`)
 }
 async function previewPdf() {
-  await save()
+  if (canWrite.value) await save()
   await navigateTo(`/invoices/${id}/print`)
 }
 async function continueToSend() {
@@ -299,7 +302,7 @@ const sendPreview = ref(false)
         </NuxtLink>
       </template>
       <template #actions>
-        <button class="ed-btn-ghost" @click="confirmDelete = true">
+        <button data-write class="ed-btn-ghost" @click="confirmDelete = true">
           <UIcon name="i-lucide-trash-2" class="size-3.5" /> {{ $t('common.delete') }}
         </button>
       </template>
@@ -342,6 +345,7 @@ const sendPreview = ref(false)
         :state="lineState"
         :validate="validate"
         novalidate
+        :inert="!canWrite"
         @submit="continueToSend"
       >
         <UiCard>
@@ -369,7 +373,7 @@ const sendPreview = ref(false)
             :description="$t('invoices.noLinesText')"
           >
             <template #action>
-              <button class="ed-btn" type="button" @click="addRow">
+              <button data-write class="ed-btn" type="button" @click="addRow">
                 <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('invoices.addLine') }}
               </button>
             </template>
@@ -417,13 +421,13 @@ const sendPreview = ref(false)
               </UFormField>
               <div class="amt mono">
                 <span>CHF {{ chf(lineAmount(row), 2) }}</span>
-                <button type="button" class="icon-btn" @click="removeRow(i)">
+                <button data-write type="button" class="icon-btn" @click="removeRow(i)">
                   <UIcon name="i-lucide-x" />
                 </button>
               </div>
             </div>
             <div class="add-row">
-              <button class="ed-btn-ghost" type="button" @click="addRow">
+              <button data-write class="ed-btn-ghost" type="button" @click="addRow">
                 <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('invoices.addLine') }}
               </button>
             </div>
@@ -449,10 +453,10 @@ const sendPreview = ref(false)
       </UForm>
 
       <div class="foot">
-        <button class="ed-btn-ghost" :disabled="saving" @click="save">
+        <button data-write class="ed-btn-ghost" :disabled="saving" @click="save">
           {{ $t('common.save') }}
         </button>
-        <button class="ed-btn-primary" :disabled="saving" @click="formRef?.submit()">
+        <button data-write class="ed-btn-primary" :disabled="saving" @click="formRef?.submit()">
           {{ $t('invoices.continue') }} <UIcon name="i-lucide-arrow-right" class="size-3.5" />
         </button>
       </div>
@@ -517,6 +521,7 @@ const sendPreview = ref(false)
             {{ $t('settings.signatures.edit') }}
           </button>
           <button
+            data-write
             class="ed-btn-primary"
             :disabled="saving || !customer?.email"
             @click="sendInvoice"
@@ -545,6 +550,7 @@ const sendPreview = ref(false)
               <UIcon name="i-lucide-file-text" class="size-3.5" /> {{ $t('invoices.pdfPreview') }}
             </button>
             <button
+              data-write
               v-if="header.status !== 'paid'"
               class="ed-btn-primary"
               :disabled="saving"
@@ -552,7 +558,7 @@ const sendPreview = ref(false)
             >
               <UIcon name="i-lucide-circle-check" class="size-3.5" /> {{ $t('invoices.markPaid') }}
             </button>
-            <button v-else class="ed-btn" :disabled="saving" @click="setStatus('sent')">
+            <button data-write v-else class="ed-btn" :disabled="saving" @click="setStatus('sent')">
               {{ $t('invoices.markUnpaid') }}
             </button>
           </div>
@@ -560,6 +566,6 @@ const sendPreview = ref(false)
       </UiCard>
     </template>
 
-    <UnsavedChangesGuard :dirty="dirty" />
+    <UnsavedChangesGuard :dirty="dirty && canWrite" />
   </div>
 </template>

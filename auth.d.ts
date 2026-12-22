@@ -3,7 +3,7 @@ declare module '#auth-utils' {
     id: number
     username: string
     name: string
-    role: 'admin' | 'member'
+    role: 'admin' | 'member' | 'accountant'
     locale: string
     needs2fa?: boolean
   }

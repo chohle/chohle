@@ -171,7 +171,7 @@ function levelLabel(level: 1 | 2 | 3 | null) {
                 <span class="level-pill mono">{{ levelLabel(r.next_level) }}</span>
               </td>
               <td class="right">
-                <button class="ed-btn-primary" type="button" @click="openPreview(r)">
+                <button data-write class="ed-btn-primary" type="button" @click="openPreview(r)">
                   <UIcon name="i-lucide-send" class="size-3.5" />
                   {{ $t('reminders.preview') }}
                 </button>

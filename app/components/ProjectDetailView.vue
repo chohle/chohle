@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { mayReadProjectMail } from '~~/shared/permissions'
 import { lifecycleStages, type Direction, type Stage } from '~~/shared/utils/projectStages'
 
 interface ProjectDetail {
@@ -48,10 +49,14 @@ const {
 } = await useFetch<ProjectDetail>(`/api/projects/${props.id}`)
 useFound(project, projectError)
 useHead({ title: () => project.value?.customer_name || project.value?.name })
+// An accountant reads the project, not its correspondence.
+const { user: sessionUser } = useUserSession()
+const showMail = mayReadProjectMail(sessionUser.value?.role)
 const { data: emails, refresh: refreshEmails } = await useFetch<{ rows: ProjectEmail[] }>(
   `/api/projects/${props.id}/emails`,
   {
-    default: () => ({ rows: [] })
+    default: () => ({ rows: [] }),
+    immediate: showMail
   }
 )
 
@@ -110,7 +115,7 @@ const isSales = computed(() => project.value?.direction === 'sales')
 const tabOptions = computed(() => {
   const list = [
     { value: 'overview', label: t('pipeline.detail.tabOverview') },
-    { value: 'conversation', label: t('pipeline.detail.timeline') }
+    ...(showMail ? [{ value: 'conversation', label: t('pipeline.detail.timeline') }] : [])
   ]
   if (isSales.value) {
     list.push({ value: 'quotes', label: t('pipeline.detail.tabQuotes') })
@@ -467,11 +472,12 @@ const headerCrumb = computed(() => {
           <UIcon name="i-lucide-mail" class="size-3.5" />
           {{ resolvedEmail }}
         </a>
-        <button class="ed-btn" type="button" @click="openCompose">
+        <button data-write class="ed-btn" type="button" @click="openCompose">
           <UIcon name="i-lucide-send" class="size-3.5" />
           {{ $t('pipeline.detail.compose') }}
         </button>
         <button
+          data-write
           v-if="project.direction === 'sales' && project.stage !== 'completed'"
           class="ed-btn"
           type="button"
@@ -482,6 +488,7 @@ const headerCrumb = computed(() => {
           {{ $t('pipeline.detail.archive') }}
         </button>
         <button
+          data-write
           v-if="project.direction === 'sales'"
           class="ed-btn-primary"
           type="button"
@@ -583,7 +590,7 @@ const headerCrumb = computed(() => {
       <UiCard>
         <div class="page-deal-detail__timeline-head">
           <h3 class="eyebrow">{{ $t('pipeline.detail.timeline') }}</h3>
-          <button class="ed-btn-ghost ed-btn-sm" type="button" @click="openLogReply">
+          <button data-write class="ed-btn-ghost ed-btn-sm" type="button" @click="openLogReply">
             <UIcon name="i-lucide-message-square-plus" class="size-3.5" />
             {{ $t('pipeline.detail.logReply') }}
           </button>
@@ -629,6 +636,7 @@ const headerCrumb = computed(() => {
                     }}</pre>
                   </div>
                   <button
+                    data-write
                     v-if="ev.direction === 'inbound'"
                     type="button"
                     class="chat-msg__reply"
@@ -654,6 +662,7 @@ const headerCrumb = computed(() => {
         <div class="page-deal-detail__timeline-head">
           <h3 class="eyebrow">{{ $t('pipeline.detail.quotesTitle') }}</h3>
           <button
+            data-write
             class="ed-btn-ghost ed-btn-sm"
             type="button"
             :disabled="creatingQuote || !project.customer_id"
@@ -717,6 +726,7 @@ const headerCrumb = computed(() => {
         <div class="page-deal-detail__timeline-head">
           <h3 class="eyebrow">{{ $t('pipeline.detail.invoicesTitle') }}</h3>
           <button
+            data-write
             class="ed-btn-ghost ed-btn-sm"
             type="button"
             :disabled="creatingInvoice || !project.customer_id"

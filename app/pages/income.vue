@@ -148,7 +148,7 @@ const totalPending = computed(() => totalMonth.value - totalPaid.value)
     >
       <template #actions>
         <MonthSelect v-model="month" />
-        <button class="ed-btn-primary" @click="openCreate">
+        <button data-write class="ed-btn-primary" @click="openCreate">
           <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('income.add') }}
         </button>
       </template>
@@ -178,7 +178,7 @@ const totalPending = computed(() => totalMonth.value - totalPaid.value)
         :description="$t('income.emptyText')"
       >
         <template #action>
-          <button class="ed-btn-primary" @click="openCreate">
+          <button data-write class="ed-btn-primary" @click="openCreate">
             <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('income.add') }}
           </button>
         </template>
@@ -191,10 +191,10 @@ const totalPending = computed(() => totalMonth.value - totalPaid.value)
               <div v-if="s.job_title" class="src-sub mono">{{ s.job_title }}</div>
             </div>
             <div class="src-actions">
-              <button class="icon-btn" @click="openEdit(s)">
+              <button data-write class="icon-btn" @click="openEdit(s)">
                 <UIcon name="i-lucide-pencil" />
               </button>
-              <button class="icon-btn" @click="remove(s.id)">
+              <button data-write class="icon-btn" @click="remove(s.id)">
                 <UIcon name="i-lucide-trash-2" />
               </button>
             </div>
@@ -218,7 +218,7 @@ const totalPending = computed(() => totalMonth.value - totalPaid.value)
               <UiOutlinedChip :status="s.paid ? 'paid' : 'sent'">
                 {{ s.paid ? $t('common.received') : $t('common.pending') }}
               </UiOutlinedChip>
-              <button class="link mono" @click="togglePaid(s.id)">
+              <button data-write class="link mono" @click="togglePaid(s.id)">
                 {{ s.paid ? $t('income.markUnpaid') : $t('income.markPaid') }}
               </button>
             </div>

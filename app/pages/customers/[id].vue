@@ -175,7 +175,12 @@ const details = computed(() => {
         <a v-if="customer.email" class="ed-btn" :href="`mailto:${customer.email}`">
           <UIcon name="i-lucide-mail" class="size-3.5" /> {{ $t('customers.email') }}
         </a>
-        <button class="ed-btn-primary" :disabled="creatingInvoice" @click="openInvoicePicker">
+        <button
+          data-write
+          class="ed-btn-primary"
+          :disabled="creatingInvoice"
+          @click="openInvoicePicker"
+        >
           <UIcon name="i-lucide-plus" class="size-3.5" /> {{ t('customers.newInvoice') }}
         </button>
       </div>

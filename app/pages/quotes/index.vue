@@ -85,7 +85,7 @@ async function submitCreate() {
       :subtitle="$t('quotes.allSubtitle')"
     >
       <template #actions>
-        <button class="ed-btn-primary" @click="openCreate">
+        <button data-write class="ed-btn-primary" @click="openCreate">
           <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('quotes.newQuote') }}
         </button>
       </template>
@@ -131,7 +131,7 @@ async function submitCreate() {
         :description="$t('quotes.emptyText')"
       >
         <template #action>
-          <button class="ed-btn-primary" @click="openCreate">
+          <button data-write class="ed-btn-primary" @click="openCreate">
             <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('quotes.newQuote') }}
           </button>
         </template>

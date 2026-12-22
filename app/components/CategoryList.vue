@@ -23,10 +23,10 @@ defineEmits<{ edit: [Category]; remove: [number] }>()
         </span>
         <span class="cat-list__name">{{ c.name }}</span>
         <div class="cat-list__actions">
-          <button class="icon-btn" @click="$emit('edit', c)">
+          <button data-write class="icon-btn" @click="$emit('edit', c)">
             <UIcon name="i-lucide-pencil" />
           </button>
-          <button class="icon-btn" @click="$emit('remove', c.id)">
+          <button data-write class="icon-btn" @click="$emit('remove', c.id)">
             <UIcon name="i-lucide-trash-2" />
           </button>
         </div>

@@ -183,7 +183,7 @@ async function remove(id: number) {
       :subtitle="$t('customers.subtitle')"
     >
       <template #actions>
-        <button class="ed-btn-primary" @click="openCreate">
+        <button data-write class="ed-btn-primary" @click="openCreate">
           <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('customers.add') }}
         </button>
       </template>
@@ -198,7 +198,7 @@ async function remove(id: number) {
         :description="$t('customers.emptyText')"
       >
         <template #action>
-          <button class="ed-btn-primary" @click="openCreate">
+          <button data-write class="ed-btn-primary" @click="openCreate">
             <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('customers.add') }}
           </button>
         </template>
@@ -244,6 +244,7 @@ async function remove(id: number) {
                 <td class="mono">{{ $t('customers.days', { n: c.payment_term_days }) }}</td>
                 <td class="actions">
                   <button
+                    data-write
                     class="icon-btn"
                     type="button"
                     :aria-label="`${$t('customers.edit')} — ${c.name}`"
@@ -252,6 +253,7 @@ async function remove(id: number) {
                     <UIcon name="i-lucide-pencil" />
                   </button>
                   <button
+                    data-write
                     class="icon-btn danger"
                     type="button"
                     :aria-label="`${$t('common.delete')} — ${c.name}`"

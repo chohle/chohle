@@ -5,7 +5,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 import type { Database } from 'better-sqlite3'
 import { createError } from 'h3'
-import type { Role } from '../../shared/permissions'
+import { ROLES, type Role } from '../../shared/permissions'
 
 export type UserStatus = 'invited' | 'active' | 'disabled'
 
@@ -102,7 +102,7 @@ export function inviteUser(
   const email = input.email.trim().toLowerCase()
   if (!name || name.length > 80) fail(400, 'A name of 1 to 80 characters is required')
   if (!EMAIL.test(email) || email.length > 200) fail(400, 'A valid email address is required')
-  if (input.role !== 'admin' && input.role !== 'member') fail(400, 'role must be admin or member')
+  if (!ROLES.includes(input.role as Role)) fail(400, 'role must be admin, member or accountant')
   if (db.prepare('SELECT 1 FROM users WHERE username = ? OR email = ?').get(email, email)) {
     fail(409, 'A user with this email address already exists')
   }
@@ -167,8 +167,8 @@ export function updateUser(
     name = change.name.trim()
     if (!name || name.length > 80) fail(400, 'A name of 1 to 80 characters is required')
   }
-  if (change.role !== undefined && change.role !== 'admin' && change.role !== 'member') {
-    fail(400, 'role must be admin or member')
+  if (change.role !== undefined && !ROLES.includes(change.role as Role)) {
+    fail(400, 'role must be admin, member or accountant')
   }
   if (change.disabled !== undefined && typeof change.disabled !== 'boolean') {
     fail(400, 'disabled must be true or false')
@@ -180,7 +180,7 @@ export function updateUser(
 
     if (name !== undefined) db.prepare('UPDATE users SET name = ? WHERE id = ?').run(name, id)
     if (change.role !== undefined && change.role !== user.role) {
-      if (change.role === 'member') keepAnAdmin(db, user)
+      if (change.role !== 'admin') keepAnAdmin(db, user)
       db.prepare('UPDATE users SET role = ? WHERE id = ?').run(change.role, id)
     }
     if (change.disabled === true) {

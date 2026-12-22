@@ -1026,8 +1026,6 @@
     "statusInvited": "Eingeladen, noch kein Passwort",
     "statusDisabled": "Deaktiviert",
     "lastLogin": "Letzte Anmeldung",
-    "makeAdmin": "Zum Admin machen",
-    "makeMember": "Zum Mitglied machen",
     "resend": "Einladung erneut senden",
     "resetLink": "Neuen Passwort-Link senden",
     "enable": "Aktivieren",
@@ -1058,7 +1056,8 @@
     "reset2fa": "Zwei-Faktor zurücksetzen",
     "securityTitle": "Sicherheit",
     "require2fa": "Zwei-Faktor-Anmeldung für alle verlangen",
-    "require2faText": "Alle müssen eine Authenticator-App einrichten, bevor sie etwas anderes tun können, neue Benutzer direkt nach der Wahl ihres Passworts. Richte sie zuerst für dein eigenes Konto ein."
+    "require2faText": "Alle müssen eine Authenticator-App einrichten, bevor sie etwas anderes tun können, neue Benutzer direkt nach der Wahl ihres Passworts. Richte sie zuerst für dein eigenes Konto ein.",
+    "roleAccountant": "Buchhaltung (nur lesen)"
   },
   "twoFactor": {
     "title": "Zwei-Faktor-Anmeldung",

@@ -190,6 +190,7 @@ function snapshot() {
   return JSON.stringify({ ...header, items: items.value, references: references.value })
 }
 const baseline = ref(snapshot())
+const canWrite = useCanWrite()
 const dirty = computed(() => snapshot() !== baseline.value)
 
 async function save() {
@@ -534,7 +535,7 @@ const isExpired = computed(
         </div>
       </template>
       <template #actions>
-        <button class="ed-btn-ghost" @click="confirmDelete = true">
+        <button data-write class="ed-btn-ghost" @click="confirmDelete = true">
           <UIcon name="i-lucide-trash-2" class="size-3.5" /> {{ $t('common.delete') }}
         </button>
       </template>
@@ -553,7 +554,7 @@ const isExpired = computed(
       </NuxtLink>
     </div>
 
-    <UiCard>
+    <UiCard :inert="!canWrite">
       <div class="grid gap-4 sm:grid-cols-2">
         <UFormField :label="$t('common.title')" class="sm:col-span-2">
           <UInput v-model="header.title" class="w-full" />
@@ -574,7 +575,7 @@ const isExpired = computed(
     </UiCard>
 
     <UiSectionLabel>{{ $t('invoices.lineItems') }}</UiSectionLabel>
-    <UiCard>
+    <UiCard :inert="!canWrite">
       <EmptyState
         v-if="!items.length"
         :bordered="false"
@@ -583,7 +584,7 @@ const isExpired = computed(
         :description="$t('invoices.noLinesText')"
       >
         <template #action>
-          <button class="ed-btn" type="button" @click="addRow">
+          <button data-write class="ed-btn" type="button" @click="addRow">
             <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('invoices.addLine') }}
           </button>
         </template>
@@ -621,13 +622,13 @@ const isExpired = computed(
           />
           <div class="amt mono">
             <span>CHF {{ chf(lineAmount(row), 2) }}</span>
-            <button type="button" class="icon-btn" @click="removeRow(i)">
+            <button data-write type="button" class="icon-btn" @click="removeRow(i)">
               <UIcon name="i-lucide-x" />
             </button>
           </div>
         </div>
         <div class="add-row">
-          <button class="ed-btn-ghost" type="button" @click="addRow">
+          <button data-write class="ed-btn-ghost" type="button" @click="addRow">
             <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('invoices.addLine') }}
           </button>
         </div>
@@ -680,6 +681,7 @@ const isExpired = computed(
                   class="qref__url"
                 />
                 <button
+                  data-write
                   type="button"
                   class="icon-btn"
                   :aria-label="$t('common.delete')"
@@ -690,7 +692,7 @@ const isExpired = computed(
               </div>
             </div>
             <div class="qdoc-foot">
-              <button class="ed-btn" type="button" @click="addRef">
+              <button data-write class="ed-btn" type="button" @click="addRef">
                 <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('quotes.refAdd') }}
               </button>
             </div>
@@ -739,6 +741,7 @@ const isExpired = computed(
                     <UIcon name="i-lucide-eye" />
                   </button>
                   <button
+                    data-write
                     class="icon-btn"
                     type="button"
                     :title="$t('common.delete')"
@@ -751,10 +754,11 @@ const isExpired = computed(
               </li>
             </ul>
             <div class="qdoc-foot">
-              <button class="ed-btn" type="button" @click="openNewDoc">
+              <button data-write class="ed-btn" type="button" @click="openNewDoc">
                 <UIcon name="i-lucide-pen-line" class="size-3.5" /> {{ $t('quotes.docWrite') }}
               </button>
               <button
+                data-write
                 class="ed-btn"
                 type="button"
                 :disabled="docUploading"
@@ -781,10 +785,11 @@ const isExpired = computed(
     </div>
 
     <div class="foot">
-      <button class="ed-btn-ghost" :disabled="saving" @click="save">
+      <button data-write class="ed-btn-ghost" :disabled="saving" @click="save">
         {{ $t('common.save') }}
       </button>
       <button
+        data-write
         v-if="header.status === 'draft' || header.status === 'sent'"
         class="ed-btn"
         :disabled="saving || !customer?.email"
@@ -793,6 +798,7 @@ const isExpired = computed(
         <UIcon name="i-lucide-send" class="size-3.5" /> {{ $t('quotes.send') }}
       </button>
       <button
+        data-write
         v-if="header.status === 'sent'"
         class="ed-btn"
         :disabled="saving"
@@ -801,6 +807,7 @@ const isExpired = computed(
         <UIcon name="i-lucide-x" class="size-3.5" /> {{ $t('quotes.decline') }}
       </button>
       <button
+        data-write
         v-if="header.status === 'sent' || header.status === 'draft'"
         class="ed-btn-primary"
         :disabled="saving"
@@ -809,6 +816,7 @@ const isExpired = computed(
         <UIcon name="i-lucide-check" class="size-3.5" /> {{ $t('quotes.accept') }}
       </button>
       <button
+        data-write
         v-if="header.status === 'accepted' && !convertedInvoice"
         class="ed-btn-primary"
         :disabled="saving"
@@ -889,7 +897,7 @@ const isExpired = computed(
       </template>
     </UModal>
 
-    <UnsavedChangesGuard :dirty="dirty" />
+    <UnsavedChangesGuard :dirty="dirty && canWrite" />
 
     <USlideover
       v-model:open="docEditor.open"

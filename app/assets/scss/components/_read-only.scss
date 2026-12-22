@@ -1,0 +1,7 @@
+// An account that only reads is not offered anything that changes data:
+// whatever a template marks with data-write is gone for it. The layout sets
+// the class. Dialogs render outside the layout, but every dialog that changes
+// something is opened by a marked button.
+.is-read-only [data-write] {
+  display: none !important;
+}
