@@ -483,6 +483,7 @@
     "netPeriod": "Netto · nach Ausgaben",
     "avgNet": "Netto pro Monat im Schnitt",
     "byCategory": "Ausgaben nach Kategorie",
+    "paymentsReceived": "Erhaltene Zahlungen: {n}",
     "prevPeriod": "Vorheriger Zeitraum",
     "nextPeriod": "Nächster Zeitraum",
     "income": "Einnahmen",

@@ -483,6 +483,7 @@
     "netPeriod": "Netto · dopo spese",
     "avgNet": "Netto medio al mese",
     "byCategory": "Spese per categoria",
+    "paymentsReceived": "Pagamenti ricevuti: {n}",
     "prevPeriod": "Periodo precedente",
     "nextPeriod": "Periodo successivo",
     "income": "Entrate",

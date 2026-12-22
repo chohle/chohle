@@ -16,9 +16,16 @@ interface Summary {
     pay_date: string
     reason: string | null
   }[]
+  half: Breakdown
 }
 
-interface YearSummary {
+// Expenses per category and what each income source paid, over several months.
+interface Breakdown {
+  byCategory: { name: string; total: number }[]
+  recurring: { company: string; total: number; payments: number }[]
+}
+
+interface YearSummary extends Breakdown {
   year: number
   months: { ym: string; income: number; expenses: number; net: number }[]
   totals: { income: number; expenses: number; net: number }
@@ -110,8 +117,24 @@ const series = computed(() => [
 const labels = computed(() => months.value.map((m) => monthName(m.ym, 'short', false)))
 const titles = computed(() => months.value.map((m) => monthName(m.ym, 'long')))
 
-const categoryTotal = computed(() =>
-  (data.value?.byCategory ?? []).reduce((sum, c) => sum + c.total, 0)
+// The two lists under the figures, for whichever period shows.
+const breakdown = computed(() => (range.value === 'half' ? data.value?.half : yearData.value))
+const categories = computed(
+  () => (range.value === 'month' ? data.value?.byCategory : breakdown.value?.byCategory) ?? []
+)
+const categoryTotal = computed(() => categories.value.reduce((sum, c) => sum + c.total, 0))
+const incomeRows = computed(() =>
+  range.value === 'month'
+    ? (data.value?.recurring ?? []).map((r) => ({
+        company: r.company,
+        sub: t('dashboard.pays', { date: dateCh(r.pay_date) }),
+        amount: r.salary_rappen
+      }))
+    : (breakdown.value?.recurring ?? []).map((r) => ({
+        company: r.company,
+        sub: t('dashboard.paymentsReceived', { n: r.payments }),
+        amount: r.total
+      }))
 )
 
 // Chosen once on the server and hydrated as-is via useState, so the greeting
@@ -179,57 +202,6 @@ const greeting = useState('dashboard-greeting', () => {
           :delta="deltaText(expensesDelta)"
         />
       </UiSubStrip>
-
-      <UiSectionLabel>{{ periodLabel }}</UiSectionLabel>
-
-      <div class="page-overview__grid">
-        <UiCard>
-          <div class="page-overview__card-head">
-            <div class="eyebrow">{{ $t('dashboard.byCategory') }}</div>
-          </div>
-          <EmptyState
-            v-if="!data.byCategory.length"
-            :bordered="false"
-            icon="i-lucide-receipt"
-            :title="$t('expenses.emptyTitle')"
-          />
-          <ul v-else class="page-overview__list">
-            <li v-for="c in data.byCategory" :key="c.name" class="page-overview__row">
-              <span class="page-overview__row-main">
-                <span class="page-overview__row-title">{{ c.name }}</span>
-                <span class="page-overview__share">
-                  <span :style="{ width: `${(c.total / (categoryTotal || 1)) * 100}%` }" />
-                </span>
-              </span>
-              <span class="page-overview__row-value mono">{{ money(c.total) }}</span>
-            </li>
-          </ul>
-        </UiCard>
-
-        <UiCard>
-          <div class="page-overview__card-head">
-            <div class="eyebrow">{{ $t('dashboard.recurringIncome') }}</div>
-          </div>
-          <EmptyState
-            v-if="!data.recurring.length"
-            :bordered="false"
-            icon="i-lucide-banknote"
-            :title="$t('dashboard.noIncomeTitle')"
-            :description="$t('dashboard.noIncomeText')"
-          />
-          <ul v-else class="page-overview__list">
-            <li v-for="r in data.recurring" :key="r.company" class="page-overview__row">
-              <span class="page-overview__row-main">
-                <span class="page-overview__row-title">{{ r.company }}</span>
-                <span class="page-overview__row-sub">
-                  {{ $t('dashboard.pays', { date: dateCh(r.pay_date) }) }}
-                </span>
-              </span>
-              <span class="page-overview__row-value mono">{{ money(r.salary_rappen) }}</span>
-            </li>
-          </ul>
-        </UiCard>
-      </div>
     </template>
 
     <template v-else>
@@ -253,9 +225,7 @@ const greeting = useState('dashboard-greeting', () => {
         />
       </UiSubStrip>
 
-      <UiSectionLabel>{{ periodLabel }}</UiSectionLabel>
-
-      <UiCard>
+      <UiCard class="page-overview__chart">
         <div class="page-overview__card-head">
           <div class="eyebrow">{{ $t('dashboard.incomeVsExpenses') }}</div>
           <div class="page-overview__legend mono">
@@ -272,5 +242,54 @@ const greeting = useState('dashboard-greeting', () => {
         <UiBarChart :series="series" :labels="labels" :titles="titles" :format="money" />
       </UiCard>
     </template>
+
+    <UiSectionLabel>{{ periodLabel }}</UiSectionLabel>
+
+    <div class="page-overview__grid">
+      <UiCard>
+        <div class="page-overview__card-head">
+          <div class="eyebrow">{{ $t('dashboard.byCategory') }}</div>
+        </div>
+        <EmptyState
+          v-if="!categories.length"
+          :bordered="false"
+          icon="i-lucide-receipt"
+          :title="$t('expenses.emptyTitle')"
+        />
+        <ul v-else class="page-overview__list">
+          <li v-for="c in categories" :key="c.name" class="page-overview__row">
+            <span class="page-overview__row-main">
+              <span class="page-overview__row-title">{{ c.name }}</span>
+              <span class="page-overview__share">
+                <span :style="{ width: `${(c.total / (categoryTotal || 1)) * 100}%` }" />
+              </span>
+            </span>
+            <span class="page-overview__row-value mono">{{ money(c.total) }}</span>
+          </li>
+        </ul>
+      </UiCard>
+
+      <UiCard>
+        <div class="page-overview__card-head">
+          <div class="eyebrow">{{ $t('dashboard.recurringIncome') }}</div>
+        </div>
+        <EmptyState
+          v-if="!incomeRows.length"
+          :bordered="false"
+          icon="i-lucide-banknote"
+          :title="$t('dashboard.noIncomeTitle')"
+          :description="$t('dashboard.noIncomeText')"
+        />
+        <ul v-else class="page-overview__list">
+          <li v-for="r in incomeRows" :key="r.company" class="page-overview__row">
+            <span class="page-overview__row-main">
+              <span class="page-overview__row-title">{{ r.company }}</span>
+              <span class="page-overview__row-sub">{{ r.sub }}</span>
+            </span>
+            <span class="page-overview__row-value mono">{{ money(r.amount) }}</span>
+          </li>
+        </ul>
+      </UiCard>
+    </div>
   </div>
 </template>

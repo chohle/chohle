@@ -483,6 +483,7 @@
     "netPeriod": "Net · after expenses",
     "avgNet": "Average net per month",
     "byCategory": "Expenses by category",
+    "paymentsReceived": "Payments received: {n}",
     "prevPeriod": "Previous period",
     "nextPeriod": "Next period",
     "income": "Income",

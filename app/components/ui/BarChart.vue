@@ -28,6 +28,14 @@ const max = computed(
 const active = ref<number | null>(null)
 watch(n, () => (active.value = null))
 const title = (i: number) => props.titles?.[i] ?? props.labels[i]
+// Only a mouse hovers. A tap sends the same enter and leave events right
+// after its click, which would close the tooltip the tap just opened.
+function onEnter(e: PointerEvent, i: number) {
+  if (e.pointerType === 'mouse') active.value = i
+}
+function onLeave(e: PointerEvent) {
+  if (e.pointerType === 'mouse') active.value = null
+}
 // The tooltip stands beside its column, on the side with more room.
 const side = (i: number) => (i < n.value / 2 ? 'after' : 'before')
 
@@ -38,7 +46,7 @@ const describe = (i: number) =>
 
 <template>
   <figure class="bar-chart" :style="{ '--n': n }">
-    <div class="bar-chart__plot" :style="{ height: `${height}px` }" @mouseleave="active = null">
+    <div class="bar-chart__plot" :style="{ height: `${height}px` }" @pointerleave="onLeave">
       <button
         v-for="(_, i) in n"
         :key="i"
@@ -46,7 +54,7 @@ const describe = (i: number) =>
         class="bar-chart__col"
         :class="{ 'is-active': i === active }"
         :aria-label="describe(i)"
-        @mouseenter="active = i"
+        @pointerenter="onEnter($event, i)"
         @focus="active = i"
         @blur="active = null"
         @click="active = i"
