@@ -1,9 +1,13 @@
 import Database from 'better-sqlite3'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { Hash } from '@adonisjs/hash'
 import { Scrypt } from '@adonisjs/hash/drivers/scrypt'
 import { beforeEach, describe, expect, it } from 'vitest'
 // @ts-expect-error a plain script, no types
-import { createAdmin, hashPassword, parseArgs } from '../scripts/chohle.mjs'
+import { createAdmin, hashPassword, parseArgs, restoreBackup } from '../scripts/chohle.mjs'
+import { createBackup } from '../server/utils/backup'
 import { runMigrations } from '../server/utils/migrate'
 
 let db: Database.Database
@@ -76,5 +80,51 @@ describe('chohle admin:create', () => {
     expect(parseArgs(['admin:create', 'eli', '--long-password-123']).flags).toEqual([
       '--long-password-123'
     ])
+  })
+})
+
+describe('chohle backup:restore', () => {
+  it('puts the database and the uploads of a backup back, and keeps what it replaced', () => {
+    const root = mkdtempSync(join(tmpdir(), 'chohle-restore-test-'))
+    const database = join(root, 'chohle.db')
+    const uploads = join(root, 'uploads')
+    const backups = join(root, 'backups')
+    mkdirSync(uploads)
+    writeFileSync(join(uploads, 'receipt.pdf'), 'receipt')
+    const live = new Database(database)
+    live.pragma('journal_mode = WAL')
+    live.exec("CREATE TABLE t (v TEXT); INSERT INTO t VALUES ('before')")
+    // Made by the app's own backup code, so the two agree on the layout.
+    const { name } = createBackup(live, { dir: backups, uploads, kind: 'nightly' })
+
+    live.exec("INSERT INTO t VALUES ('a mistake')")
+    rmSync(join(uploads, 'receipt.pdf'))
+    writeFileSync(join(uploads, 'newer.pdf'), 'added later')
+    // Not closed: a stopped server leaves its latest changes in the
+    // write-ahead log, exactly like this.
+    expect(existsSync(database + '-wal')).toBe(true)
+
+    const { replaced } = restoreBackup({ database, uploads, backups, name })
+    // The copy that was replaced still has everything, the mistake included.
+    const kept = new Database(replaced, { readonly: true })
+    expect(kept.prepare('SELECT v FROM t ORDER BY rowid').all()).toEqual([
+      { v: 'before' },
+      { v: 'a mistake' }
+    ])
+    kept.close()
+    live.close()
+    const restored = new Database(database, { readonly: true })
+    expect(restored.prepare('SELECT v FROM t').all()).toEqual([{ v: 'before' }])
+    restored.close()
+    expect(readFileSync(join(uploads, 'receipt.pdf'), 'utf8')).toBe('receipt')
+    expect(existsSync(join(uploads, 'newer.pdf'))).toBe(true)
+    expect(replaced && existsSync(replaced)).toBe(true)
+    expect(existsSync(database + '-wal')).toBe(false)
+
+    expect(() => restoreBackup({ database, uploads, backups, name: '../etc' })).toThrow(/No backup/)
+    expect(() =>
+      restoreBackup({ database, uploads, backups, name: '2020-01-01_000000_nightly' })
+    ).toThrow(/No backup/)
+    rmSync(root, { recursive: true, force: true })
   })
 })

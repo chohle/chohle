@@ -4,9 +4,11 @@ What to do when moving an existing installation to a newer version. The
 [changelog](CHANGELOG.md) lists everything that changed; this page only covers
 what needs your attention.
 
-Before any upgrade, **back up the data volume** (the database and the uploads).
-The database is migrated on the first start of the new version, and an older
-version cannot read it afterwards.
+The database is migrated on the first start of a new version, and an older
+version cannot read it afterwards. From 0.0.2 on, chohle copies the database and
+the uploads by itself before it migrates ([Backups](features/backups.md)).
+That copy sits on the same disk as the data, so for the step away from 0.0.1,
+which changes a lot, also back up the data volume yourself first.
 
 ## From 0.0.1
 

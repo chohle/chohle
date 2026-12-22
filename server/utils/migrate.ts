@@ -998,6 +998,25 @@ export const SCHEMA_VERSION = migrations[migrations.length - 1]!.name
 
 // Applies any not-yet-run migrations inside a transaction each. Idempotent:
 // safe to call on every boot.
+/**
+ * Names of the migrations this version would still apply. Empty on a database
+ * that was never set up: there is nothing to lose there yet.
+ */
+export function pendingMigrations(db: Database): string[] {
+  const table = db
+    .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'schema_migrations'")
+    .get()
+  if (!table) return []
+  const done = new Set(
+    db
+      .prepare('SELECT name FROM schema_migrations')
+      .all()
+      .map((r) => (r as { name: string }).name)
+  )
+  if (!done.size) return []
+  return migrations.filter((m) => !done.has(m.name)).map((m) => m.name)
+}
+
 export function runMigrations(db: Database): { applied: string[] } {
   db.exec(`
     CREATE TABLE IF NOT EXISTS schema_migrations (

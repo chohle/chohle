@@ -122,8 +122,11 @@ after this update.
 - **SQLite + volumes.** On a Linux host a normal Docker volume is safe for
   SQLite. (The compose deliberately keeps the db on a _named volume_, not a
   macOS bind mount, which corrupts SQLite. See `docker-compose.yml`.)
-- **Backups.** A backup of the `appdata` volume (or the `data/` folder for a
-  local install) is a backup of everything.
+- **Backups.** chohle copies the database and the uploads every night and
+  before an upgrade, into `backups/` inside the `appdata` volume; restoring is
+  one command ([Backups](features/backups.md)). Those copies share a disk with
+  the data, so also copy the `appdata` volume (or the `data/` folder for a
+  local install) to another machine: that is a backup of everything.
 - **Unprivileged user.** The server runs as the `node` user (uid 1000), not as
   root. On the first start after updating, the image hands the existing data
   over to that user by itself. If you mount a folder into the container (for
