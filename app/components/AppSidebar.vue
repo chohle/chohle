@@ -53,9 +53,17 @@ function groupMenu(g: Group): DropdownMenuItem[][] {
   ]
 }
 
+const userMenuOpen = ref(false)
 const userMenu = computed<DropdownMenuItem[][]>(() => [
   accountLinks.value,
-  [{ label: t('user.logout'), icon: 'i-lucide-log-out', onSelect: signOut }]
+  [
+    {
+      label: t('user.logout'),
+      icon: 'i-lucide-log-out',
+      class: 'user-menu__item--leave',
+      onSelect: signOut
+    }
+  ]
 ])
 </script>
 
@@ -150,20 +158,30 @@ const userMenu = computed<DropdownMenuItem[][]>(() => [
     </nav>
 
     <div class="user">
-      <UDropdownMenu :items="userMenu" :ui="{ content: 'w-56' }">
+      <UDropdownMenu
+        v-model:open="userMenuOpen"
+        :items="userMenu"
+        size="sm"
+        :content="{ side: 'top', align: 'start', sideOffset: 6 }"
+        :ui="{
+          content: 'user-menu',
+          item: 'user-menu__item',
+          itemLeadingIcon: 'user-menu__icon'
+        }"
+      >
         <UTooltip
           :text="username"
           :delay-duration="0"
           :disabled="!isCollapsed"
           :content="{ side: 'right', sideOffset: 12 }"
         >
-          <button class="user-btn" :aria-label="username">
+          <button class="user-btn" :class="{ 'is-open': userMenuOpen }" :aria-label="username">
             <UAvatar :alt="username" size="2xs" />
             <span class="user-meta">
               <span class="user-name">{{ username }}</span>
               <span v-if="userEmail" class="user-email mono">{{ userEmail }}</span>
             </span>
-            <UIcon name="i-lucide-chevrons-up-down" class="user-icon" />
+            <UIcon name="i-lucide-chevron-down" class="user-icon" />
           </button>
         </UTooltip>
       </UDropdownMenu>

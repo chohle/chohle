@@ -332,6 +332,7 @@ function go(link: string | undefined) {
           <UIcon
             name="i-lucide-chevron-down"
             class="page-activity__mobile-trigger-caret size-3.5"
+            :class="{ 'is-open': filterOpen }"
           />
         </button>
         <template #content>
