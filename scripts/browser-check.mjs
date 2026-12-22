@@ -231,7 +231,7 @@ try {
   const member = await session('anna@example.com', 'browser-check-pass-1')
   check(new URL(member.page.url()).pathname === '/', 'member lands on the start page')
   check(
-    (await member.page.locator('.dashboard--work').count()) === 1,
+    (await member.page.locator('.dashboard-work').count()) === 1,
     'member sees their own work, not the finances'
   )
   for (const path of BOOKS) check((await member.open(path)) === path, `member opens ${path}`)

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Bars side by side per column. The line above the bars names the series and
+// Bars side by side per column. The line above the bars is the legend and
 // gives the figures of one column: the one pointed at, tapped or focused.
 interface Series {
   label: string
@@ -36,10 +36,10 @@ const describe = (i: number) =>
 
 <template>
   <figure class="bar-chart" :style="{ '--n': n }">
-    <figcaption class="bar-chart__readout">
-      <span class="bar-chart__when mono">{{ labels[active] }}</span>
+    <figcaption class="bar-chart__readout mono">
+      <span class="bar-chart__when">{{ labels[active] }}</span>
       <span v-for="s in series" :key="s.label" class="bar-chart__key">
-        <span class="bar-chart__swatch" :class="{ 'bar-chart__swatch--muted': s.muted }" />
+        <span class="bar-chart__dot" :class="{ 'bar-chart__dot--muted': s.muted }" />
         {{ s.label }}
         <b class="tabular">{{ format(s.values[active] ?? 0) }}</b>
       </span>

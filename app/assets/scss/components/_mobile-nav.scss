@@ -1,5 +1,8 @@
 // The phone navigation: a tab bar fixed to the bottom and the sheet a tab opens.
+// Its rounded shapes are its own; the rest of the shell keeps the shared radius.
 .mobile-nav {
+  --mobile-nav-radius: 14px;
+
   display: none;
 
   @media (max-width: 900px) {
@@ -92,6 +95,7 @@
   // --- the sheet (rendered at the end of <body>, outside .mobile-nav) ---
 
   &__sheet {
+    --mobile-nav-radius: 14px;
     background: var(--surface);
     color: var(--ink);
   }
@@ -112,7 +116,7 @@
   }
 
   &__group {
-    border-radius: var(--radius-soft);
+    border-radius: var(--mobile-nav-radius);
     background: var(--surface-3);
     overflow: hidden;
   }
@@ -148,7 +152,7 @@
     }
 
     &.is-current {
-      border-radius: var(--radius-soft);
+      border-radius: var(--mobile-nav-radius);
       background: var(--accent);
       color: var(--accent-ink);
       font-weight: 600;
