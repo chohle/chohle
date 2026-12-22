@@ -22,7 +22,8 @@ yarn chohle admin:create eli
 
 It asks for the password twice, without showing it. The password needs at least
 10 characters and is stored only as a hash. For a script, pass it as the second
-argument (`chohle admin:create eli 'a-long-password'`) or pipe it in; a password
+argument (`chohle admin:create eli 'a-long-password'`) or pipe it in once, as a
+single line; a password
 on the command line ends up in the shell history, so prefer the prompt. A
 password that starts with dashes goes after `--`.
 
