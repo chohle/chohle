@@ -35,6 +35,15 @@ export default defineEventHandler(async (event) => {
   }
 
   const db = useDb()
+  // A fresh installation: tell the person at the login page what is missing,
+  // instead of "wrong password" for an account that cannot exist.
+  if (!db.prepare('SELECT 1 FROM users LIMIT 1').get()) {
+    throw createError({
+      statusCode: 409,
+      statusMessage: 'No account exists yet',
+      data: { noAccount: true }
+    })
+  }
   const user = db
     .prepare(
       'SELECT id, username, name, role, status, locale, password_hash FROM users WHERE username = ?'
@@ -54,7 +63,7 @@ export default defineEventHandler(async (event) => {
   // Always run a hash comparison so the response time does not reveal whether
   // the name exists. An invited user has no password yet and can never match.
   const passwordOk = await verifyPassword(user?.password_hash || (await dummy()), password)
-  if (!user || !user.password_hash || !passwordOk || !maySignIn(db, user)) {
+  if (!user || !user.password_hash || !passwordOk || !maySignIn(user)) {
     recordLoginFailure(client)
     throw createError({ statusCode: 401, statusMessage: 'Invalid credentials' })
   }

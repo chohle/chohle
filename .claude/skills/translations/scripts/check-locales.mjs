@@ -1,5 +1,6 @@
 // Compares the four locale files: every key must exist in all of them, with
-// the same {placeholders}. Exits 1 and lists what differs.
+// the same {placeholders}, and no message may contain an HTML-like tag. Exits 1
+// and lists what differs.
 //
 //   node .claude/skills/translations/scripts/check-locales.mjs
 import { readFileSync } from 'node:fs'
@@ -33,6 +34,12 @@ for (const key of [...keys].sort()) {
   if (missing.length) {
     problems.push(`${key}: missing in ${missing.join(', ')}`)
     continue
+  }
+  // The i18n compiler refuses a message that looks like HTML, but only in the
+  // dev server: a build passes and the page then fails to load for developers.
+  const tagged = LOCALES.filter((l) => /<\/?[a-zA-Z][^>]*>/.test(catalogs[l].get(key)))
+  if (tagged.length) {
+    problems.push(`${key}: contains <...> in ${tagged.join(', ')}; pass it in as a {placeholder}`)
   }
   const expected = placeholders(catalogs.en.get(key))
   const off = LOCALES.filter((l) => placeholders(catalogs[l].get(key)) !== expected)

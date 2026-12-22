@@ -14,10 +14,12 @@
     "smoke": "node scripts/smoke.mjs",
     "typecheck": "nuxt typecheck",
     "seed": "node scripts/seed-dev.mjs",
+    "chohle": "node scripts/chohle.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@adonisjs/hash": "^9.1.1",
     "@nuxt/ui": "^4.13.3",
     "@nuxtjs/i18n": "^10.8.0",
     "@tiptap/core": "^3.35.3",

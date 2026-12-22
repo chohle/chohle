@@ -55,8 +55,8 @@ function start(dir, port, demo) {
       NUXT_SITE_URL: url,
       NUXT_APP_SECRET: 'live-check-session-secret-0123456789abcdef',
       CHOHLE_SECRET: 'live-check-data-secret-0123456789abcdef',
-      NUXT_ADMIN_USERNAME: USERNAME,
-      NUXT_ADMIN_PASSWORD: PASSWORD,
+      CHOHLE_TEAM: 'true',
+      NUXT_PUBLIC_TEAM: 'true',
       DATABASE_PATH: join(dir, 'chohle.db'),
       UPLOADS_PATH: join(dir, 'uploads'),
       // A name under .invalid never resolves, so no mail can leave this
@@ -100,10 +100,20 @@ async function up(demo) {
   try {
     await ready(url)
     if (!demo) {
-      // The first start created the schema and the owner. The seed needs the
-      // database to itself, so stop, seed, and start again.
+      // The first start created the schema. The admin command and the seed
+      // need the database to themselves, so stop, run both, and start again.
       stop(pid)
       await new Promise((r) => setTimeout(r, 500))
+      const admin = spawnSync(
+        process.execPath,
+        [join(root, 'scripts/chohle.mjs'), 'admin:create', USERNAME, PASSWORD],
+        {
+          cwd: root,
+          env: { PATH: process.env.PATH, DATABASE_PATH: join(dir, 'chohle.db') },
+          encoding: 'utf8'
+        }
+      )
+      if (admin.status !== 0) throw new Error(`Creating the admin failed: ${admin.stderr}`)
       const seed = spawnSync(process.execPath, [join(root, 'scripts/seed-dev.mjs')], {
         cwd: root,
         env: {

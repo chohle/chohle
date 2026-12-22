@@ -43,7 +43,7 @@ type Tab = 'appearance' | 'general' | 'mail' | 'reminders' | 'email' | 'signatur
 // right tab without a separate state ping pong.
 const tab = ref<Tab>(route.hash === '#mail-sync' ? 'mail' : 'appearance')
 // A public demo has neither access tokens nor users.
-const isDemo = !!useRuntimeConfig().public.demo
+const { demo: isDemo, team: teamMode } = useRuntimeConfig().public
 const tabs = computed(() => [
   { value: 'appearance', label: t('settings.tabAppearance') },
   { value: 'general', label: t('settings.tabGeneral') },
@@ -53,12 +53,9 @@ const tabs = computed(() => [
         { value: 'reminders', label: t('settings.reminderTemplates.tab') },
         { value: 'email', label: t('settings.emailTemplate') },
         { value: 'signatures', label: t('settings.signatures.tab') },
-        ...(isDemo
-          ? []
-          : [
-              { value: 'mcp', label: t('settings.mcp.tab') },
-              { value: 'team', label: t('team.tab') }
-            ])
+        ...(isDemo ? [] : [{ value: 'mcp', label: t('settings.mcp.tab') }]),
+        // Users exist in company mode only (CHOHLE_TEAM).
+        ...(teamMode && !isDemo ? [{ value: 'team', label: t('team.tab') }] : [])
       ]
     : [])
 ])

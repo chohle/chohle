@@ -31,8 +31,8 @@ and **no external services** required to run it.
   `server/utils/migrate.ts`, applied on startup.
 - **[nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils)**: authentication. The
   session lives in a sealed (encrypted, signed) cookie keyed by `NUXT_APP_SECRET`;
-  there is no session table and no third-party auth provider. Single owner, seeded from
-  `NUXT_ADMIN_USERNAME` / `NUXT_ADMIN_PASSWORD` on first launch.
+  there is no session table and no third-party auth provider. Accounts live in the
+  database; the first admin is created with `chohle admin:create`.
 
 ## Documents (PDF, QR-bill, import/export)
 

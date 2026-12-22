@@ -4583,6 +4583,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "chohle@workspace:."
   dependencies:
+    "@adonisjs/hash": "npm:^9.1.1"
     "@iconify-json/lucide": "npm:^1.2.168"
     "@nuxt/ui": "npm:^4.13.3"
     "@nuxtjs/i18n": "npm:^10.8.0"

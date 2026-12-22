@@ -663,7 +663,8 @@
     "username": "Benutzername oder E-Mail",
     "code": "Code aus deiner Authenticator-App",
     "codeHelp": "Oder einer deiner Wiederherstellungscodes.",
-    "invalidCode": "Dieser Code stimmt nicht."
+    "invalidCode": "Dieser Code stimmt nicht.",
+    "noAccount": "Es gibt noch kein Konto. Erstellen Sie den Admin auf dem Server mit: {command}"
   },
   "logoUpload": {
     "upload": "Logo hochladen",
@@ -1016,11 +1017,6 @@
   },
   "team": {
     "tab": "Team",
-    "mode": "Arbeitsweise",
-    "solo": "Allein",
-    "soloText": "Ein Konto, keine Benutzerverwaltung. Passend für Selbständige.",
-    "company": "Als Firma",
-    "companyText": "Lade die Leute ein, mit denen du arbeitest. Du bleibst Admin.",
     "users": "Benutzer",
     "you": "du",
     "roleAdmin": "Admin",

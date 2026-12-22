@@ -24,12 +24,11 @@ const confirm = useConfirm()
 const { user: me } = useUserSession()
 
 const { data, error, refresh } = await useFetch<{
-  enabled: boolean
   require2fa: boolean
   users: TeamUser[]
   mailReady: boolean
 }>('/api/team', {
-  default: () => ({ enabled: false, require2fa: false, users: [], mailReady: false })
+  default: () => ({ require2fa: false, users: [], mailReady: false })
 })
 
 const form = reactive({ name: '', email: '', role: 'member' as 'admin' | 'member' })
@@ -46,17 +45,6 @@ function failed(err: unknown, fallback: string) {
     title: (err as { statusMessage?: string }).statusMessage ?? fallback,
     color: 'error'
   })
-}
-
-async function setEnabled(enabled: boolean) {
-  // Switching off locks every member out; make sure that is meant.
-  if (!enabled && data.value.users.length > 1 && !(await confirm())) return
-  try {
-    await $fetch('/api/team', { method: 'PUT', body: { enabled } })
-    await refresh()
-  } catch (err) {
-    failed(err, t('team.saveFailed'))
-  }
 }
 
 function invited(result: Invited) {
@@ -156,147 +144,121 @@ async function copy(text: string) {
     </UiCard>
 
     <template v-else>
-      <UiSectionLabel>{{ $t('team.mode') }}</UiSectionLabel>
-      <div class="settings-team__modes">
-        <button
-          class="settings-team__mode"
-          :class="{ active: !data.enabled }"
-          type="button"
-          @click="setEnabled(false)"
-        >
-          <UIcon name="i-lucide-user" class="size-5" />
-          <span class="settings-team__mode-name">{{ $t('team.solo') }}</span>
-          <span class="settings-team__mode-text">{{ $t('team.soloText') }}</span>
-        </button>
-        <button
-          class="settings-team__mode"
-          :class="{ active: data.enabled }"
-          type="button"
-          @click="setEnabled(true)"
-        >
-          <UIcon name="i-lucide-users" class="size-5" />
-          <span class="settings-team__mode-name">{{ $t('team.company') }}</span>
-          <span class="settings-team__mode-text">{{ $t('team.companyText') }}</span>
-        </button>
-      </div>
-
-      <template v-if="data.enabled">
-        <template v-if="lastInvite">
-          <UiSectionLabel>{{ $t('team.linkFor', { name: lastInvite.user.name }) }}</UiSectionLabel>
-          <UiCard>
-            <p class="settings-team__hint">
-              {{ lastInvite.mailed ? $t('team.linkMailed') : $t('team.linkNotMailed') }}
-            </p>
-            <div class="settings-team__line">
-              <code class="mono settings-team__code">{{ lastInvite.link }}</code>
-              <button class="ed-btn" type="button" @click="copy(lastInvite.link)">
-                <UIcon name="i-lucide-copy" class="size-3.5" /> {{ $t('team.copy') }}
-              </button>
-            </div>
-          </UiCard>
-        </template>
-
-        <UiSectionLabel>{{ $t('team.users') }}</UiSectionLabel>
-        <UiCard :flush="true">
-          <ul class="settings-team__list">
-            <li v-for="u in data.users" :key="u.id" class="settings-team__row">
-              <div class="settings-team__who">
-                <div class="settings-team__name">
-                  {{ u.name || u.username }}
-                  <span v-if="u.id === me?.id" class="settings-team__you mono">{{
-                    $t('team.you')
-                  }}</span>
-                </div>
-                <div class="settings-team__meta mono">
-                  <span>{{ u.username }}</span>
-                  <span
-                    >· {{ u.role === 'admin' ? $t('team.roleAdmin') : $t('team.roleMember') }}</span
-                  >
-                  <span v-if="u.totp_enabled">· {{ $t('team.has2fa') }}</span>
-                  <span v-if="u.status === 'invited'">· {{ $t('team.statusInvited') }}</span>
-                  <span v-else-if="u.status === 'disabled'">· {{ $t('team.statusDisabled') }}</span>
-                  <span v-else-if="u.last_login_at"
-                    >· {{ $t('team.lastLogin') }} {{ dateCh(u.last_login_at.slice(0, 10)) }}</span
-                  >
-                </div>
-              </div>
-              <div v-if="u.id !== me?.id" class="settings-team__actions">
-                <button
-                  class="ed-btn"
-                  type="button"
-                  @click="change(u, { role: u.role === 'admin' ? 'member' : 'admin' })"
-                >
-                  {{ u.role === 'admin' ? $t('team.makeMember') : $t('team.makeAdmin') }}
-                </button>
-                <button
-                  v-if="u.status !== 'disabled'"
-                  class="ed-btn"
-                  type="button"
-                  @click="resend(u)"
-                >
-                  {{ u.status === 'invited' ? $t('team.resend') : $t('team.resetLink') }}
-                </button>
-                <button v-if="u.totp_enabled" class="ed-btn" type="button" @click="reset2fa(u)">
-                  {{ $t('team.reset2fa') }}
-                </button>
-                <button
-                  class="ed-btn"
-                  type="button"
-                  @click="change(u, { disabled: u.status !== 'disabled' })"
-                >
-                  {{ u.status === 'disabled' ? $t('team.enable') : $t('team.disable') }}
-                </button>
-                <button class="ed-btn" type="button" @click="remove(u)">
-                  <UIcon name="i-lucide-trash-2" class="size-3.5" /> {{ $t('team.remove') }}
-                </button>
-              </div>
-            </li>
-          </ul>
-        </UiCard>
-
-        <UiSectionLabel>{{ $t('team.invite') }}</UiSectionLabel>
+      <template v-if="lastInvite">
+        <UiSectionLabel>{{ $t('team.linkFor', { name: lastInvite.user.name }) }}</UiSectionLabel>
         <UiCard>
-          <form class="settings-team__form" @submit.prevent="invite">
-            <UFormField :label="$t('team.name')">
-              <UInput v-model="form.name" maxlength="80" class="w-56" />
-            </UFormField>
-            <UFormField :label="$t('team.email')">
-              <UInput v-model="form.email" type="email" maxlength="200" class="w-64" />
-            </UFormField>
-            <UFormField :label="$t('team.role')">
-              <USelect v-model="form.role" :items="roles" class="w-40" />
-            </UFormField>
-            <button
-              class="ed-btn-primary"
-              type="submit"
-              :disabled="busy || !form.name.trim() || !form.email.trim()"
-            >
-              <UIcon name="i-lucide-send" class="size-3.5" /> {{ $t('team.inviteButton') }}
-            </button>
-          </form>
-          <p class="settings-team__hint">{{ $t('team.inviteHint') }}</p>
-          <p v-if="!data.mailReady" class="settings-team__hint">{{ $t('team.noMail') }}</p>
-        </UiCard>
-
-        <UiSectionLabel>{{ $t('team.securityTitle') }}</UiSectionLabel>
-        <UiCard>
-          <label class="settings-team__switch">
-            <USwitch :model-value="data.require2fa" @update:model-value="setRequire2fa" />
-            <span>{{ $t('team.require2fa') }}</span>
-          </label>
-          <p class="settings-team__hint">{{ $t('team.require2faText') }}</p>
-        </UiCard>
-
-        <UiSectionLabel>{{ $t('team.rolesTitle') }}</UiSectionLabel>
-        <UiCard>
-          <p class="settings-team__hint settings-team__hint--first">
-            <strong>{{ $t('team.roleAdmin') }}:</strong> {{ $t('team.adminText') }}
-          </p>
           <p class="settings-team__hint">
-            <strong>{{ $t('team.roleMember') }}:</strong> {{ $t('team.memberText') }}
+            {{ lastInvite.mailed ? $t('team.linkMailed') : $t('team.linkNotMailed') }}
           </p>
+          <div class="settings-team__line">
+            <code class="mono settings-team__code">{{ lastInvite.link }}</code>
+            <button class="ed-btn" type="button" @click="copy(lastInvite.link)">
+              <UIcon name="i-lucide-copy" class="size-3.5" /> {{ $t('team.copy') }}
+            </button>
+          </div>
         </UiCard>
       </template>
+
+      <UiSectionLabel>{{ $t('team.users') }}</UiSectionLabel>
+      <UiCard :flush="true">
+        <ul class="settings-team__list">
+          <li v-for="u in data.users" :key="u.id" class="settings-team__row">
+            <div class="settings-team__who">
+              <div class="settings-team__name">
+                {{ u.name || u.username }}
+                <span v-if="u.id === me?.id" class="settings-team__you mono">{{
+                  $t('team.you')
+                }}</span>
+              </div>
+              <div class="settings-team__meta mono">
+                <span>{{ u.username }}</span>
+                <span
+                  >· {{ u.role === 'admin' ? $t('team.roleAdmin') : $t('team.roleMember') }}</span
+                >
+                <span v-if="u.totp_enabled">· {{ $t('team.has2fa') }}</span>
+                <span v-if="u.status === 'invited'">· {{ $t('team.statusInvited') }}</span>
+                <span v-else-if="u.status === 'disabled'">· {{ $t('team.statusDisabled') }}</span>
+                <span v-else-if="u.last_login_at"
+                  >· {{ $t('team.lastLogin') }} {{ dateCh(u.last_login_at.slice(0, 10)) }}</span
+                >
+              </div>
+            </div>
+            <div v-if="u.id !== me?.id" class="settings-team__actions">
+              <button
+                class="ed-btn"
+                type="button"
+                @click="change(u, { role: u.role === 'admin' ? 'member' : 'admin' })"
+              >
+                {{ u.role === 'admin' ? $t('team.makeMember') : $t('team.makeAdmin') }}
+              </button>
+              <button
+                v-if="u.status !== 'disabled'"
+                class="ed-btn"
+                type="button"
+                @click="resend(u)"
+              >
+                {{ u.status === 'invited' ? $t('team.resend') : $t('team.resetLink') }}
+              </button>
+              <button v-if="u.totp_enabled" class="ed-btn" type="button" @click="reset2fa(u)">
+                {{ $t('team.reset2fa') }}
+              </button>
+              <button
+                class="ed-btn"
+                type="button"
+                @click="change(u, { disabled: u.status !== 'disabled' })"
+              >
+                {{ u.status === 'disabled' ? $t('team.enable') : $t('team.disable') }}
+              </button>
+              <button class="ed-btn" type="button" @click="remove(u)">
+                <UIcon name="i-lucide-trash-2" class="size-3.5" /> {{ $t('team.remove') }}
+              </button>
+            </div>
+          </li>
+        </ul>
+      </UiCard>
+
+      <UiSectionLabel>{{ $t('team.invite') }}</UiSectionLabel>
+      <UiCard>
+        <form class="settings-team__form" @submit.prevent="invite">
+          <UFormField :label="$t('team.name')">
+            <UInput v-model="form.name" maxlength="80" class="w-56" />
+          </UFormField>
+          <UFormField :label="$t('team.email')">
+            <UInput v-model="form.email" type="email" maxlength="200" class="w-64" />
+          </UFormField>
+          <UFormField :label="$t('team.role')">
+            <USelect v-model="form.role" :items="roles" class="w-40" />
+          </UFormField>
+          <button
+            class="ed-btn-primary"
+            type="submit"
+            :disabled="busy || !form.name.trim() || !form.email.trim()"
+          >
+            <UIcon name="i-lucide-send" class="size-3.5" /> {{ $t('team.inviteButton') }}
+          </button>
+        </form>
+        <p class="settings-team__hint">{{ $t('team.inviteHint') }}</p>
+        <p v-if="!data.mailReady" class="settings-team__hint">{{ $t('team.noMail') }}</p>
+      </UiCard>
+
+      <UiSectionLabel>{{ $t('team.securityTitle') }}</UiSectionLabel>
+      <UiCard>
+        <label class="settings-team__switch">
+          <USwitch :model-value="data.require2fa" @update:model-value="setRequire2fa" />
+          <span>{{ $t('team.require2fa') }}</span>
+        </label>
+        <p class="settings-team__hint">{{ $t('team.require2faText') }}</p>
+      </UiCard>
+
+      <UiSectionLabel>{{ $t('team.rolesTitle') }}</UiSectionLabel>
+      <UiCard>
+        <p class="settings-team__hint settings-team__hint--first">
+          <strong>{{ $t('team.roleAdmin') }}:</strong> {{ $t('team.adminText') }}
+        </p>
+        <p class="settings-team__hint">
+          <strong>{{ $t('team.roleMember') }}:</strong> {{ $t('team.memberText') }}
+        </p>
+      </UiCard>
     </template>
   </div>
 </template>

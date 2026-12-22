@@ -982,6 +982,14 @@ const migrations: Migration[] = [
       CREATE INDEX idx_user_recovery_codes_user ON user_recovery_codes (user_id);
       ALTER TABLE workspace ADD COLUMN require_2fa INTEGER NOT NULL DEFAULT 0 CHECK (require_2fa IN (0, 1));
     `
+  },
+  {
+    name: '0053_team_mode_from_env',
+    // Company mode is a setting of the installation now (CHOHLE_TEAM), not a
+    // switch stored with the data.
+    up: `
+      ALTER TABLE workspace DROP COLUMN team_enabled;
+    `
   }
 ]
 

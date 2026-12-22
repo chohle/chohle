@@ -47,16 +47,16 @@ cp .env.sample .env
 
 Set, at minimum:
 
-| Variable                                      | Notes                                                                                     |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `DOMAIN`                                      | e.g. `app.example.com`: Caddy gets the cert for this                                      |
-| `CHOHLE_SECRET`                               | random 32+ chars (at-rest encryption key): `openssl rand -hex 32`                         |
-| `CHOHLE_SECRET_PREVIOUS`                      | only while rotating `CHOHLE_SECRET`, see [Mail sync](MAIL_SYNC.md#rotating-chohle_secret) |
-| `NUXT_APP_SECRET`                             | random 32+ chars (seals the session cookie)                                               |
-| `NUXT_ADMIN_USERNAME` / `NUXT_ADMIN_PASSWORD` | owner login (10+)                                                                         |
-| `CHOHLE_DEMO`                                 | `true` only if this is a public demo (see [Demo mode](DEMO_MODE.md))                      |
+| Variable                 | Notes                                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
+| `DOMAIN`                 | e.g. `app.example.com`: Caddy gets the cert for this                                      |
+| `CHOHLE_SECRET`          | random 32+ chars (at-rest encryption key): `openssl rand -hex 32`                         |
+| `CHOHLE_SECRET_PREVIOUS` | only while rotating `CHOHLE_SECRET`, see [Mail sync](MAIL_SYNC.md#rotating-chohle_secret) |
+| `NUXT_APP_SECRET`        | random 32+ chars (seals the session cookie)                                               |
+| `CHOHLE_TEAM`            | `true` if several people work in it (see [Company mode](features/team.md))                |
+| `CHOHLE_DEMO`            | `true` only if this is a public demo (see [Demo mode](DEMO_MODE.md))                      |
 
-The app will not start while `NUXT_ADMIN_PASSWORD`, `NUXT_APP_SECRET` or `CHOHLE_SECRET`
+The app will not start while `NUXT_APP_SECRET` or `CHOHLE_SECRET`
 still hold the `change-me` placeholders from `.env.sample`: with a publicly known
 session secret anyone could sign themselves in.
 
@@ -73,6 +73,16 @@ fetches a Let's Encrypt cert, and the app comes up at `https://<DOMAIN>`.
 docker compose -f docker-compose.prod.yml logs -f          # follow logs
 docker compose -f docker-compose.prod.yml ps               # container status
 ```
+
+Then create your admin account. It asks for a password of at least 10
+characters:
+
+```sh
+docker compose -f docker-compose.prod.yml exec app chohle admin:create <username>
+```
+
+Sign in and set up two-factor sign-in under **Profile**. More on accounts, company
+mode and roles: [Accounts, company mode and roles](features/team.md).
 
 > Want a specific version instead of `latest`? Pin it in `docker-compose.prod.yml`
 > (e.g. `image: ghcr.io/chohle/chohle:0.0.1`). Releases and the changelog are on the

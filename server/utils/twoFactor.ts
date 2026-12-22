@@ -5,6 +5,7 @@ import type { Database } from 'better-sqlite3'
 import { createError } from 'h3'
 import { decryptSecret, encryptSecret } from './secrets'
 import { newTotpSecret, verifyTotp } from './totp'
+import { teamEnabled } from './users'
 
 const RECOVERY_CODES = 8
 
@@ -39,11 +40,20 @@ export function twoFactorEnabled(db: Database, userId: number): boolean {
   return !!row(db, userId).totp_enabled
 }
 
+/**
+ * "Everyone needs two-factor" is a policy of a company workspace, set in its
+ * Team tab. Without company mode that tab does not exist, so a stored policy
+ * does not apply: each admin decides for their own account, and nobody is held
+ * to a rule they have no place to change.
+ */
 export function twoFactorRequired(db: Database): boolean {
-  return !!(
-    db.prepare('SELECT require_2fa FROM workspace WHERE id = 1').get() as
-      { require_2fa: number } | undefined
-  )?.require_2fa
+  return (
+    teamEnabled() &&
+    !!(
+      db.prepare('SELECT require_2fa FROM workspace WHERE id = 1').get() as
+        { require_2fa: number } | undefined
+    )?.require_2fa
+  )
 }
 
 export function setTwoFactorRequired(db: Database, required: boolean): void {

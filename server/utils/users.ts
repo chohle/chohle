@@ -1,5 +1,5 @@
 // User accounts of the workspace. One instance is one company: an admin (the
-// former single owner) and, once team mode is on, the people the admin invites.
+// former single owner) and, in company mode, the people the admin invites.
 // An invited user gets a link by email and chooses their own password; the
 // admin never knows it.
 import { createHash, randomBytes } from 'node:crypto'
@@ -37,15 +37,13 @@ function fail(statusCode: number, statusMessage: string): never {
   throw createError({ statusCode, statusMessage })
 }
 
-export function teamEnabled(db: Database): boolean {
-  return !!(
-    db.prepare('SELECT team_enabled FROM workspace WHERE id = 1').get() as
-      { team_enabled: number } | undefined
-  )?.team_enabled
-}
-
-export function setTeamEnabled(db: Database, enabled: boolean): void {
-  db.prepare('UPDATE workspace SET team_enabled = ? WHERE id = 1').run(enabled ? 1 : 0)
+/**
+ * Company mode: more than the one account. It is a property of the
+ * installation (`CHOHLE_TEAM=true`), set by whoever runs the server, not a
+ * switch inside the app.
+ */
+export function teamEnabled(): boolean {
+  return process.env.CHOHLE_TEAM === 'true'
 }
 
 export function listUsers(db: Database): User[] {
@@ -57,11 +55,11 @@ export function getUser(db: Database, id: number): User | undefined {
 }
 
 /**
- * Whether this account may be signed in right now. Members exist only while
- * team mode is on; switching it off locks them out without deleting them.
+ * Whether this account may be signed in right now. Members exist only in
+ * company mode; without it they are locked out, not deleted.
  */
-export function maySignIn(db: Database, user: Pick<User, 'role' | 'status'>): boolean {
-  return user.status === 'active' && (user.role === 'admin' || teamEnabled(db))
+export function maySignIn(user: Pick<User, 'role' | 'status'>): boolean {
+  return user.status === 'active' && (user.role === 'admin' || teamEnabled())
 }
 
 function activeAdmins(db: Database, exceptId: number): number {
@@ -96,7 +94,7 @@ export function inviteUser(
   db: Database,
   input: { name?: unknown; email?: unknown; role?: unknown }
 ): { user: User; token: string } {
-  if (!teamEnabled(db)) fail(409, 'Team mode is off')
+  if (!teamEnabled()) fail(409, 'Company mode is off (CHOHLE_TEAM)')
   if (typeof input.name !== 'string' || typeof input.email !== 'string') {
     fail(400, 'name and email are required')
   }

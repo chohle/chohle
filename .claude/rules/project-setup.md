@@ -12,6 +12,7 @@
 
 ```bash
 docker compose up        # app on :3000, Mailpit on :8125, no configuration needed
+docker compose exec app yarn chohle admin:create owner   # your login, asked once
 ```
 
 Demo data comes from `yarn seed`; `docs/DEVELOPMENT.md` has the steps for the
@@ -59,6 +60,8 @@ docs/                 all documentation; one page per feature in docs/features/
 
 ## Modes
 
-- **Normal:** one owner account, everything behind a login.
+- **Normal:** one admin account, everything behind a login.
+- **Company (`CHOHLE_TEAM=true`):** admins invite members; what a member may do
+  is in `docs/features/team.md`.
 - **Demo (`CHOHLE_DEMO=true`):** no login; every visitor gets a private sandbox
   database. Anything that reaches an outside service is blocked.

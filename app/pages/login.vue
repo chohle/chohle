@@ -32,9 +32,19 @@ async function onSubmit() {
     await refreshSession()
     await navigateTo('/')
   } catch (e) {
-    const err = e as { statusCode?: number; data?: { data?: { needsCode?: boolean } } }
+    const err = e as {
+      statusCode?: number
+      data?: { data?: { needsCode?: boolean; noAccount?: boolean } }
+    }
     if (err.statusCode === 429) {
       error.value = t('login.tooMany')
+    } else if (err.data?.data?.noAccount) {
+      // The command is passed in: angle brackets inside a message are refused
+      // as HTML by the i18n compiler. A checkout has no `chohle` command, only
+      // the production image does; there the same script runs through yarn.
+      error.value = t('login.noAccount', {
+        command: `${import.meta.dev ? 'yarn chohle' : 'chohle'} admin:create <username>`
+      })
     } else if (err.data?.data?.needsCode) {
       // First time: just show the field. After that the code was wrong.
       error.value = needsCode.value ? t('login.invalidCode') : ''

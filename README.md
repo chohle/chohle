@@ -72,6 +72,7 @@ chohle runs in Docker, so you don't need Node or Yarn on your host. The
 | [Code of conduct](docs/CODE_OF_CONDUCT.md)     | How we treat each other                                      |
 | [Security](docs/SECURITY.md)                   | Reporting a vulnerability                                    |
 | [Changelog](docs/CHANGELOG.md)                 | What changed in each release                                 |
+| [Upgrading](docs/UPGRADING.md)                 | What to check when moving to a newer version                 |
 
 ## Contributing
 

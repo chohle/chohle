@@ -9,7 +9,9 @@ import {
   confirmTwoFactor,
   disableTwoFactor,
   recoveryCodesLeft,
-  twoFactorEnabled
+  setTwoFactorRequired,
+  twoFactorEnabled,
+  twoFactorRequired
 } from '../server/utils/twoFactor'
 
 let db: Database.Database
@@ -34,6 +36,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   vi.useRealTimers()
+  vi.unstubAllEnvs()
 })
 
 beforeEach(() => {
@@ -109,5 +112,16 @@ describe('two-factor sign-in', () => {
     expect(db.prepare('SELECT totp_secret_enc AS s FROM users WHERE id = 1').get()).toEqual({
       s: null
     })
+  })
+})
+
+describe('two-factor for everyone', () => {
+  it('is a company-mode policy: stored, but applied only while the mode is on', () => {
+    setTwoFactorRequired(db, true)
+    vi.stubEnv('CHOHLE_TEAM', 'true')
+    expect(twoFactorRequired(db)).toBe(true)
+    // Without the Team tab nobody could lift it again.
+    vi.stubEnv('CHOHLE_TEAM', 'false')
+    expect(twoFactorRequired(db)).toBe(false)
   })
 })

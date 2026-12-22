@@ -48,7 +48,7 @@ safe named volume).
 | `server/utils/seedDemo.ts`      | The bundled, localized demo seed, shared by the dev CLI (`yarn seed`) and the demo template builder, so it ships in `.output` for production.                       |
 | `app/components/DemoBanner.vue` | The "your changes are private, Reset" banner, shown only when `CHOHLE_DEMO` is on.                                                                                  |
 
-The boot plugins (`migrate`, `seed-owner`, `mail-sync`) all early-return in demo
+The boot plugins (`migrate`, `check-accounts`, `mail-sync`) all early-return in demo
 mode. There is no shared database; each sandbox is migrated and seeded when its
 template is built.
 

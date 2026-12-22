@@ -663,7 +663,8 @@
     "username": "Nome utente o e-mail",
     "code": "Codice dalla tua app di autenticazione",
     "codeHelp": "Oppure uno dei tuoi codici di recupero.",
-    "invalidCode": "Questo codice non è corretto."
+    "invalidCode": "Questo codice non è corretto.",
+    "noAccount": "Non esiste ancora nessun account. Crea l'admin sul server con: {command}"
   },
   "logoUpload": {
     "upload": "Carica logo",
@@ -1016,11 +1017,6 @@
   },
   "team": {
     "tab": "Team",
-    "mode": "Modalità di lavoro",
-    "solo": "Da solo",
-    "soloText": "Un solo account, nessuna gestione utenti. Adatto a un indipendente.",
-    "company": "Come azienda",
-    "companyText": "Invita le persone con cui lavori. Resti admin.",
     "users": "Utenti",
     "you": "tu",
     "roleAdmin": "Admin",

@@ -28,6 +28,9 @@ paths:
 - Who is asking comes from `requestUser(event)`, which the session guard fills
   from the database. Do not trust the role in the session cookie. An endpoint
   that acts on the caller's own account starts with `requireUser(event)`.
+- Accounts are never created from the environment. The first admin comes from
+  `scripts/chohle.mjs` (`chohle admin:create`); company mode is `CHOHLE_TEAM`,
+  read through `teamEnabled()`.
 - Project stages and directions come from `shared/utils/projectStages.ts`. Do
   not list them again in a handler or a component.
 
