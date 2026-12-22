@@ -743,6 +743,8 @@
     "toastSaved": "Fattura salvata",
     "send": "Invia",
     "continue": "Continua",
+    "saveForLater": "Salva, invia più tardi",
+    "dueInDays": "{n} giorni dopo la data della fattura",
     "markPaid": "Segna come pagata",
     "markUnpaid": "Segna come non pagata",
     "recipient": "Destinatario",
