@@ -1108,6 +1108,16 @@ const migrations: Migration[] = [
       UPDATE invoices SET legacy_round5 = 1 WHERE status != 'draft';
       UPDATE quotes SET legacy_round5 = 1 WHERE status != 'draft';
     `
+  },
+  {
+    name: '0059_exact_rappen_expenses',
+    // The input VAT (Vorsteuer) of an expense was rounded to 5 Rappen as well.
+    // Expenses booked before the change keep that, so the tax export of a year
+    // that is already filed comes out the same when it is exported again.
+    up: `
+      ALTER TABLE expenses ADD COLUMN legacy_round5 INTEGER NOT NULL DEFAULT 0 CHECK (legacy_round5 IN (0, 1));
+      UPDATE expenses SET legacy_round5 = 1;
+    `
   }
 ]
 

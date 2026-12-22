@@ -87,9 +87,9 @@ The log says why. The two cases that come from 0.0.1:
   working as before.
 - **Amounts are exact to the Rappen.** MWST and totals are no longer rounded to
   5 Rappen. Invoices and quotes that were already sent keep their old amounts;
-  drafts and everything new are calculated exactly. The input VAT in the tax
-  export is exact as well, so a year exported again can differ from an earlier
-  export by a few Rappen.
+  drafts and everything new are calculated exactly. The same goes for the
+  input VAT of expenses in the tax export: expenses booked before the upgrade
+  keep their old figure, so a year you have already filed exports unchanged.
 - **Customers** with issued invoices can no longer be deleted.
 - **Bank matching** leaves payments in a foreign currency unmatched instead of
   marking a CHF invoice as paid.
