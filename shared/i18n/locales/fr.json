@@ -13,6 +13,7 @@
     "noSubject": "(sans objet)",
     "search": "Rechercher client, projet ou objet",
     "noneFound": "Aucune conversation ne correspond.",
+    "awaiting": "Réponse attendue",
     "noneInFilter": "Aucun message ne correspond à ce filtre.",
     "filterAll": "Tous",
     "filterSent": "Envoyés",

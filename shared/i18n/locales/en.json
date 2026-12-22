@@ -258,6 +258,7 @@
     "noSubject": "(no subject)",
     "search": "Search customer, project or subject",
     "noneFound": "No conversation matches.",
+    "awaiting": "Awaiting reply",
     "noneInFilter": "No messages match this filter.",
     "filterAll": "All",
     "filterSent": "Sent",

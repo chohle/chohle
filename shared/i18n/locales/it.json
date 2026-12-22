@@ -13,6 +13,7 @@
     "noSubject": "(senza oggetto)",
     "search": "Cerca cliente, progetto o oggetto",
     "noneFound": "Nessuna conversazione corrisponde.",
+    "awaiting": "In attesa di risposta",
     "noneInFilter": "Nessun messaggio corrisponde a questo filtro.",
     "filterAll": "Tutti",
     "filterSent": "Inviati",

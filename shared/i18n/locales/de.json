@@ -258,6 +258,7 @@
     "noSubject": "(kein Betreff)",
     "search": "Kunde, Projekt oder Betreff suchen",
     "noneFound": "Keine Unterhaltung passt.",
+    "awaiting": "Antwort offen",
     "noneInFilter": "Keine Nachrichten in diesem Filter.",
     "filterAll": "Alle",
     "filterSent": "Gesendet",

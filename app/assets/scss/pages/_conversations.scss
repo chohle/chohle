@@ -65,6 +65,21 @@
     }
   }
 
+  &__filter {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  // Marks a conversation whose last message came from the contact.
+  &__dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    background: var(--ink);
+    vertical-align: 1px;
+  }
+
   &__none {
     margin: 0;
     padding: 18px 16px;
@@ -250,6 +265,11 @@
   }
 
   &__filter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
     margin-top: 12px;
   }
 

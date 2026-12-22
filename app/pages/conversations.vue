@@ -56,10 +56,23 @@ function backToList() {
 // The list narrows to the conversations whose customer, project or last
 // subject contains what was typed.
 const search = ref('')
+// A conversation waits for a reply while its last message came from the contact.
+const listFilter = ref<'all' | 'awaiting'>('all')
+const awaitingCount = computed(
+  () => threads.value.filter((row) => row.last_direction === 'inbound').length
+)
+const listFilterOptions = computed(() => [
+  { value: 'all', label: `${t('conversations.filterAll')} ${threads.value.length}` },
+  { value: 'awaiting', label: `${t('conversations.awaiting')} ${awaitingCount.value}` }
+])
 const shownThreads = computed(() => {
   const q = search.value.trim().toLowerCase()
-  if (!q) return threads.value
-  return threads.value.filter((row) =>
+  const rows =
+    listFilter.value === 'awaiting'
+      ? threads.value.filter((row) => row.last_direction === 'inbound')
+      : threads.value
+  if (!q) return rows
+  return rows.filter((row) =>
     [row.customer_name, row.project_name, row.last_subject].some((v) =>
       v?.toLowerCase().includes(q)
     )
@@ -125,6 +138,19 @@ function replyToMessage(ev: ProjectEmail) {
   router.push({ path: projectHref.value, query: { reply: ev.id } })
 }
 
+function senderLabel(ev: ProjectEmail) {
+  if (ev.direction === 'outbound') return t('pipeline.detail.you')
+  return selectedThread.value?.customer_name || ev.from_address || ''
+}
+
+// The newest message from the contact: what the head's Reply button answers.
+const lastInbound = computed(() =>
+  [...(thread.value?.rows ?? [])]
+    .filter((r) => r.direction === 'inbound')
+    .sort((a, b) => a.sent_at.localeCompare(b.sent_at))
+    .at(-1)
+)
+
 function fmtTimestamp(s: string) {
   const ymd = s.slice(0, 10)
   const hm = s.slice(11, 16)
@@ -168,6 +194,9 @@ watch(selectedId, async () => {
             :aria-label="$t('conversations.search')"
           />
         </label>
+        <div class="conv-list__filter">
+          <UiSegmentedControl v-model="listFilter" :options="listFilterOptions" />
+        </div>
         <p v-if="!shownThreads.length" class="conv-list__none">
           {{ $t('conversations.noneFound') }}
         </p>
@@ -180,7 +209,14 @@ watch(selectedId, async () => {
           @click="pick(t.project_id)"
         >
           <div class="conv-list__row-head">
-            <span class="conv-list__name">{{ t.customer_name || t.project_name }}</span>
+            <span class="conv-list__name">
+              <span
+                v-if="t.last_direction === 'inbound'"
+                class="conv-list__dot"
+                :title="$t('conversations.awaiting')"
+              />
+              {{ t.customer_name || t.project_name }}
+            </span>
             <span class="conv-list__time mono">{{ dateCh(t.last_at.slice(0, 10)) }}</span>
           </div>
           <div class="conv-list__row-sub">
@@ -227,12 +263,21 @@ watch(selectedId, async () => {
           </div>
           <div class="conv-thread__filter">
             <UiSegmentedControl v-model="filter" :options="filterOptions" />
+            <button
+              v-if="lastInbound"
+              data-write
+              type="button"
+              class="ed-btn-primary"
+              @click="replyToMessage(lastInbound)"
+            >
+              <UIcon name="i-lucide-reply" class="size-3.5" /> {{ $t('pipeline.detail.reply') }}
+            </button>
           </div>
         </header>
 
         <FetchError v-if="threadError" :bordered="false" @retry="refreshThread()" />
 
-        <div v-else-if="filteredRows.length" class="email-groups">
+        <div v-else-if="filteredRows.length" class="chat">
           <section v-for="g in emailGroups" :key="g.key" class="email-group">
             <header class="email-group__head">
               <h4 class="email-group__subject">{{ g.subject || $t('conversations.noSubject') }}</h4>
@@ -240,53 +285,37 @@ watch(selectedId, async () => {
                 >{{ g.messages.length }} {{ $t('conversations.messages') }}</span
               >
             </header>
-            <ul class="email-group__list">
+            <ul class="chat-thread">
               <li
                 v-for="ev in g.messages"
                 :key="ev.id"
-                class="email-msg"
+                class="chat-msg"
                 :class="`is-${ev.direction}`"
               >
-                <header class="email-msg__head">
-                  <span class="mono email-msg__dir">{{
-                    ev.direction === 'outbound'
-                      ? $t('pipeline.detail.sent')
-                      : $t('pipeline.detail.received')
-                  }}</span>
-                  <span class="mono email-msg__time">{{ fmtTimestamp(ev.sent_at) }}</span>
-                </header>
-                <h4 class="email-msg__subject">
-                  {{ ev.subject || $t('conversations.noSubject') }}
-                </h4>
-                <InboundHtml
-                  v-if="ev.body_html"
-                  class="email-msg__body"
-                  :html="ev.body_html"
-                  :inbound="ev.direction === 'inbound'"
-                />
-                <pre v-else-if="ev.body_text" class="email-msg__body email-msg__body--text">{{
-                  ev.body_text
-                }}</pre>
-                <footer
-                  v-if="ev.from_address || ev.to_address || ev.direction === 'inbound'"
-                  class="email-msg__foot mono"
+                <div class="chat-msg__meta mono">
+                  <span class="chat-msg__who">{{ senderLabel(ev) }}</span>
+                  <span>{{ fmtTimestamp(ev.sent_at) }}</span>
+                </div>
+                <div class="chat-msg__bubble">
+                  <InboundHtml
+                    v-if="ev.body_html"
+                    :html="ev.body_html"
+                    :inbound="ev.direction === 'inbound'"
+                  />
+                  <pre v-else-if="ev.body_text" class="chat-msg__bubble--text">{{
+                    ev.body_text
+                  }}</pre>
+                </div>
+                <button
+                  v-if="ev.direction === 'inbound'"
+                  data-write
+                  type="button"
+                  class="chat-msg__reply"
+                  @click="replyToMessage(ev)"
                 >
-                  <span v-if="ev.direction === 'outbound' && ev.to_address"
-                    >→ {{ ev.to_address }}</span
-                  >
-                  <span v-else-if="ev.direction === 'inbound' && ev.from_address"
-                    >← {{ ev.from_address }}</span
-                  >
-                  <button
-                    v-if="ev.direction === 'inbound'"
-                    type="button"
-                    class="email-msg__reply"
-                    @click="replyToMessage(ev)"
-                  >
-                    <UIcon name="i-lucide-reply" class="size-3.5" />
-                    {{ $t('pipeline.detail.reply') }}
-                  </button>
-                </footer>
+                  <UIcon name="i-lucide-reply" class="size-3.5" />
+                  {{ $t('pipeline.detail.reply') }}
+                </button>
               </li>
             </ul>
           </section>
