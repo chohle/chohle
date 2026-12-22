@@ -52,3 +52,6 @@ written after this was introduced.
 - **Activity** is a different page: a feed of business events (paid, sent,
   overdue) composed from the books themselves.
 - Not available in demo mode.
+- Restoring a backup brings back the history as it was in that backup, with a
+  line for the restore added. A backup from before this feature has no history
+  to add it to.

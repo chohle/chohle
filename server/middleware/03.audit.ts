@@ -13,6 +13,9 @@ export default defineEventHandler((event) => {
   const what = describeRequest(event.method, event.path || '')
   if (!what) return
   const user = requestUser(event)
+  // Signing out without being signed in is answered with a success, and is
+  // not an event.
+  if (!user && what.target === '/api/_auth/session') return
   const ip = clientAddress(event) || ''
   const res = event.node.res
   let done = false

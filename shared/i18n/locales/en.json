@@ -1103,6 +1103,8 @@
     "subtitle": "Who did what, and from where. Kept for two years.",
     "search": "Search name, action, address",
     "everyone": "Everyone",
+    "filterUser": "Show the entries of",
+    "moreFailed": "Older entries could not be loaded",
     "refusedOnly": "Only refused attempts",
     "emptyTitle": "Nothing here",
     "emptyText": "Changes, sign-ins and refused attempts will show up here.",

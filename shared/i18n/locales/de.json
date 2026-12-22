@@ -1103,6 +1103,8 @@
     "subtitle": "Wer was getan hat, und von wo. Wird zwei Jahre aufbewahrt.",
     "search": "Name, Aktion, Adresse suchen",
     "everyone": "Alle",
+    "filterUser": "Einträge anzeigen von",
+    "moreFailed": "Ältere Einträge konnten nicht geladen werden",
     "refusedOnly": "Nur abgelehnte Versuche",
     "emptyTitle": "Noch nichts",
     "emptyText": "Änderungen, Anmeldungen und abgelehnte Versuche erscheinen hier.",

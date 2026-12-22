@@ -12,8 +12,12 @@ export default defineEventHandler(async (event) => {
   const id = requireIdParam(event)
 
   try {
-    const result = convertQuoteToInvoice(useDb(), id)
-    stampCreator(useDb(), 'invoices', result.invoiceId, requestUser(event)?.id)
+    const db = useDb()
+    const result = db.transaction(() => {
+      const converted = convertQuoteToInvoice(db, id)
+      stampCreator(db, 'invoices', converted.invoiceId, requestUser(event)?.id)
+      return converted
+    })()
     return { ok: true, ...result }
   } catch (err) {
     if (err instanceof QuoteConvertError) {

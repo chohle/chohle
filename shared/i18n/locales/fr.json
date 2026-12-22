@@ -1103,6 +1103,8 @@
     "subtitle": "Qui a fait quoi, et depuis où. Conservé deux ans.",
     "search": "Rechercher nom, action, adresse",
     "everyone": "Tout le monde",
+    "filterUser": "Afficher les entrées de",
+    "moreFailed": "Les entrées plus anciennes n'ont pas pu être chargées",
     "refusedOnly": "Seulement les tentatives refusées",
     "emptyTitle": "Rien pour l'instant",
     "emptyText": "Les modifications, connexions et tentatives refusées apparaîtront ici.",

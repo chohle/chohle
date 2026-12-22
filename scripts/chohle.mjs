@@ -283,6 +283,9 @@ async function main(argv) {
     const restored = new Database(where.database)
     try {
       record(restored, 'cli.backup-restore', username)
+    } catch (err) {
+      // The restore is done; a missing history line must not read as a failure.
+      console.warn(`The restore could not be noted in the history: ${err.message}`)
     } finally {
       restored.close()
     }

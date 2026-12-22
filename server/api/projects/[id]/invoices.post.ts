@@ -41,12 +41,16 @@ export default defineEventHandler(async (event) => {
   // doesn't have to retype it on the draft.
   const title = (project.label || project.name || '').slice(0, 200)
 
-  const { lastInsertRowid } = db
-    .prepare(
-      'INSERT INTO invoices (customer_id, project_id, number, title, issue_date, due_date) VALUES (?, ?, ?, ?, ?, ?)'
-    )
-    .run(project.customer_id, project.id, '', title, issue, due)
-  stampCreator(db, 'invoices', lastInsertRowid, requestUser(event)?.id)
+  const creator = requestUser(event)?.id
+  const lastInsertRowid = db.transaction(() => {
+    const { lastInsertRowid: id } = db
+      .prepare(
+        'INSERT INTO invoices (customer_id, project_id, number, title, issue_date, due_date) VALUES (?, ?, ?, ?, ?, ?)'
+      )
+      .run(project.customer_id, project.id, '', title, issue, due)
+    stampCreator(db, 'invoices', id, creator)
+    return id
+  })()
 
   return { id: lastInsertRowid }
 })

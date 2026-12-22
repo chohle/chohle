@@ -1103,6 +1103,8 @@
     "subtitle": "Chi ha fatto cosa, e da dove. Conservato per due anni.",
     "search": "Cerca nome, azione, indirizzo",
     "everyone": "Tutti",
+    "filterUser": "Mostra le voci di",
+    "moreFailed": "Impossibile caricare le voci precedenti",
     "refusedOnly": "Solo tentativi rifiutati",
     "emptyTitle": "Ancora niente",
     "emptyText": "Modifiche, accessi e tentativi rifiutati appariranno qui.",

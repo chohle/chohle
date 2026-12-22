@@ -39,13 +39,17 @@ export default defineEventHandler(async (event) => {
   // Default validity: 30 days. Editor can change it.
   const validUntil = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10)
 
-  const { lastInsertRowid } = db
-    .prepare(
-      `INSERT INTO quotes (customer_id, project_id, number, title, issue_date, valid_until)
-       VALUES (?, ?, ?, ?, ?, ?)`
-    )
-    .run(customerId, projectId, '', '', issue, validUntil)
-  stampCreator(db, 'quotes', lastInsertRowid, requestUser(event)?.id)
+  const creator = requestUser(event)?.id
+  const lastInsertRowid = db.transaction(() => {
+    const { lastInsertRowid: id } = db
+      .prepare(
+        `INSERT INTO quotes (customer_id, project_id, number, title, issue_date, valid_until)
+         VALUES (?, ?, ?, ?, ?, ?)`
+      )
+      .run(customerId, projectId, '', '', issue, validUntil)
+    stampCreator(db, 'quotes', id, creator)
+    return id
+  })()
 
   return { id: lastInsertRowid }
 })

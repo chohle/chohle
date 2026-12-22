@@ -29,13 +29,17 @@ export default defineEventHandler(async (event) => {
   const validUntil = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10)
   const title = (project.label || project.name || '').slice(0, 200)
 
-  const { lastInsertRowid } = db
-    .prepare(
-      `INSERT INTO quotes (customer_id, project_id, number, title, issue_date, valid_until)
-       VALUES (?, ?, ?, ?, ?, ?)`
-    )
-    .run(project.customer_id, project.id, '', title, issue, validUntil)
-  stampCreator(db, 'quotes', lastInsertRowid, requestUser(event)?.id)
+  const creator = requestUser(event)?.id
+  const lastInsertRowid = db.transaction(() => {
+    const { lastInsertRowid: id } = db
+      .prepare(
+        `INSERT INTO quotes (customer_id, project_id, number, title, issue_date, valid_until)
+         VALUES (?, ?, ?, ?, ?, ?)`
+      )
+      .run(project.customer_id, project.id, '', title, issue, validUntil)
+    stampCreator(db, 'quotes', id, creator)
+    return id
+  })()
 
   return { id: lastInsertRowid }
 })

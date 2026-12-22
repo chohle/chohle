@@ -16,6 +16,7 @@ interface Payload {
 }
 
 const { t, te, locale } = useI18n()
+const toast = useToast()
 
 const q = ref('')
 const user = ref<number | undefined>()
@@ -52,9 +53,16 @@ async function more() {
   if (!last) return
   loadingMore.value = true
   try {
-    const page = await $fetch<Payload>('/api/audit', { query: { ...query.value, before: last.id } })
+    // The filter the list on screen was loaded with, not what is being typed.
+    const filter = debounced.value
+    const page = await $fetch<Payload>('/api/audit', { query: { ...filter, before: last.id } })
+    // The filter changed while this was on its way: these rows belong to
+    // another list.
+    if (filter !== debounced.value) return
     older.value.push(...page.entries)
     if (page.entries.length < 100) exhausted.value = true
+  } catch {
+    toast.add({ title: t('audit.moreFailed'), color: 'error' })
   } finally {
     loadingMore.value = false
   }
@@ -146,7 +154,12 @@ function describe(e: Entry): { area: string; what: string; link?: string } {
 
     <div class="page-audit__filters">
       <UInput v-model="q" :placeholder="$t('audit.search')" icon="i-lucide-search" class="w-64" />
-      <USelect v-model="user" :items="userItems" class="w-48" />
+      <USelect
+        v-model="user"
+        :items="userItems"
+        :aria-label="$t('audit.filterUser')"
+        class="w-48"
+      />
       <label class="page-audit__check">
         <UCheckbox v-model="refusedOnly" /> {{ $t('audit.refusedOnly') }}
       </label>
