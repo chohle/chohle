@@ -1,9 +1,13 @@
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   describeRequest,
   listAudit,
   pruneAudit,
+  recordPendingRestore,
   recordAudit,
   shouldRecord,
   stampCreator
@@ -152,5 +156,28 @@ describe('stampCreator', () => {
     stampCreator(db, 'quotes', lastInsertRowid, undefined)
     db.prepare('DELETE FROM users WHERE id = 5').run()
     expect(db.prepare('SELECT created_by FROM quotes').get()).toEqual({ created_by: null })
+  })
+})
+
+describe('recordPendingRestore', () => {
+  it('turns the note a restore left beside the database into an entry, once', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'chohle-audit-'))
+    const file = new Database(join(dir, 'chohle.db'))
+    try {
+      runMigrations(file)
+      recordPendingRestore(file)
+      expect(file.prepare('SELECT COUNT(*) n FROM audit_log').get()).toEqual({ n: 0 })
+
+      writeFileSync(join(dir, 'chohle.db.restored'), 'chohle-2026-12-01\n')
+      recordPendingRestore(file)
+      recordPendingRestore(file)
+      expect(file.prepare('SELECT actor, action, target FROM audit_log').all()).toEqual([
+        { actor: 'command line', action: 'cli.backup-restore', target: 'chohle-2026-12-01' }
+      ])
+      expect(existsSync(join(dir, 'chohle.db.restored'))).toBe(false)
+    } finally {
+      file.close()
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 })

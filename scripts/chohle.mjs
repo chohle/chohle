@@ -13,7 +13,15 @@
 // Standalone on purpose: it runs next to the built server in the production
 // image, where there is no source tree, so it needs nothing but the database
 // driver and the same password hash the app uses.
-import { copyFileSync, cpSync, existsSync, readdirSync, renameSync, rmSync } from 'node:fs'
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { pathToFileURL } from 'node:url'
@@ -39,12 +47,13 @@ function record(db, action, target) {
   if (
     !db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'audit_log'").get()
   ) {
-    return
+    return false
   }
   db.prepare("INSERT INTO audit_log (actor, action, target) VALUES ('command line', ?, ?)").run(
     action,
     String(target).slice(0, 300)
   )
+  return true
 }
 
 export function createAdmin(db, { username, passwordHash, reset = false }) {
@@ -282,7 +291,11 @@ async function main(argv) {
     // Into the restored database: its history should say it was put back.
     const restored = new Database(where.database)
     try {
-      record(restored, 'cli.backup-restore', username)
+      // A backup from before the history has no table for it yet. The note
+      // is picked up by the app once it has migrated (recordPendingRestore).
+      if (!record(restored, 'cli.backup-restore', username)) {
+        writeFileSync(`${where.database}.restored`, username)
+      }
     } catch (err) {
       // The restore is done; a missing history line must not read as a failure.
       console.warn(`The restore could not be noted in the history: ${err.message}`)

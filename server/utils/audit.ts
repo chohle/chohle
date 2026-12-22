@@ -1,3 +1,4 @@
+import { existsSync, readFileSync, rmSync } from 'node:fs'
 // The history an admin can read: who did what, when and from where. Every
 // request that changes something is recorded by one middleware
 // (server/middleware/03.audit.ts), so a new endpoint is covered without anyone
@@ -154,6 +155,19 @@ export function pruneAudit(db: Database): number {
 }
 
 const STAMPED = new Set(['invoices', 'quotes'])
+
+/**
+ * `chohle backup:restore` of a backup older than the history leaves a note
+ * beside the database, because that backup has no table to write to. Turn it
+ * into the entry once the migrations have run.
+ */
+export function recordPendingRestore(db: Database): void {
+  const note = `${db.name}.restored`
+  if (!existsSync(note)) return
+  const name = readFileSync(note, 'utf8').trim()
+  recordAudit(db, { actor: 'command line', action: 'cli.backup-restore', target: name })
+  rmSync(note)
+}
 
 /** Remember which account created a record. The table name is one of ours, never input. */
 export function stampCreator(
