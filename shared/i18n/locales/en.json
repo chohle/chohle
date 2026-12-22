@@ -427,7 +427,8 @@
       "syncedWithNew": "Synced, {n} new message(s)",
       "syncedNothingNew": "Synced, nothing new",
       "syncFailed": "Sync failed",
-      "disconnectFailed": "Could not disconnect the mailbox"
+      "disconnectFailed": "Could not disconnect the mailbox",
+      "connectionLabelExample": "Work inbox"
     },
     "mcp": {
       "tab": "MCP access",

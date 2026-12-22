@@ -427,7 +427,8 @@
       "syncedWithNew": "Synchronisé, {n} nouveau(x) message(s)",
       "syncedNothingNew": "Synchronisé, rien de neuf",
       "syncFailed": "Échec de la synchronisation",
-      "disconnectFailed": "Impossible de déconnecter la boîte mail"
+      "disconnectFailed": "Impossible de déconnecter la boîte mail",
+      "connectionLabelExample": "Boîte professionnelle"
     },
     "mcp": {
       "tab": "Accès MCP",

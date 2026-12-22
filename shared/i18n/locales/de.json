@@ -427,7 +427,8 @@
       "syncedWithNew": "Synchronisiert, {n} neue Nachricht(en)",
       "syncedNothingNew": "Synchronisiert, nichts Neues",
       "syncFailed": "Synchronisation fehlgeschlagen",
-      "disconnectFailed": "Mailbox konnte nicht getrennt werden"
+      "disconnectFailed": "Mailbox konnte nicht getrennt werden",
+      "connectionLabelExample": "Geschäftspostfach"
     },
     "mcp": {
       "tab": "MCP-Zugriff",

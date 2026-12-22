@@ -26,6 +26,11 @@ onMounted(load)
     <div v-if="loading" class="email-preview__loading">
       <UIcon name="i-lucide-loader-2" class="size-4 animate-spin" />
     </div>
-    <iframe :srcdoc="html" class="email-preview__frame" title="Email preview" sandbox="" />
+    <iframe
+      :srcdoc="html"
+      class="email-preview__frame"
+      :title="$t('settings.signatures.preview')"
+      sandbox=""
+    />
   </div>
 </template>
