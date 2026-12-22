@@ -2,7 +2,7 @@
 
 # 💸 chohle
 
-**A clean, self-hosted finance tool for one person.**
+**A clean, self-hosted finance tool for a Swiss freelancer or a small company.**
 
 Track what you spend (with receipts), know exactly when your money lands, manage your
 customers, and bill them with proper Swiss invoices and a QR-Rechnung. Your data, your
@@ -20,12 +20,20 @@ server, no subscription.
 
 ## What is chohle?
 
-chohle (Swiss-German slang for money) is a single-user finance app for a Swiss
-freelancer or one-person GmbH. It handles the boring money admin of running a solo
-business, from "I bought something" to "I sent the invoice and got paid", without a
-SaaS subscription and without your financial data living on someone else's server.
+chohle (Swiss-German slang for money) is a finance app for a Swiss freelancer or a
+small company. It handles the boring money admin of running a business, from "I
+bought something" to "I sent the invoice and got paid", without a SaaS subscription
+and without your financial data living on someone else's server.
 
-It is deliberately single-user and Swiss-first: CHF, MWST (8.1 %),
+It runs in one of two ways, and you can switch later:
+
+- **On your own (default):** one account, nothing to manage.
+- **As a company (`CHOHLE_TEAM=true`):** the admin invites colleagues. Members write
+  quotes and invoices and look after customers without seeing the finances; an
+  accountant can read everything and change nothing. See
+  [Accounts, company mode and roles](docs/features/team.md).
+
+One instance holds the books of one business. It is Swiss-first: CHF, MWST (8.1 %),
 cantonal public holidays, and the QR-bill are first-class, not afterthoughts.
 
 ## Features
@@ -33,8 +41,9 @@ cantonal public holidays, and the QR-bill are first-class, not afterthoughts.
 Expenses with receipts, Swiss-correct income and invoicing (MWST,
 QR-bill), quotes, customers, a sales/procurement pipeline, per-project email, bank
 reconciliation, year-end tax export, an optional AI assistant, and an optional MCP server
-for the assistant you already use. Everything is
-single-user and self-hosted.
+for the assistant you already use. With company mode come invitations, roles,
+two-factor sign-in, sign-in with Google or Microsoft and a history of who did what.
+Everything is self-hosted.
 
 **See the full list (one page per feature) in the
 [features documentation](docs/features/README.md)** or, nicely rendered, at

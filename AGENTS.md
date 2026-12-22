@@ -1,6 +1,6 @@
 # chohle
 
-chohle is a single-user, self-hosted finance tool for a Swiss freelancer or one-person company: invoices with QR-bill, quotes, expenses, income, bank reconciliation, mail sync and a year-end tax export. Nuxt 4 (Vue 3, Nitro), SQLite, Yarn 4, Docker.
+chohle is a self-hosted finance tool for a Swiss freelancer or a small company (one account by default, a team with `CHOHLE_TEAM=true`): invoices with QR-bill, quotes, expenses, income, bank reconciliation, mail sync and a year-end tax export. Nuxt 4 (Vue 3, Nitro), SQLite, Yarn 4, Docker.
 
 ## Rules
 

@@ -77,8 +77,9 @@ and **no external services** required to run it.
 
 ## Why these choices
 
-- **Single-user, self-hosted.** No queue, no Redis, no Postgres, no auth provider. One
-  Node process and one SQLite file. Back up `data/` and you have backed up everything.
+- **One business, self-hosted.** No queue, no Redis, no Postgres. One Node process and
+  one SQLite file, whether one person uses it or a small company. Back up `data/` and
+  you have backed up everything.
 - **Swiss-first primitives are libraries, not bolt-ons.** The QR-bill, MWST rounding,
   and cantonal pay dates are handled in code with dedicated tools rather than a SaaS.
 - **One language end to end.** TypeScript on the server and the client keeps shared logic

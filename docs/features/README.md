@@ -3,7 +3,8 @@
 The full feature set of chohle, one page per feature. For a nicely rendered version,
 see [chohle.ch/features](https://chohle.ch/features/).
 
-chohle is deliberately single-user and Swiss-first: CHF, MWST (8.1 %), cantonal
+chohle is for one person by default and for a small company with
+[company mode](team.md). It is Swiss-first: CHF, MWST (8.1 %), cantonal
 public holidays, and the QR-bill are first-class, not afterthoughts.
 
 ## Money in and out
@@ -31,7 +32,7 @@ public holidays, and the QR-bill are first-class, not afterthoughts.
 | [Projects & pipeline](projects.md)    | Track sales (Vertrieb) and procurement (Einkauf) across stages |
 | [Email](email.md)                     | Per-project conversations + a triage queue for inbound mail    |
 | [Email signatures](signatures.md)     | Reusable rich-HTML signatures with embedded images             |
-| [Dashboard & overviews](dashboard.md) | Income vs expenses, net, 6-month trend, activity, payments     |
+| [Dashboard & overviews](dashboard.md) | Net, income and expenses per period; activity and payments     |
 
 ## Year-end and setup
 
@@ -41,7 +42,7 @@ public holidays, and the QR-bill are first-class, not afterthoughts.
 | [Business profile](business-profile.md)                 | Sender identity, banking (QR-IBAN), logo, templates, locale      |
 | [AI assistant](assistant.md) _(optional)_               | Local LLM that drafts customers, invoices, and quotes            |
 | [MCP server](mcp.md) _(optional)_                       | Let Claude or another MCP client work with your books            |
-| [Team workspace](team.md) _(optional)_                  | Invite colleagues as admins or members with limited access       |
+| [Team workspace](team.md) _(optional)_                  | Invite colleagues as admin, member or read-only accountant       |
 | [Sign-in with Google or Microsoft](sso.md) _(optional)_ | The organisation's account instead of a password                 |
 | [Two-factor sign-in](two-factor.md) _(optional)_        | A code from an authenticator app on top of the password          |
 | [Signed-in devices](sessions.md)                        | See and end sessions; email on a sign-in from a new device       |
