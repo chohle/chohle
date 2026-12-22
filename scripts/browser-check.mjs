@@ -26,7 +26,9 @@ const check = (ok, what, detail = '') => {
   if (!ok) failures.push(what)
 }
 
-const browser = await chromium.launch()
+// Started inside the try below, so a browser that cannot launch still takes
+// the instance down.
+let browser
 
 /** A signed-in browser for one account, recording everything that goes wrong in it. */
 async function session(name, pass) {
@@ -54,7 +56,34 @@ async function session(name, pass) {
     await page.waitForLoadState('networkidle')
     return new URL(page.url()).pathname
   }
-  return { context, page, problems, open }
+  /** Where the sidebar offers to go. Groups are opened first: their links only exist then. */
+  const sidebar = async () => {
+    for (const group of await page.locator('nav.nav button[aria-expanded=false]').all()) {
+      await group.click()
+    }
+    return page
+      .locator('nav.nav a')
+      .evaluateAll((links) => links.map((a) => new URL(a.href).pathname))
+  }
+  return { context, page, problems, open, sidebar }
+}
+
+/** The sidebar offers nothing of what the role may not open, and its links navigate. */
+async function checkSidebar(who, account, closed) {
+  const links = await account.sidebar()
+  const offered = links.filter((to) => closed.includes(to))
+  check(
+    links.length > 0 && offered.length === 0,
+    `${who}: the sidebar offers only what the role may open`,
+    `${links.length} links, closed ones offered: ${offered.join(', ')}`
+  )
+  await account.open('/')
+  await account.page.locator('nav.nav a[href="/customers"]').first().click()
+  await account.page.waitForURL(`${url}/customers`, { timeout: 10_000 }).catch(() => {})
+  check(
+    new URL(account.page.url()).pathname === '/customers',
+    `${who}: a sidebar link opens its page`
+  )
 }
 
 /** Invite an account as the admin and accept the invitation, as the invited person would. */
@@ -87,6 +116,8 @@ const MONEY = [
 const ADMIN_ONLY = ['/audit', '/triage', '/assistant']
 
 try {
+  browser = await chromium.launch()
+
   // --- Admin -----------------------------------------------------------------
   const admin = await session(username, password)
   for (const path of [
@@ -161,6 +192,7 @@ try {
   for (const path of [...MONEY, ...ADMIN_ONLY, '/procurement']) {
     check((await member.open(path)) === '/', `member is sent away from ${path}`)
   }
+  await checkSidebar('member', member, [...MONEY, ...ADMIN_ONLY, '/procurement'])
   await member.open('/customers')
   check(
     (await member.page.locator('[data-write]:visible').count()) > 0,
@@ -193,6 +225,7 @@ try {
   }
   for (const path of ADMIN_ONLY)
     check((await accountant.open(path)) === '/', `accountant is sent away from ${path}`)
+  await checkSidebar('accountant', accountant, ADMIN_ONLY)
   const refused = await accountant.context.request.post(`${url}/api/customers`, {
     headers: { origin: url },
     data: { name: 'Not allowed' }
@@ -205,7 +238,11 @@ try {
   )
 
   // --- Signing out -----------------------------------------------------------------
-  await member.context.request.delete(`${url}/api/_auth/session`, { headers: { origin: url } })
+  await member.open('/')
+  await member.page.locator('.user-btn').click()
+  await member.page.getByRole('menuitem', { name: 'Log out' }).click()
+  await member.page.waitForURL(`${url}/login`, { timeout: 10_000 }).catch(() => {})
+  check(new URL(member.page.url()).pathname === '/login', 'the sidebar signs the member out')
   check(
     (await member.open('/invoices')) === '/login',
     'a signed-out browser is sent to the login page'
@@ -213,8 +250,11 @@ try {
 } catch (err) {
   check(false, 'the check ran to the end', err.message)
 } finally {
-  await browser.close()
-  run('down', dir)
+  try {
+    await browser?.close()
+  } finally {
+    run('down', dir)
+  }
 }
 
 if (failures.length) {
