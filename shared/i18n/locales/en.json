@@ -256,6 +256,8 @@
     "sent": "sent",
     "received": "received",
     "noSubject": "(no subject)",
+    "search": "Search customer, project or subject",
+    "noneFound": "No conversation matches.",
     "noneInFilter": "No messages match this filter.",
     "filterAll": "All",
     "filterSent": "Sent",
