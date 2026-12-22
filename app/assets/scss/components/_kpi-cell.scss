@@ -48,6 +48,10 @@
     color: var(--ink-3);
     letter-spacing: 0.12em;
     text-transform: uppercase;
+
+    &--warn {
+      color: var(--warn);
+    }
   }
 
   &--inverted {

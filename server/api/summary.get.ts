@@ -156,6 +156,8 @@ export default defineEventHandler(async (event) => {
     // Outstanding stays a salary measure (unpaid expected salary); invoice
     // receivables live on the /invoices page.
     outstanding: expected - salaryIncome,
+    // What customers owe today, whichever month is shown.
+    invoices: openInvoices(db, new Date().toISOString().slice(0, 10)),
     byCategory,
     trend,
     recurring,

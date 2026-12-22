@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// Bars side by side per column. Pointing at, tapping or focusing a column
-// shows its figures in a tooltip beside it.
+// Bars side by side per column. With up to six columns each bar carries its
+// figure; pointing at, tapping or focusing a column shows its figures in a
+// tooltip beside it.
 interface Series {
   label: string
   values: number[]
@@ -14,9 +15,16 @@ const props = withDefaults(
     /** Longer names for the tooltip, such as "July 2026" for "Jul". */
     titles?: string[]
     format?: (value: number) => string
+    /** A short form of a value (no currency) to print above its bar. */
+    figure?: (value: number) => string
     height?: number
   }>(),
-  { height: 220, format: (value: number) => String(value), titles: undefined }
+  {
+    height: 220,
+    format: (value: number) => String(value),
+    titles: undefined,
+    figure: undefined
+  }
 )
 
 // The shortest series decides, so a missing bucket cannot produce a NaN bar.
@@ -24,6 +32,9 @@ const n = computed(() => Math.min(props.labels.length, ...props.series.map((s) =
 const max = computed(
   () => Math.max(0, ...props.series.flatMap((s) => s.values.slice(0, n.value))) || 1
 )
+
+// More than six columns leave no room for a figure on every bar.
+const figures = computed(() => !!props.figure && n.value <= 6)
 
 const active = ref<number | null>(null)
 watch(n, () => (active.value = null))
@@ -46,7 +57,12 @@ const describe = (i: number) =>
 
 <template>
   <figure class="bar-chart" :style="{ '--n': n }">
-    <div class="bar-chart__plot" :style="{ height: `${height}px` }" @pointerleave="onLeave">
+    <div
+      class="bar-chart__plot"
+      :class="{ 'bar-chart__plot--figures': figures }"
+      :style="{ height: `${height}px` }"
+      @pointerleave="onLeave"
+    >
       <button
         v-for="(_, i) in n"
         :key="i"
@@ -65,7 +81,11 @@ const describe = (i: number) =>
           class="bar-chart__bar"
           :class="{ 'bar-chart__bar--muted': s.muted, 'is-empty': !((s.values[i] ?? 0) > 0) }"
           :style="{ height: share(s.values[i] ?? 0) }"
-        />
+        >
+          <span v-if="figures && (s.values[i] ?? 0) > 0" class="bar-chart__figure mono">
+            {{ figure!(s.values[i] ?? 0) }}
+          </span>
+        </span>
       </button>
       <div
         v-if="active != null"
