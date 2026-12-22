@@ -17,14 +17,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.hairline {
-  border-color: var(--border);
-}
-
-.hairline-strong {
-  border-color: var(--border-strong);
-}
-
 /* Editorial buttons */
 .ed-btn-primary,
 .ed-btn,
@@ -153,13 +145,6 @@
     background: var(--surface-2);
   }
   tbody tr:last-child td {
-    border-bottom: 0;
-  }
-
-  .letter-row td {
-    padding: 14px 10px 6px;
-    font-size: 10px;
-    color: var(--ink-3);
     border-bottom: 0;
   }
 

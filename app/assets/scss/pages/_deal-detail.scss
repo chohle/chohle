@@ -63,13 +63,6 @@
     flex-wrap: wrap;
   }
 
-  &__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 360px) 1fr;
-    gap: 22px;
-    align-items: start;
-  }
-
   &__dl {
     display: flex;
     flex-direction: column;
@@ -121,15 +114,6 @@
     margin-bottom: 12px;
   }
 
-  &__thread {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
   // .email-msg styles live in components/_email-msg.scss because they're
   // shared with the Conversations page.
 
@@ -165,10 +149,6 @@
     }
   }
 
-  &__invoices {
-    margin-top: 22px;
-  }
-
   // --- Tabs --- (uses the shared UiSegmentedControl, like the customer detail
   // page, so the control looks identical across the app.)
   &__tabs {
@@ -185,12 +165,6 @@
     flex-direction: column;
     gap: 22px;
     max-width: 640px;
-  }
-
-  @media (max-width: 1000px) {
-    &__grid {
-      grid-template-columns: 1fr;
-    }
   }
 }
 

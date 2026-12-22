@@ -279,14 +279,6 @@
         outline: 2px solid var(--ink);
         outline-offset: -2px;
       }
-
-      &--soon {
-        opacity: 0.55;
-        cursor: not-allowed;
-        &:hover {
-          background: var(--surface);
-        }
-      }
     }
 
     &__provider-name {

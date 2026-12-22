@@ -1,11 +1,4 @@
 .page-activity {
-  &__head-actions {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
   &__grid {
     display: grid;
     grid-template-columns: 1fr 300px;
