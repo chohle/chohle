@@ -2,7 +2,7 @@ import type { H3Event } from 'h3'
 
 // OAuth round-trip state (client secret, PKCE verifier, state) lives under the
 // session's `secure` key, which nuxt-auth-utils never returns to the browser.
-type PendingKey = 'gmailPending' | 'outlookPending'
+type PendingKey = 'gmailPending' | 'outlookPending' | 'ssoPending'
 
 export async function stashOAuthPending(event: H3Event, key: PendingKey, value: object) {
   await setUserSession(event, { secure: { [key]: value } })

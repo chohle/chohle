@@ -681,7 +681,15 @@
     "code": "Code de votre application d'authentification",
     "codeHelp": "Ou l'un de vos codes de récupération.",
     "invalidCode": "Ce code n'est pas correct.",
-    "noAccount": "Aucun compte n'existe encore. Créez l'admin sur le serveur avec : {command}"
+    "noAccount": "Aucun compte n'existe encore. Créez l'admin sur le serveur avec : {command}",
+    "sso": {
+      "or": "ou",
+      "google": "Se connecter avec Google",
+      "microsoft": "Se connecter avec Microsoft",
+      "failed": "La connexion n'a pas fonctionné. Réessayez.",
+      "noAccount": "Il n'y a pas de compte pour cette adresse. Demandez à un admin de vous inviter.",
+      "disabled": "Ce compte ne peut pas se connecter. Adressez-vous à un admin."
+    }
   },
   "logoUpload": {
     "upload": "Téléverser le logo",
@@ -1154,7 +1162,8 @@
       "password_changed": "Mot de passe modifié",
       "two_factor_on": "Connexion à deux facteurs activée",
       "two_factor_off": "Connexion à deux facteurs désactivée",
-      "invite_accepted": "Invitation ou lien de mot de passe utilisé"
+      "invite_accepted": "Invitation ou lien de mot de passe utilisé",
+      "auth_sso_refused": "Connexion avec Google ou Microsoft refusée"
     },
     "incomplete": "non terminé ({status})"
   }

@@ -81,6 +81,10 @@ admin decides for their own account. It applies again when the mode comes back.
 Without a mail server the invitation cannot be emailed. The link is then shown
 to you in Settings, and you pass it on yourself.
 
+With [sign-in with Google or Microsoft](sso.md) set up, an invited person can
+also accept by signing in with the invited address, and a whole email domain
+can be allowed to join as members without invitations.
+
 ## Roles
 
 There are three roles. An **admin** is the company owner or whoever keeps the

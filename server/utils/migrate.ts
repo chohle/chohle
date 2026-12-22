@@ -1078,6 +1078,24 @@ const migrations: Migration[] = [
       DROP TABLE users;
       ALTER TABLE users_new RENAME TO users;
     `
+  },
+  {
+    name: '0057_user_identities',
+    // Sign-in with Google or Microsoft: which provider account belongs to
+    // which user. Tied on the first sign-in by the confirmed address, and by
+    // the provider's own id from then on, so a later change of address at the
+    // provider cannot move someone into another account.
+    up: `
+      CREATE TABLE user_identities (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        provider TEXT NOT NULL CHECK (provider IN ('google', 'microsoft')),
+        subject TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        UNIQUE (provider, subject),
+        UNIQUE (user_id, provider)
+      );
+    `
   }
 ]
 
