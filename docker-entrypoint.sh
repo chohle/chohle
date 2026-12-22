@@ -25,6 +25,11 @@ if [ "$CHOHLE_DEMO" = "true" ]; then
   export NUXT_PUBLIC_DEMO=true
 fi
 
+# Company mode: the Team tab in the UI (the server side reads CHOHLE_TEAM itself).
+if [ "$CHOHLE_TEAM" = "true" ]; then
+  export NUXT_PUBLIC_TEAM=true
+fi
+
 # Optional assistant.
 if [ "$CHOHLE_ASSISTANT" = "true" ]; then
   export NUXT_ASSISTANT_ENABLED=true

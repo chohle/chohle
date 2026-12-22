@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+// chohle's command line, for what must not be reachable from a browser.
+//
+//   chohle admin:create <username> [password] [--reset]
+//
+// Creates an admin account. The password is taken from the second argument,
+// from standard input when it is piped, or asked for without echo. With
+// --reset an existing account gets the new password, becomes an active admin
+// again and loses its two-factor setup: the way back in after a lockout.
+//
+// Standalone on purpose: it runs next to the built server in the production
+// image, where there is no source tree, so it needs nothing but the database
+// driver and the same password hash the app uses.
+import { createInterface } from 'node:readline'
+import { pathToFileURL } from 'node:url'
+import Database from 'better-sqlite3'
+import { Hash } from '@adonisjs/hash'
+import { Scrypt } from '@adonisjs/hash/drivers/scrypt'
+
+export const MIN_PASSWORD_LENGTH = 10
+
+export class CommandError extends Error {}
+
+/** The hash nuxt-auth-utils verifies at sign-in (scrypt with its defaults). */
+export function hashPassword(password) {
+  return new Hash(new Scrypt({})).make(password)
+}
+
+/**
+ * Create the admin, or with `reset` bring an existing account back. Returns
+ * what happened, for the message.
+ */
+export function createAdmin(db, { username, passwordHash, reset = false }) {
+  const name = String(username ?? '').trim()
+  if (!name || name.length > 200 || /\s/.test(name)) {
+    throw new CommandError('The username must be 1 to 200 characters without spaces.')
+  }
+  if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'users'").get()) {
+    throw new CommandError(
+      'This database has no accounts table yet. Start chohle once, so it can set the database up, then run this again.'
+    )
+  }
+
+  const existing = db.prepare('SELECT id FROM users WHERE username = ?').get(name)
+  if (existing && !reset) {
+    throw new CommandError(
+      `The account "${name}" already exists. Add --reset to give it this password and make it an active admin again.`
+    )
+  }
+
+  return db.transaction(() => {
+    if (!existing) {
+      db.prepare(
+        "INSERT INTO users (username, name, password_hash, role, status) VALUES (?, ?, ?, 'admin', 'active')"
+      ).run(name, name, passwordHash)
+      return 'created'
+    }
+    // Everything that could keep the owner out goes: a lost password, a
+    // disabled or demoted account, a lost authenticator.
+    db.prepare(
+      `UPDATE users SET password_hash = ?, role = 'admin', status = 'active',
+              totp_enabled = 0, totp_secret_enc = NULL, totp_last_step = 0
+       WHERE id = ?`
+    ).run(passwordHash, existing.id)
+    db.prepare('DELETE FROM user_recovery_codes WHERE user_id = ?').run(existing.id)
+    db.prepare('DELETE FROM user_invites WHERE user_id = ?').run(existing.id)
+    return 'reset'
+  })()
+}
+
+function checkPassword(password) {
+  if ([...password].length < MIN_PASSWORD_LENGTH) {
+    throw new CommandError(`The password needs at least ${MIN_PASSWORD_LENGTH} characters.`)
+  }
+  return password
+}
+
+function ask(question) {
+  return new Promise((resolve) => {
+    const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true })
+    // Print the question, then swallow the echo of what is typed.
+    rl.question(question, (answer) => {
+      rl.close()
+      process.stdout.write('\n')
+      resolve(answer)
+    })
+    rl._writeToOutput = () => {}
+  })
+}
+
+async function readPassword(argument) {
+  if (argument !== undefined) return argument
+  if (!process.stdin.isTTY) {
+    let piped = ''
+    for await (const chunk of process.stdin) piped += chunk
+    return piped.replace(/\r?\n$/, '')
+  }
+  const first = await ask('Password: ')
+  if ((await ask('Repeat password: ')) !== first) {
+    throw new CommandError('The two passwords are not the same.')
+  }
+  return first
+}
+
+const USAGE = `Usage:
+  chohle admin:create <username> [password] [--reset]
+
+  Without a password argument it is read from standard input, or asked for.
+  --reset   give an existing account this password, make it an active admin
+            again and switch its two-factor sign-in off`
+
+async function main(argv) {
+  const flags = argv.filter((a) => a.startsWith('--'))
+  const [command, username, password] = argv.filter((a) => !a.startsWith('--'))
+  const unknown = flags.filter((f) => f !== '--reset')
+  if (command !== 'admin:create' || !username || unknown.length) {
+    throw new CommandError(USAGE)
+  }
+
+  const path = process.env.DATABASE_PATH || 'data/chohle.db'
+  let db
+  try {
+    db = new Database(path, { fileMustExist: true })
+  } catch {
+    throw new CommandError(
+      `No database at ${path}. Start chohle once, so it can create it, then run this again.`
+    )
+  }
+  try {
+    db.pragma('foreign_keys = ON')
+    const passwordHash = await hashPassword(checkPassword(await readPassword(password)))
+    const done = createAdmin(db, { username, passwordHash, reset: flags.includes('--reset') })
+    console.log(
+      done === 'created'
+        ? `Admin "${username}" created.`
+        : `Admin "${username}" has the new password. Two-factor sign-in is off for this account.`
+    )
+  } finally {
+    db.close()
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main(process.argv.slice(2)).catch((err) => {
+    console.error(err instanceof CommandError ? err.message : err)
+    process.exit(1)
+  })
+}

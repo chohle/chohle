@@ -21,6 +21,15 @@ carries working development values.
 - App: http://localhost:3000
 - Mailpit web UI: http://localhost:8125 (SMTP on host port 1125)
 
+There is no account yet. Create the admin once the app is up; it asks for a
+password of at least 10 characters:
+
+```bash
+docker compose exec app yarn chohle admin:create owner
+```
+
+Without Docker: `yarn chohle admin:create owner`.
+
 The app hot-reloads on file changes. Source is bind-mounted into the container, while
 `node_modules` lives in a container-owned volume so native modules are built for Linux.
 
@@ -40,8 +49,7 @@ To change a setting locally (a real SMTP account, an LLM endpoint), put it in
 
 | Variable                           | Purpose                                               |
 | ---------------------------------- | ----------------------------------------------------- |
-| `NUXT_ADMIN_USERNAME`              | Owner account, seeded on first launch                 |
-| `NUXT_ADMIN_PASSWORD`              | Owner password, seeded on first launch                |
+| `CHOHLE_TEAM`                      | `true` for company mode: users, roles, the Team tab   |
 | `NUXT_APP_SECRET`                  | Secret that seals the session cookie (32+ characters) |
 | `NUXT_SMTP_HOST`, `NUXT_SMTP_PORT` | SMTP target (Mailpit in development)                  |
 
@@ -93,7 +101,7 @@ Without Docker: stop `yarn dev`, run `yarn seed`, start it again.
 app/              Nuxt app (pages, layouts, components, middleware)
 server/api/       API endpoints (Nitro)
 server/utils/     db connection, migrations, mailer
-server/plugins/   startup plugins (migrate, seed owner)
+server/plugins/   startup plugins (migrate, account check)
 docs/             documentation
 data/             SQLite db and uploads (gitignored)
 ```

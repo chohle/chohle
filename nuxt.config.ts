@@ -78,8 +78,6 @@ export default defineNuxtConfig({
       enabled: true,
       trustedProxyHops: 0
     },
-    adminUsername: '',
-    adminPassword: '',
     // Public origin of this instance, used to build absolute URLs in emails
     // (e.g. the hosted logo). Override with NUXT_SITE_URL; otherwise derived
     // from DOMAIN in production. Empty in plain dev → emails fall back to a text
@@ -111,6 +109,8 @@ export default defineNuxtConfig({
     },
     public: {
       demo: process.env.CHOHLE_DEMO === 'true',
+      // Company mode: more than one user. Decided by whoever runs the server.
+      team: process.env.CHOHLE_TEAM === 'true',
       // Lets the sidebar show the Assistant link only when it's enabled.
       assistantEnabled: process.env.CHOHLE_ASSISTANT === 'true'
     }

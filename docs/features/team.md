@@ -1,43 +1,121 @@
-# Team workspace (optional)
+# Accounts, company mode and roles
 
-chohle starts as a tool for one person. A company can switch to team mode and
-invite the people it works with. One instance is one company: everyone works in
-the same books.
+chohle starts as a tool for one person: one admin account and nothing to
+manage. A company switches on company mode and invites the people it works
+with. One instance is one company: everyone works in the same books.
 
-Team mode is **off by default**. A freelancer never sees user management.
+## The admin account
 
-## Turning it on
+No account is configured in `.env`. The admin is created on the server, with a
+command, once the app has started for the first time:
 
-1. Open **Settings > Team** and choose **As a company**.
-2. Invite someone: name, email address and role.
+```bash
+# Production (docker-compose.prod.yml)
+docker compose -f docker-compose.prod.yml exec app chohle admin:create eli
+
+# Development (docker compose up)
+docker compose exec app yarn chohle admin:create eli
+
+# Without Docker, in the project folder
+yarn chohle admin:create eli
+```
+
+It asks for the password twice, without showing it. The password needs at least
+10 characters and is stored only as a hash. For a script, pass it as the second
+argument (`chohle admin:create eli 'a-long-password'`) or pipe it in; a password
+on the command line ends up in the shell history, so prefer the prompt.
+
+The command can be run again for a further admin. It never changes an existing
+account unless you add `--reset`:
+
+```bash
+docker compose -f docker-compose.prod.yml exec app chohle admin:create eli --reset
+```
+
+`--reset` is the way back in after a lockout. It gives the account the new
+password, makes it an active admin again and switches its two-factor sign-in
+off. Whoever can run commands on the server can do this, so the server itself
+has to be protected; nobody can do it from a browser.
+
+After the first sign-in, set up [two-factor sign-in](two-factor.md) under
+**Profile**.
+
+## Company mode
+
+Whether several people work in the instance is a setting of the installation,
+in `.env`:
+
+```bash
+CHOHLE_TEAM=true
+```
+
+Restart the app after changing it. It is **off by default**.
+
+|                         | Off (on your own) | `CHOHLE_TEAM=true` (company) |
+| ----------------------- | ----------------- | ---------------------------- |
+| Accounts                | Admins only       | Admins and members           |
+| **Settings > Team**     | Not shown         | Shown to admins              |
+| Inviting users          | Not possible      | By an admin                  |
+| Member accounts         | Cannot sign in    | Can sign in                  |
+| Two-factor for everyone | Per account only  | An admin can require it      |
+
+Switching it off later locks every member out without deleting anything;
+switching it on again lets them back in.
+
+## Inviting people
+
+1. Open **Settings > Team**.
+2. Enter name, email address and role.
 3. They get an email with a link, open it and choose their own password. The
    link works once and for 7 days. Their login name is their email address.
 
 Without a mail server the invitation cannot be emailed. The link is then shown
 to you in Settings, and you pass it on yourself.
 
-The account from `NUXT_ADMIN_USERNAME` and `NUXT_ADMIN_PASSWORD` in `.env` is the
-first admin. On an existing instance the former owner becomes that admin and
-keeps its login.
-
 ## Roles
 
-|                                              | Admin | Member |
-| -------------------------------------------- | :---: | :----: |
-| Customers, quotes, invoices, articles        |   ✓   |   ✓    |
-| Sales pipeline and project conversations     |   ✓   |   ✓    |
-| Sending quotes and invoices by email         |   ✓   |   ✓    |
-| Dashboard, income, expenses, payments        |   ✓   |        |
-| Bank reconciliation, reminders, tax export   |   ✓   |        |
-| Procurement pipeline                         |   ✓   |        |
-| Shared inbox (triage), activity log          |   ✓   |        |
-| Business profile, settings, mail connections |   ✓   |        |
-| Assistant, MCP access tokens                 |   ✓   |        |
-| Users                                        |   ✓   |        |
+There are two roles. An **admin** is the company owner or whoever keeps the
+books: everything is open. A **member** is staff who write quotes and invoices:
+they work with customers and sales and do not see the company's money.
+
+### What each role can do
+
+| Area                  | What                                                   | Admin | Member |
+| --------------------- | ------------------------------------------------------ | :---: | :----: |
+| **Customers**         | See, create, change, delete                            |   ✓   |   ✓    |
+| **Articles**          | See, create, change, delete                            |   ✓   |   ✓    |
+| **Quotes**            | Write, change, PDF, send by email, attach documents    |   ✓   |   ✓    |
+| **Invoices**          | Write, change, PDF with QR-bill, send by email         |   ✓   |   ✓    |
+|                       | Send payment reminders                                 |   ✓   |        |
+| **Sales pipeline**    | Projects, stages, notes, email conversations           |   ✓   |   ✓    |
+| **Procurement**       | Supplier projects (closing one books an expense)       |   ✓   |        |
+| **Search**            | Customers, quotes, invoices, sales projects            |   ✓   |   ✓    |
+|                       | Expenses, procurement projects in the results          |   ✓   |        |
+| **Dashboard**         | Turnover, open amounts, profit                         |   ✓   |        |
+| **Money**             | Income, expenses, payments, categories                 |   ✓   |        |
+| **Bank**              | Bank connection, statements, reconciliation            |   ✓   |        |
+| **Tax export**        | Year-end export                                        |   ✓   |        |
+| **Shared inbox**      | Triage of incoming mail                                |   ✓   |        |
+| **Activity log**      | Who changed what                                       |   ✓   |        |
+| **Assistant and MCP** | In-app assistant, access tokens                        |   ✓   |        |
+| **Business profile**  | Read the sender details and signatures (for documents) |   ✓   |   ✓    |
+|                       | Change them, logo, email template, reminder texts      |   ✓   |        |
+| **Settings**          | Appearance (theme) and language, for oneself           |   ✓   |   ✓    |
+|                       | Mail connections, everything else                      |   ✓   |        |
+| **Own account**       | Change password, set up two-factor sign-in             |   ✓   |   ✓    |
+| **Users**             | Invite, change role, disable, remove, reset two-factor |   ✓   |        |
+|                       | Require two-factor sign-in for everyone                |   ✓   |        |
 
 A member opens the app on the invoice list, and the navigation only shows what
-they may use. The split is enforced on the server: what is not listed for
-members in `shared/permissions.ts` answers 403, including anything added later.
+they may use.
+
+### How it is enforced
+
+The split is decided on the server, not by hiding buttons. `shared/permissions.ts`
+lists what a member may call; everything that is not on that list answers 403
+for a member. A feature added later is therefore admin-only until someone puts
+it on the list on purpose. The role is read from the database on every request,
+so a changed role applies at once.
 
 ## Managing users
 
@@ -46,21 +124,20 @@ In **Settings > Team** an admin can:
 - make a member an admin and back;
 - send a new link, for a lost invitation or a forgotten password;
 - disable an account (it is signed out at once and can be enabled again);
+- reset a user's two-factor sign-in after a lost phone;
 - remove an account.
 
 The workspace always keeps at least one active admin, and an admin cannot remove
-their own account. Switching back to **On my own** locks every member out
-without deleting them.
+their own account.
 
 ## Good to know
 
-- A changed role applies to the user's next request; nobody has to sign in again.
 - Passwords need at least 10 characters. An admin never sees or sets someone
   else's password.
 - Not available in demo mode.
-- Procurement projects, reminders and expenses are closed to members everywhere:
-  in lists, in the search and when a project is opened by its address.
-- The account from `.env` is only created in an empty workspace. A first admin
-  that was removed does not come back on the next start.
-- An admin can require [two-factor sign-in](two-factor.md) for everyone.
+- An instance set up before this command existed keeps its admin account and
+  password. `NUXT_ADMIN_USERNAME` and `NUXT_ADMIN_PASSWORD` in `.env` are no
+  longer read and can be deleted.
+- The app does not start in production while an admin still has the old
+  default password `change-me`; the log names the command that fixes it.
 - Sign-in with Google or Microsoft is not part of this yet.

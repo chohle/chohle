@@ -663,7 +663,8 @@
     "username": "Username or email",
     "code": "Code from your authenticator app",
     "codeHelp": "Or one of your recovery codes.",
-    "invalidCode": "That code is not right."
+    "invalidCode": "That code is not right.",
+    "noAccount": "No account exists yet. Create the admin on the server with: chohle admin:create <username>"
   },
   "logoUpload": {
     "upload": "Upload logo",
@@ -1016,11 +1017,6 @@
   },
   "team": {
     "tab": "Team",
-    "mode": "How you work",
-    "solo": "On my own",
-    "soloText": "One account, no user management. Right for a freelancer.",
-    "company": "As a company",
-    "companyText": "Invite the people you work with. You stay the admin.",
     "users": "Users",
     "you": "you",
     "roleAdmin": "Admin",

@@ -2,7 +2,7 @@
 // one. Each session therefore carries a fingerprint of the password hash it
 // was created under; once the password changes, older cookies are dropped
 // here and the request continues unauthenticated. The same happens when the
-// account is disabled or removed, or team mode is switched off for a member.
+// account is disabled or removed, or company mode is off for a member.
 import type { H3Event } from 'h3'
 import { passwordVersion } from '~~/server/utils/sessionVersion'
 import { sessionUserOf } from '~~/server/utils/sessionUser'
@@ -70,7 +70,7 @@ export default defineEventHandler(async (event) => {
     user &&
     claimed.username === user.username &&
     session.pwv === passwordVersion(user.password_hash) &&
-    maySignIn(db, user)
+    maySignIn(user)
   if (!valid) {
     await clearUserSession(event)
     stripSession(event)

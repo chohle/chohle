@@ -36,6 +36,19 @@ ENV NUXT_HOST=0.0.0.0
 ENV NUXT_PORT=3000
 COPY --from=build /app/.output ./.output
 COPY docker-entrypoint.sh ./
+# The command line (`chohle admin:create`). It sits next to the server so it
+# finds the same database driver and password hash, and it runs as the same
+# unprivileged user, so it never leaves root-owned files in the data volume.
+COPY scripts/chohle.mjs ./.output/server/chohle.mjs
+COPY <<'EOF' /usr/local/bin/chohle
+#!/bin/sh
+cd /app
+if [ "$(id -u)" = "0" ] && [ "$CHOHLE_RUN_AS_ROOT" != "true" ]; then
+  exec setpriv --reuid=node --regid=node --init-groups node .output/server/chohle.mjs "$@"
+fi
+exec node .output/server/chohle.mjs "$@"
+EOF
+RUN chmod +x /usr/local/bin/chohle
 # The server runs as the unprivileged `node` user (the entrypoint drops to it),
 # so a hole in the app is not root inside the container. A fresh data volume
 # takes its ownership from this directory.

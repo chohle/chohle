@@ -45,13 +45,11 @@ create your own:
 cp .env.sample .env
 ```
 
-Now open `.env` in an editor and set three values before first launch:
+Now open `.env` in an editor and set one value before first launch:
 
-| Variable              | Set it to                                                           |
-| --------------------- | ------------------------------------------------------------------- |
-| `NUXT_ADMIN_USERNAME` | The login name for the single owner account (e.g. your name).       |
-| `NUXT_ADMIN_PASSWORD` | A password you choose. This is your login; don't leave `change-me`. |
-| `NUXT_APP_SECRET`     | A random string, **32+ characters**. It seals your session cookie.  |
+| Variable          | Set it to                                                          |
+| ----------------- | ------------------------------------------------------------------ |
+| `NUXT_APP_SECRET` | A random string, **32+ characters**. It seals your session cookie. |
 
 Generate a strong session secret with:
 
@@ -63,8 +61,7 @@ Paste the output as `NUXT_APP_SECRET`. Leave the SMTP lines commented out: in
 Docker, email is automatically routed to the bundled Mailpit catcher, so you don't need a
 real mail server to start.
 
-> The admin username and password seed the owner account **on the very first launch**.
-> If you change them later, change them in the app (Profile), not just in `.env`.
+> Your login is not in `.env`. You create it with a command in step 5.
 
 ## 4. Start it
 
@@ -75,8 +72,7 @@ docker compose up
 The first run builds the app image and installs dependencies, so it takes a few minutes.
 Those dependencies (including Nuxt) live inside the container, not on your host, so you
 do not need Node or Yarn locally. You'll know it's ready when the logs show Nuxt
-listening on port 3000. On startup chohle also applies its database migrations and seeds
-your owner account automatically. There is no separate setup step.
+listening on port 3000. On startup chohle also applies its database migrations.
 
 To run it in the background instead, add `-d` (`docker compose up -d`).
 
@@ -84,10 +80,17 @@ To run it in the background instead, add `-d` (`docker compose up -d`).
 > `command not found: nuxt`, reset it with `docker compose down -v` then
 > `docker compose up --build`. See [Troubleshooting](#troubleshooting) below.
 
-## 5. Open the app and log in
+## 5. Create your account and log in
 
-- **App:** [http://localhost:3000](http://localhost:3000), log in with the
-  `NUXT_ADMIN_USERNAME` and `NUXT_ADMIN_PASSWORD` you set in step 3.
+In a second terminal, create the admin account. Pick your own login name in place of
+`owner`; the command asks for a password of at least 10 characters:
+
+```bash
+docker compose exec app yarn chohle admin:create owner
+```
+
+- **App:** [http://localhost:3000](http://localhost:3000), log in with that name and
+  password.
 - **Mailpit (dev email):** [http://localhost:8125](http://localhost:8125). Every email
   chohle "sends" in development lands here instead of a real inbox, so you can preview
   invoices, quotes, and reminders.

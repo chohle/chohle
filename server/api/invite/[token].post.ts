@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
   }
   const hash = await hashPassword(password)
   const user = acceptInvite(db, token, hash)
-  if (maySignIn(db, user)) {
+  if (maySignIn(user)) {
     db.prepare("UPDATE users SET last_login_at = datetime('now') WHERE id = ?").run(user.id)
     await setUserSession(event, { user: sessionUserOf(user), pwv: passwordVersion(hash) })
   }

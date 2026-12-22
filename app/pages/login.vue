@@ -32,9 +32,14 @@ async function onSubmit() {
     await refreshSession()
     await navigateTo('/')
   } catch (e) {
-    const err = e as { statusCode?: number; data?: { data?: { needsCode?: boolean } } }
+    const err = e as {
+      statusCode?: number
+      data?: { data?: { needsCode?: boolean; noAccount?: boolean } }
+    }
     if (err.statusCode === 429) {
       error.value = t('login.tooMany')
+    } else if (err.data?.data?.noAccount) {
+      error.value = t('login.noAccount')
     } else if (err.data?.data?.needsCode) {
       // First time: just show the field. After that the code was wrong.
       error.value = needsCode.value ? t('login.invalidCode') : ''

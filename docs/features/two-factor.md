@@ -29,38 +29,17 @@ a wrong code counts as a failed attempt for the login throttle.
   two-factor** for the user, who then signs in with the password alone. An
   admin cannot reset their own this way; that needs the password, in the
   profile.
-- **Sole admin with no recovery codes left:** reset the account directly in the
-  database, with the login name of the locked-out account in place of `owner`.
-  The app can stay running; it is one short write.
-
-  Save this as `reset-2fa.js`:
-
-  ```js
-  const db = require('better-sqlite3')(process.env.DATABASE_PATH)
-  const r = db
-    .prepare('UPDATE users SET totp_enabled = 0, totp_secret_enc = NULL WHERE username = ?')
-    .run(process.argv[2])
-  db.prepare(
-    'DELETE FROM user_recovery_codes WHERE user_id IN (SELECT id FROM users WHERE totp_enabled = 0)'
-  ).run()
-  console.log(r.changes ? 'reset' : 'no such user')
-  ```
-
-  Then run it where the app runs:
+- **Sole admin with no recovery codes left:** run the admin command on the
+  server with `--reset`, with the login name of the locked-out account. It sets
+  a new password and switches two-factor sign-in off for that account:
 
   ```bash
-  # Production (docker-compose.prod.yml); the database path is already set in the container
-  docker compose -f docker-compose.prod.yml exec -T -w /app/.output/server app node - owner < reset-2fa.js
-
-  # Development (docker compose up); the path is set there too
-  docker compose exec -T app node - owner < reset-2fa.js
-
-  # Without Docker: from the build's server folder, with the full path of the database file
-  cd .output/server && DATABASE_PATH=/full/path/to/data/chohle.db node - owner < /full/path/to/reset-2fa.js
+  docker compose -f docker-compose.prod.yml exec app chohle admin:create owner --reset
   ```
 
-  The account then signs in with its password alone and can set two-factor up
-  again.
+  The other ways to run it (development, without Docker) are on the
+  [accounts page](team.md#the-admin-account). The account can then set
+  two-factor up again.
 
 ## Requiring it for everyone
 

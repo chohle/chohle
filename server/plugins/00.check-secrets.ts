@@ -27,10 +27,6 @@ export default defineNitroPlugin(() => {
     problems.push('CHOHLE_SECRET is still the placeholder from .env.sample.')
   }
 
-  if (!isDemo() && isPlaceholderSecret(String(config.adminPassword ?? ''))) {
-    problems.push('NUXT_ADMIN_PASSWORD is still the placeholder from .env.sample.')
-  }
-
   if (!problems.length) return
   console.error(
     '[security] Refusing to start with insecure configuration:\n' +

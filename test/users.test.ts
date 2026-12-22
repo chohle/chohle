@@ -1,5 +1,5 @@
 import Database from 'better-sqlite3'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { runMigrations } from '../server/utils/migrate'
 import {
   acceptInvite,
@@ -8,7 +8,6 @@ import {
   maySignIn,
   reinviteUser,
   removeUser,
-  setTeamEnabled,
   updateUser,
   userForInvite
 } from '../server/utils/users'
@@ -58,30 +57,32 @@ describe('migration from the single owner', () => {
   })
 })
 
-describe('team mode', () => {
+afterEach(() => vi.unstubAllEnvs())
+
+describe('company mode', () => {
   it('refuses invitations while it is off', () => {
-    expect(() => invite()).toThrow(/Team mode is off/)
+    expect(() => invite()).toThrow(/Company mode is off/)
   })
 
   it('locks members out, not admins, when switched off', () => {
-    setTeamEnabled(db, true)
+    vi.stubEnv('CHOHLE_TEAM', 'true')
     const { user, token } = invite()
     const member = acceptInvite(db, token, 'hash')
     expect(member.id).toBe(user.id)
-    expect(maySignIn(db, member)).toBe(true)
-    setTeamEnabled(db, false)
-    expect(maySignIn(db, member)).toBe(false)
-    expect(maySignIn(db, { role: 'admin', status: 'active' })).toBe(true)
+    expect(maySignIn(member)).toBe(true)
+    vi.stubEnv('CHOHLE_TEAM', 'false')
+    expect(maySignIn(member)).toBe(false)
+    expect(maySignIn({ role: 'admin', status: 'active' })).toBe(true)
   })
 })
 
 describe('invitations', () => {
-  beforeEach(() => setTeamEnabled(db, true))
+  beforeEach(() => vi.stubEnv('CHOHLE_TEAM', 'true'))
 
   it('creates an invited user who cannot sign in until the link is used', () => {
     const { user, token } = invite('Anna@Example.com')
     expect(user).toMatchObject({ username: 'anna@example.com', status: 'invited', role: 'member' })
-    expect(maySignIn(db, user)).toBe(false)
+    expect(maySignIn(user)).toBe(false)
     expect(JSON.stringify(db.prepare('SELECT * FROM user_invites').all())).not.toContain(token)
     expect(userForInvite(db, token)?.id).toBe(user.id)
   })
@@ -119,7 +120,7 @@ describe('invitations', () => {
 })
 
 describe('managing users', () => {
-  beforeEach(() => setTeamEnabled(db, true))
+  beforeEach(() => vi.stubEnv('CHOHLE_TEAM', 'true'))
 
   it('never leaves the workspace without an active admin', () => {
     expect(() => updateUser(db, 1, { role: 'member' })).toThrow(/at least one active admin/)
@@ -150,7 +151,7 @@ describe('managing users', () => {
   })
 
   it('takes true and false for disabled, not something that looks like them', () => {
-    setTeamEnabled(db, true)
+    vi.stubEnv('CHOHLE_TEAM', 'true')
     const { user } = invite()
     expect(() => updateUser(db, user.id, { disabled: 'false' })).toThrow(/true or false/)
     expect(() => updateUser(db, user.id, { name: 7 })).toThrow(/text/)

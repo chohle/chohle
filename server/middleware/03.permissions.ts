@@ -7,6 +7,7 @@
 //   may reach nothing but the setup.
 import { memberMayCallApi, setupOnlyApi } from '~~/shared/permissions'
 import { requestUser } from '~~/server/utils/sessionUser'
+import { teamEnabled } from '~~/server/utils/users'
 
 export default defineEventHandler((event) => {
   const user = requestUser(event)
@@ -14,6 +15,10 @@ export default defineEventHandler((event) => {
   const path = event.path || ''
   if (!path.startsWith('/api/')) return
 
+  // User management exists in company mode only (CHOHLE_TEAM).
+  if (/^\/api\/team(\/|\?|$)/.test(path) && !teamEnabled()) {
+    throw createError({ statusCode: 404, statusMessage: 'Company mode is off' })
+  }
   if (user.needs2fa && !setupOnlyApi(path)) {
     throw createError({ statusCode: 403, statusMessage: 'Set up two-factor sign-in first' })
   }

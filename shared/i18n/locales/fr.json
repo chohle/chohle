@@ -663,7 +663,8 @@
     "username": "Nom d'utilisateur ou e-mail",
     "code": "Code de votre application d'authentification",
     "codeHelp": "Ou l'un de vos codes de récupération.",
-    "invalidCode": "Ce code n'est pas correct."
+    "invalidCode": "Ce code n'est pas correct.",
+    "noAccount": "Aucun compte n'existe encore. Créez l'admin sur le serveur avec : chohle admin:create <nom>"
   },
   "logoUpload": {
     "upload": "Téléverser le logo",
@@ -1016,11 +1017,6 @@
   },
   "team": {
     "tab": "Équipe",
-    "mode": "Mode de travail",
-    "solo": "Seul",
-    "soloText": "Un seul compte, pas de gestion des utilisateurs. Adapté à un indépendant.",
-    "company": "En entreprise",
-    "companyText": "Invitez les personnes avec qui vous travaillez. Vous restez admin.",
     "users": "Utilisateurs",
     "you": "vous",
     "roleAdmin": "Admin",
