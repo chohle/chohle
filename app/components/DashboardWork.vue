@@ -29,47 +29,48 @@ const chip = (status: WorkDocument['status']) =>
 
 <template>
   <FetchError v-if="error" @retry="refresh()" />
-  <div v-else-if="data" class="dashboard-work">
+  <div v-else-if="data" class="dashboard dashboard--work">
     <UiPageHead
-      :crumb="`${$t('nav.workspace')} / ${$t('nav.dashboard')}`"
       :title="$t('dashboard.work.title', { name: user?.name || user?.username })"
       :doc-title="$t('nav.dashboard')"
       :subtitle="$t('dashboard.work.subtitle')"
     />
 
-    <UiKpiRow :cols="4">
-      <NuxtLink to="/quotes" class="dashboard-work__cell">
-        <UiKpiCell :label="$t('dashboard.work.draftQuotes')" :value="data.draftQuotes" />
+    <div class="dashboard__stats dashboard__stats--even">
+      <NuxtLink to="/quotes" class="dashboard__stat-link">
+        <UiStatTile :label="$t('dashboard.work.draftQuotes')" :value="data.draftQuotes" />
       </NuxtLink>
-      <NuxtLink to="/quotes" class="dashboard-work__cell">
-        <UiKpiCell
+      <NuxtLink to="/quotes" class="dashboard__stat-link">
+        <UiStatTile
           :label="$t('dashboard.work.quotesWaiting')"
           :value="data.quotesWaiting"
-          :delta="
+          :note="
             data.quotesExpiring
               ? $t('dashboard.work.quotesExpiring', { n: data.quotesExpiring })
               : undefined
           "
         />
       </NuxtLink>
-      <NuxtLink to="/invoices" class="dashboard-work__cell">
-        <UiKpiCell :label="$t('dashboard.work.draftInvoices')" :value="data.draftInvoices" />
+      <NuxtLink to="/invoices" class="dashboard__stat-link">
+        <UiStatTile :label="$t('dashboard.work.draftInvoices')" :value="data.draftInvoices" />
       </NuxtLink>
-      <NuxtLink to="/invoices" class="dashboard-work__cell">
-        <UiKpiCell
+      <NuxtLink to="/invoices" class="dashboard__stat-link">
+        <UiStatTile
           :label="$t('dashboard.work.invoicesOpen')"
           :value="data.invoicesOpen"
-          :delta="
+          :note="
             data.invoicesOverdue
               ? $t('dashboard.work.invoicesOverdue', { n: data.invoicesOverdue })
               : undefined
           "
         />
       </NuxtLink>
-    </UiKpiRow>
+    </div>
 
-    <UiSectionLabel>{{ $t('dashboard.work.mine') }}</UiSectionLabel>
-    <UiCard>
+    <section class="dashboard__card">
+      <div class="dashboard__card-head">
+        <h2 class="dashboard__card-title">{{ $t('dashboard.work.mine') }}</h2>
+      </div>
       <EmptyState
         v-if="!data.mine.length"
         :bordered="false"
@@ -77,22 +78,24 @@ const chip = (status: WorkDocument['status']) =>
         :title="$t('dashboard.work.emptyTitle')"
         :description="$t('dashboard.work.emptyText')"
       />
-      <ul v-else class="dashboard-work__list">
+      <ul v-else class="dashboard__list">
         <li v-for="d in data.mine" :key="`${d.kind}-${d.id}`">
-          <NuxtLink :to="`/${d.kind}s/${d.id}`" class="dashboard-work__row">
+          <NuxtLink :to="`/${d.kind}s/${d.id}`" class="dashboard__row dashboard__row--link">
             <UIcon
               :name="d.kind === 'invoice' ? 'i-lucide-file-text' : 'i-lucide-file-pen'"
-              class="size-4"
+              class="dashboard__row-icon"
             />
-            <span class="dashboard-work__what">
-              <b>{{ d.number || d.title || $t(`dashboard.work.${d.kind}`) }}</b>
-              <span v-if="d.number && d.title"> · {{ d.title }}</span>
+            <span class="dashboard__row-main">
+              <span class="dashboard__row-title">
+                {{ d.number || d.title || $t(`dashboard.work.${d.kind}`) }}
+                <template v-if="d.number && d.title"> · {{ d.title }}</template>
+              </span>
+              <span class="dashboard__row-sub">{{ d.customer }}</span>
             </span>
-            <span class="dashboard-work__who">{{ d.customer }}</span>
             <UiOutlinedChip :status="chip(d.status)">{{ $t(`status.${d.status}`) }}</UiOutlinedChip>
           </NuxtLink>
         </li>
       </ul>
-    </UiCard>
+    </section>
   </div>
 </template>

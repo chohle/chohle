@@ -472,6 +472,12 @@
   },
   "dashboard": {
     "subtitle": "Votre mois en bref.",
+    "greetingMorning": "Bonjour",
+    "greetingAfternoon": "Bon après-midi",
+    "greetingEvening": "Bonsoir",
+    "vsLastMonth": "{delta} par rapport au mois dernier",
+    "prevYear": "Année précédente",
+    "nextYear": "Année suivante",
     "income": "Revenus",
     "expenses": "Dépenses",
     "net": "Net",

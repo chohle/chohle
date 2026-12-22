@@ -13,15 +13,13 @@
 @use "shell/error";
 
 // UI primitives
-@use "components/hero";
 @use "components/kpi-row";
 @use "components/kpi-cell";
-@use "components/sub-strip";
-@use "components/numbered-list";
 @use "components/outlined-chip";
 @use "components/segmented-control";
 @use "components/donut";
 @use "components/bar-chart";
+@use "components/stat-tile";
 @use "components/card";
 @use "components/page-head";
 @use "components/section-label";
@@ -45,14 +43,13 @@
 @use "components/inbound-html";
 @use "components/profile-two-factor";
 @use "components/profile-sessions";
-@use "components/dashboard-work";
 @use "components/read-only";
 @use "components/record-creator";
 @use "components/mobile-nav";
 @use "pages/audit";
 
 // Pages
-@use "pages/overview";
+@use "pages/dashboard";
 @use "pages/customers";
 @use "pages/customer-detail";
 @use "pages/invoices";

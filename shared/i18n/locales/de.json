@@ -472,6 +472,12 @@
   },
   "dashboard": {
     "subtitle": "Dein Monat auf einen Blick.",
+    "greetingMorning": "Guten Morgen",
+    "greetingAfternoon": "Guten Tag",
+    "greetingEvening": "Guten Abend",
+    "vsLastMonth": "{delta} ggü. Vormonat",
+    "prevYear": "Vorheriges Jahr",
+    "nextYear": "Nächstes Jahr",
     "income": "Einnahmen",
     "expenses": "Ausgaben",
     "net": "Netto",

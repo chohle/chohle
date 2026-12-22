@@ -1,0 +1,207 @@
+// The start page, for both views of it: the company's money (admin,
+// accountant) and a member's own work.
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 24px;
+
+  &__name {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+    gap: 16px;
+
+    &--even {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  &__stat-link {
+    display: grid;
+    color: inherit;
+    text-decoration: none;
+    border-radius: var(--radius-soft);
+
+    &:hover > * {
+      border-color: var(--border-strong);
+    }
+  }
+
+  &__split {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  &__card {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-soft);
+    background: var(--surface-2);
+  }
+
+  &__card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin-bottom: 20px;
+  }
+
+  &__card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  &__card-sub {
+    margin-top: 3px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+
+  &__count {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  &__year {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 13px;
+  }
+
+  &__totals {
+    display: flex;
+    gap: 28px;
+    margin: 0;
+
+    div {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    dt {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    dd {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li + li {
+      border-top: 1px solid var(--border);
+    }
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 0;
+    color: var(--ink);
+    text-decoration: none;
+
+    &--link:hover .dashboard__row-title {
+      text-decoration: underline;
+    }
+  }
+
+  &__row-icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    color: var(--ink-2);
+  }
+
+  &__row-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__row-title,
+  &__row-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__row-title {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  &__row-sub {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  &__row-value {
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 1100px) {
+    &__stats,
+    &__stats--even {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    &__split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 700px) {
+    gap: 12px;
+
+    &__stats,
+    &__split {
+      gap: 12px;
+    }
+    &__stats {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    &__stats--even {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &__card {
+      padding: 18px 16px;
+    }
+    &__card-head {
+      flex-wrap: wrap;
+    }
+    &__totals {
+      width: 100%;
+      justify-content: space-between;
+      gap: 12px;
+
+      dd {
+        font-size: 14px;
+      }
+    }
+  }
+}

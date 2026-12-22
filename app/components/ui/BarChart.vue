@@ -1,93 +1,80 @@
 <script setup lang="ts">
+// Bars side by side per column. The line above the bars names the series and
+// gives the figures of one column: the one pointed at, tapped or focused.
 interface Series {
+  label: string
   values: number[]
-  weight?: 1 | 2 | 3
+  /** The second series of a pair is drawn lighter. */
+  muted?: boolean
 }
 const props = withDefaults(
   defineProps<{
     series: Series[]
-    labels?: string[]
+    labels: string[]
+    format?: (value: number) => string
     height?: number
-    stacked?: boolean
+    /** The column whose figures show first. Defaults to the last one. */
+    initial?: number
   }>(),
-  { height: 200, stacked: true }
+  { height: 220, format: (value: number) => String(value), initial: undefined }
 )
 
-const height = props.height
-// Length to render against - the shortest series so missing buckets at
-// the tail of any series can't produce undefined arithmetic / NaN bars.
-const n = computed(() => {
-  if (!props.series.length) return 0
-  return Math.min(...props.series.map((s) => s.values.length))
-})
+// The shortest series decides, so a missing bucket cannot produce a NaN bar.
+const n = computed(() => Math.min(props.labels.length, ...props.series.map((s) => s.values.length)))
+const max = computed(
+  () => Math.max(0, ...props.series.flatMap((s) => s.values.slice(0, n.value))) || 1
+)
 
-function valueAt(series: { values: number[] }, i: number): number {
-  return series.values[i] ?? 0
-}
+const start = () => Math.min(props.initial ?? n.value - 1, n.value - 1)
+const active = ref(start())
+watch([n, () => props.initial], () => (active.value = start()))
 
-const max = computed(() => {
-  const count = n.value
-  if (props.stacked) {
-    let m = 0
-    for (let i = 0; i < count; i++) {
-      m = Math.max(
-        m,
-        props.series.reduce((s, ser) => s + valueAt(ser, i), 0)
-      )
-    }
-    return m || 1
-  }
-  let m = 0
-  for (let i = 0; i < count; i++) {
-    for (const ser of props.series) m = Math.max(m, valueAt(ser, i))
-  }
-  return m || 1
-})
-
-function fill(weight: 1 | 2 | 3 = 1) {
-  return weight === 1 ? 'var(--ink)' : weight === 2 ? 'var(--ink-3)' : 'var(--ink-4)'
-}
-
-const colW = computed(() => 100 / (n.value || 1))
-const barW = computed(() => colW.value * 0.6)
-const padX = computed(() => (colW.value - barW.value) / 2)
+const share = (value: number) => `${(Math.max(0, value) / max.value) * 100}%`
+const describe = (i: number) =>
+  `${props.labels[i]}: ${props.series.map((s) => `${s.label} ${props.format(s.values[i] ?? 0)}`).join(', ')}`
 </script>
+
 <template>
-  <div class="bar-chart">
-    <svg :viewBox="`0 0 100 ${height}`" :height="height" width="100%" preserveAspectRatio="none">
-      <line
-        v-for="g in [0.25, 0.5, 0.75, 1]"
-        :key="g"
-        x1="0"
-        :y1="height - height * g"
-        x2="100"
-        :y2="height - height * g"
-        stroke="var(--border)"
-        stroke-width="0.5"
-        vector-effect="non-scaling-stroke"
-      />
-      <template v-for="(_, i) in n" :key="i">
-        <template v-for="(s, si) in series" :key="si">
-          <rect
-            :x="i * colW + padX"
-            :y="
-              (() => {
-                const stack = stacked
-                  ? series.slice(0, si + 1).reduce((sum, ss) => sum + valueAt(ss, i), 0)
-                  : valueAt(s, i)
-                return height - (stack / max) * height
-              })()
-            "
-            :width="barW"
-            :height="(valueAt(s, i) / max) * height"
-            :fill="fill(s.weight)"
-            rx="0.6"
-          />
-        </template>
-      </template>
-    </svg>
-    <div v-if="labels" class="bar-chart__labels">
-      <span v-for="(l, i) in labels" :key="i" class="bar-chart__lbl mono">{{ l }}</span>
+  <figure class="bar-chart" :style="{ '--n': n }">
+    <figcaption class="bar-chart__readout">
+      <span class="bar-chart__when mono">{{ labels[active] }}</span>
+      <span v-for="s in series" :key="s.label" class="bar-chart__key">
+        <span class="bar-chart__swatch" :class="{ 'bar-chart__swatch--muted': s.muted }" />
+        {{ s.label }}
+        <b class="tabular">{{ format(s.values[active] ?? 0) }}</b>
+      </span>
+    </figcaption>
+    <div class="bar-chart__plot" :style="{ height: `${height}px` }">
+      <button
+        v-for="(_, i) in n"
+        :key="i"
+        type="button"
+        class="bar-chart__col"
+        :class="{ 'is-active': i === active }"
+        :aria-label="describe(i)"
+        :aria-pressed="i === active"
+        @mouseenter="active = i"
+        @focus="active = i"
+        @click="active = i"
+      >
+        <span
+          v-for="s in series"
+          :key="s.label"
+          class="bar-chart__bar"
+          :class="{ 'bar-chart__bar--muted': s.muted, 'is-empty': !((s.values[i] ?? 0) > 0) }"
+          :style="{ height: share(s.values[i] ?? 0) }"
+        />
+      </button>
     </div>
-  </div>
+    <div class="bar-chart__labels" aria-hidden="true">
+      <span
+        v-for="(_, i) in n"
+        :key="i"
+        class="bar-chart__lbl mono"
+        :class="{ 'is-active': i === active }"
+      >
+        {{ labels[i] }}
+      </span>
+    </div>
+  </figure>
 </template>

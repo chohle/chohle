@@ -1,17 +1,131 @@
 .bar-chart {
   width: 100%;
+  margin: 0;
+
+  &__readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    min-height: 20px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  &__when {
+    min-width: 34px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  &__key {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    b {
+      font-weight: 600;
+      color: var(--ink);
+    }
+  }
+
+  &__swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--ink);
+
+    &--muted {
+      background: var(--ink-3);
+    }
+  }
+
+  &__plot {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    border-bottom: 1px solid var(--border-strong);
+
+    // Three quiet rules at a quarter, half and three quarters of the tallest bar.
+    background-image: linear-gradient(var(--border) 1px, transparent 1px);
+    background-size: 100% 25%;
+  }
+
+  &__col {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    height: 100%;
+    padding: 0 12%;
+    border: 0;
+    border-radius: 8px 8px 0 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &.is-active {
+      background: color-mix(in srgb, var(--ink) 6%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: -2px;
+    }
+  }
+
+  &__bar {
+    flex: 1;
+    max-width: 22px;
+    min-height: 2px;
+    border-radius: 4px 4px 0 0;
+    background: var(--ink);
+
+    &--muted {
+      background: var(--ink-3);
+    }
+
+    &.is-empty {
+      min-height: 0;
+    }
+  }
 
   &__labels {
     display: grid;
-    grid-template-columns: repeat(var(--n, 6), 1fr);
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
     margin-top: 8px;
   }
 
   &__lbl {
+    overflow: hidden;
     font-size: 10px;
     color: var(--ink-3);
     text-align: center;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
+
+    &.is-active {
+      color: var(--ink);
+    }
+  }
+
+  @media (max-width: 700px) {
+    &__readout {
+      gap: 6px 12px;
+      font-size: 12px;
+    }
+    &__when {
+      min-width: 0;
+    }
+    &__col {
+      padding: 0 8%;
+    }
+    &__lbl {
+      font-size: 9px;
+      letter-spacing: 0;
+    }
   }
 }

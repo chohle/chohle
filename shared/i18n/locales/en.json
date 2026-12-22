@@ -472,6 +472,12 @@
   },
   "dashboard": {
     "subtitle": "Your month at a glance.",
+    "greetingMorning": "Good morning",
+    "greetingAfternoon": "Good afternoon",
+    "greetingEvening": "Good evening",
+    "vsLastMonth": "{delta} vs last month",
+    "prevYear": "Previous year",
+    "nextYear": "Next year",
     "income": "Income",
     "expenses": "Expenses",
     "net": "Net",

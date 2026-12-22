@@ -472,6 +472,12 @@
   },
   "dashboard": {
     "subtitle": "Il tuo mese in sintesi.",
+    "greetingMorning": "Buongiorno",
+    "greetingAfternoon": "Buon pomeriggio",
+    "greetingEvening": "Buonasera",
+    "vsLastMonth": "{delta} rispetto al mese scorso",
+    "prevYear": "Anno precedente",
+    "nextYear": "Anno successivo",
     "income": "Entrate",
     "expenses": "Spese",
     "net": "Netto",
