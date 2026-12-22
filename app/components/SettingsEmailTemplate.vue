@@ -20,31 +20,7 @@ async function saveTemplate() {
 <template>
   <div class="pane">
     <p class="note">{{ $t('settings.emailTemplateHelp') }}</p>
-    <ClientOnly>
-      <UEditor
-        v-model="template"
-        content-type="html"
-        :extensions="emailEditorExtensions"
-        :handlers="emailEditorHandlers"
-        :ui="{
-          root: 'email-editor email-editor--tall',
-          content: 'flex-1 overflow-y-auto'
-        }"
-      >
-        <template #default="{ editor }">
-          <UEditorToolbar
-            :editor="editor"
-            :items="emailEditorItems"
-            class="email-editor__toolbar flex-wrap"
-          >
-            <template #link><EditorLinkPopover :editor="editor" /></template>
-          </UEditorToolbar>
-        </template>
-      </UEditor>
-      <template #fallback>
-        <div class="email-editor email-editor--tall email-editor--fallback" />
-      </template>
-    </ClientOnly>
+    <RichTextEditor v-model="template" scroll />
     <div class="email-foot">
       <div>
         <div class="eyebrow">{{ $t('settings.emailTemplatePlaceholders') }}</div>

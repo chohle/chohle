@@ -3,9 +3,7 @@ import { passwordVersion } from '~~/server/utils/sessionVersion'
 import { MIN_PASSWORD_LENGTH } from '~~/server/utils/users'
 
 export default defineEventHandler(async (event) => {
-  await requireUserSession(event)
-  const me = requestUser(event)
-  if (!me) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+  const me = await requireUser(event)
 
   const body = (await readBody(event).catch(() => null)) as Record<string, unknown> | null
   const currentPassword = body?.currentPassword

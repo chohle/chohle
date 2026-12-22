@@ -99,32 +99,7 @@ const activeReminder = computed(() => {
           <UInput v-model="activeReminder.subject" class="mono w-full" />
         </UFormField>
         <UFormField :label="$t('settings.reminderTemplates.body')">
-          <ClientOnly>
-            <UEditor
-              :key="`reminder-${reminderLevel}`"
-              v-model="activeReminder.body"
-              content-type="html"
-              :extensions="emailEditorExtensions"
-              :handlers="emailEditorHandlers"
-              :ui="{
-                root: 'email-editor email-editor--tall',
-                content: 'flex-1 overflow-y-auto'
-              }"
-            >
-              <template #default="{ editor }">
-                <UEditorToolbar
-                  :editor="editor"
-                  :items="emailEditorItems"
-                  class="email-editor__toolbar flex-wrap"
-                >
-                  <template #link><EditorLinkPopover :editor="editor" /></template>
-                </UEditorToolbar>
-              </template>
-            </UEditor>
-            <template #fallback>
-              <div class="email-editor email-editor--tall email-editor--fallback" />
-            </template>
-          </ClientOnly>
+          <RichTextEditor :key="`reminder-${reminderLevel}`" v-model="activeReminder.body" scroll />
         </UFormField>
       </div>
     </UiCard>

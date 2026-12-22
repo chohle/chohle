@@ -26,7 +26,10 @@ paths:
 - A new endpoint that members need must be added to that list on purpose. An
   endpoint that manages the workspace also calls `requireAdmin(event)`.
 - Who is asking comes from `requestUser(event)`, which the session guard fills
-  from the database. Do not trust the role in the session cookie.
+  from the database. Do not trust the role in the session cookie. An endpoint
+  that acts on the caller's own account starts with `requireUser(event)`.
+- Project stages and directions come from `shared/utils/projectStages.ts`. Do
+  not list them again in a handler or a component.
 
 ## Database
 

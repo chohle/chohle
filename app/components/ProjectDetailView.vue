@@ -788,28 +788,7 @@ const headerCrumb = computed(() => {
             <UInput v-model="composer.subject" class="w-full" />
           </UFormField>
           <UFormField :label="$t('pipeline.detail.message')">
-            <ClientOnly>
-              <UEditor
-                v-model="composer.body_html"
-                content-type="html"
-                :extensions="emailEditorExtensions"
-                :handlers="emailEditorHandlers"
-                class="email-editor email-editor--tall"
-              >
-                <template #default="{ editor }">
-                  <UEditorToolbar
-                    :editor="editor"
-                    :items="emailEditorItems"
-                    class="email-editor__toolbar flex-wrap"
-                  >
-                    <template #link><EditorLinkPopover :editor="editor" /></template>
-                  </UEditorToolbar>
-                </template>
-              </UEditor>
-              <template #fallback>
-                <div class="email-editor email-editor--tall email-editor--fallback" />
-              </template>
-            </ClientOnly>
+            <RichTextEditor v-model="composer.body_html" />
           </UFormField>
           <UFormField v-if="signatures.length" :label="$t('settings.signatures.tab')">
             <USelect v-model="composer.signature_id" :items="signatureItems" class="w-full" />

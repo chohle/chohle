@@ -32,6 +32,14 @@ export function requestUser(event: H3Event): SessionUser | undefined {
   return event.context.user as SessionUser | undefined
 }
 
+/** The signed-in user, for endpoints that act on the caller's own account. */
+export async function requireUser(event: H3Event): Promise<SessionUser> {
+  await requireUserSession(event)
+  const user = requestUser(event)
+  if (!user) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+  return user
+}
+
 /** True for a member: they work in the sales pipeline only, procurement is the admin's. */
 export function salesOnly(event: H3Event): boolean {
   return requestUser(event)?.role === 'member'

@@ -20,11 +20,25 @@ export function inviteLink(token: string, requestOrigin: string): string {
   return `${base}/invite/${token}`
 }
 
-export async function sendInviteMail(
+/**
+ * Hand an invitation over: by email where that works, and always as a link
+ * back to the admin, who can pass it on without a working mail server.
+ */
+export async function deliverInvite(
   user: User,
   token: string,
   requestOrigin: string
-): Promise<void> {
+): Promise<{ user: User; link: string; mailed: boolean }> {
+  let mailed = true
+  try {
+    await sendInviteMail(user, token, requestOrigin)
+  } catch {
+    mailed = false
+  }
+  return { user, link: inviteLink(token, requestOrigin), mailed }
+}
+
+async function sendInviteMail(user: User, token: string, requestOrigin: string): Promise<void> {
   const sender = useDb()
     .prepare('SELECT name, email, phone, website, mwst, logo_path FROM sender WHERE id = 1')
     .get() as

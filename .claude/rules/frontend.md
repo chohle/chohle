@@ -13,6 +13,10 @@ paths:
   the server; the client does not decide totals, statuses or permissions.
 - Use the existing building blocks (`UiCard`, `UiSectionLabel`, `UiPageHead`,
   `EmptyState`, the `ed-btn` button classes) before writing new markup.
+- Formatted text is edited with `RichTextEditor`; a form that can be left with
+  unsaved edits gets `UnsavedChangesGuard`. Do not copy their markup.
+- A page with tabs keeps each tab in its own component (`SettingsTeam`,
+  `SettingsMailSync`); the page only holds what the tabs share.
 - A failed request shows a toast or an error state. An empty list must not be
   shown when loading failed.
 - Destructive actions ask first (`useConfirm`).

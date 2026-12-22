@@ -191,22 +191,6 @@ function snapshot() {
 const baseline = ref(snapshot())
 const dirty = computed(() => snapshot() !== baseline.value)
 
-const showLeaveDialog = ref(false)
-let resolveLeave: ((v: boolean) => void) | null = null
-function confirmLeave(): Promise<boolean> {
-  resolveLeave?.(false)
-  return new Promise((res) => {
-    resolveLeave = res
-    showLeaveDialog.value = true
-  })
-}
-function answerLeave(v: boolean) {
-  showLeaveDialog.value = false
-  resolveLeave?.(v)
-  resolveLeave = null
-}
-useDirtyGuard(() => dirty.value, confirmLeave)
-
 async function save() {
   saving.value = true
   try {
@@ -865,28 +849,7 @@ const isExpired = computed(
               <UInput v-model="emailSubject" class="w-full" />
             </UFormField>
             <UFormField :label="$t('quotes.message')">
-              <ClientOnly>
-                <UEditor
-                  v-model="emailMessage"
-                  content-type="html"
-                  :extensions="emailEditorExtensions"
-                  :handlers="emailEditorHandlers"
-                  class="email-editor email-editor--tall"
-                >
-                  <template #default="{ editor }">
-                    <UEditorToolbar
-                      :editor="editor"
-                      :items="emailEditorItems"
-                      class="email-editor__toolbar flex-wrap"
-                    >
-                      <template #link><EditorLinkPopover :editor="editor" /></template>
-                    </UEditorToolbar>
-                  </template>
-                </UEditor>
-                <template #fallback>
-                  <div class="email-editor email-editor--tall email-editor--fallback" />
-                </template>
-              </ClientOnly>
+              <RichTextEditor v-model="emailMessage" />
             </UFormField>
             <UFormField v-if="signatures.length" :label="$t('settings.signatures.tab')">
               <USelect v-model="signatureId" :items="signatureItems" class="w-full" />
@@ -922,19 +885,7 @@ const isExpired = computed(
       </template>
     </UModal>
 
-    <UModal
-      v-model:open="showLeaveDialog"
-      :title="$t('common.leaveDirtyTitle')"
-      :description="$t('common.leaveDirty')"
-      :dismissible="false"
-    >
-      <template #footer>
-        <button class="ed-btn-ghost" @click="answerLeave(false)">{{ $t('common.cancel') }}</button>
-        <button class="ed-btn-primary" @click="answerLeave(true)">
-          {{ $t('common.leaveAnyway') }}
-        </button>
-      </template>
-    </UModal>
+    <UnsavedChangesGuard :dirty="dirty" />
 
     <USlideover
       v-model:open="docEditor.open"
@@ -951,28 +902,7 @@ const isExpired = computed(
             />
           </UFormField>
           <UFormField :label="$t('quotes.docContent')">
-            <ClientOnly>
-              <UEditor
-                v-model="docEditor.content"
-                content-type="json"
-                :extensions="emailEditorExtensions"
-                :handlers="emailEditorHandlers"
-                class="email-editor email-editor--tall"
-              >
-                <template #default="{ editor }">
-                  <UEditorToolbar
-                    :editor="editor"
-                    :items="emailEditorItems"
-                    class="email-editor__toolbar flex-wrap"
-                  >
-                    <template #link><EditorLinkPopover :editor="editor" /></template>
-                  </UEditorToolbar>
-                </template>
-              </UEditor>
-              <template #fallback>
-                <div class="email-editor email-editor--tall email-editor--fallback" />
-              </template>
-            </ClientOnly>
+            <RichTextEditor v-model="docEditor.content" content-type="json" />
           </UFormField>
         </div>
       </template>

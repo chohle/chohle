@@ -158,28 +158,7 @@ onMounted(() => {
           />
         </UFormField>
         <UFormField :label="$t('settings.signatures.content')">
-          <ClientOnly>
-            <UEditor
-              v-model="sigForm.content_html"
-              content-type="html"
-              :extensions="emailEditorExtensions"
-              :handlers="emailEditorHandlers"
-              :ui="{ root: 'email-editor', content: 'flex-1 overflow-y-auto' }"
-            >
-              <template #default="{ editor }">
-                <UEditorToolbar
-                  :editor="editor"
-                  :items="emailEditorItems"
-                  class="email-editor__toolbar flex-wrap"
-                >
-                  <template #link><EditorLinkPopover :editor="editor" /></template>
-                </UEditorToolbar>
-              </template>
-            </UEditor>
-            <template #fallback>
-              <div class="email-editor email-editor--fallback" />
-            </template>
-          </ClientOnly>
+          <RichTextEditor v-model="sigForm.content_html" compact scroll />
         </UFormField>
         <UCheckbox v-model="sigForm.is_default" :label="$t('settings.signatures.setDefault')" />
         <div class="flex justify-end">
