@@ -58,11 +58,12 @@
     min-height: 200px;
   }
 
+  // The stage name with its count, and the stage's total on a line of its
+  // own: side by side the longer names ("Quote requested") were cut off.
   &__col-head {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    flex-direction: column;
+    gap: 5px;
     padding-bottom: 12px;
     margin-bottom: 10px;
     border-bottom: 1px solid var(--border);
@@ -113,7 +114,7 @@
     background: var(--surface-3);
   }
   &__col-total {
-    flex-shrink: 0;
+    padding-left: 16px;
     font-size: 11px;
     color: var(--ink-3);
     white-space: nowrap;
@@ -168,11 +169,19 @@
   // Ghost = placeholder where the dragged card will land. Drag = the
   // floating card during the gesture.
   &__ghost {
-    opacity: 0.35;
+    border-style: dashed;
+    border-color: var(--border-strong);
+    background: var(--surface-3);
+
+    > * {
+      visibility: hidden;
+    }
   }
   &__drag {
-    transform: rotate(-1deg);
-    box-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.32);
+    box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.35);
+    cursor: grabbing;
+    // The copy must not ease towards the pointer.
+    transition: none !important;
   }
 
   // Dashed "+ Add deal" footer at the bottom of each column.
@@ -294,6 +303,14 @@
       margin: 0 -4px;
       scroll-snap-type: x mandatory;
       -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+      &.is-dragging {
+        scroll-snap-type: none;
+      }
     }
     &__col {
       flex: 0 0 280px;
@@ -301,9 +318,21 @@
     }
   }
 
+  // The page head stretches its buttons across a phone; the two tabs share
+  // their half instead of leaving it empty.
+  @media (max-width: 700px) {
+    &__tabs {
+      display: flex;
+    }
+    &__tab {
+      flex: 1;
+      text-align: center;
+    }
+  }
+
   @media (max-width: 600px) {
     &__col {
-      flex: 0 0 86vw;
+      flex: 0 0 min(86vw, 320px);
     }
   }
 }
