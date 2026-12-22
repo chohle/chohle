@@ -45,6 +45,27 @@ function pick(id: number) {
   router.replace({ query: { ...route.query, project: String(id) } })
 }
 
+// On a phone there is room for the list or for one conversation, not both:
+// the conversation shows once one was picked, and "Back" returns to the list.
+const picked = computed(() => !!route.query.project)
+function backToList() {
+  const { project: _, ...query } = route.query
+  router.replace({ query })
+}
+
+// The list narrows to the conversations whose customer, project or last
+// subject contains what was typed.
+const search = ref('')
+const shownThreads = computed(() => {
+  const q = search.value.trim().toLowerCase()
+  if (!q) return threads.value
+  return threads.value.filter((row) =>
+    [row.customer_name, row.project_name, row.last_subject].some((v) =>
+      v?.toLowerCase().includes(q)
+    )
+  )
+})
+
 // Right pane filter
 const filter = ref<'all' | 'inbound' | 'outbound'>('all')
 const filterOptions = computed(() => [
@@ -136,10 +157,22 @@ watch(selectedId, async () => {
       :description="$t('conversations.emptyText')"
     />
 
-    <div v-else class="page-conversations__shell">
+    <div v-else class="page-conversations__shell" :class="{ 'is-picked': picked }">
       <aside ref="listRef" class="conv-list">
+        <label class="conv-list__search">
+          <UIcon name="i-lucide-search" class="size-4" />
+          <input
+            v-model="search"
+            type="search"
+            :placeholder="$t('conversations.search')"
+            :aria-label="$t('conversations.search')"
+          />
+        </label>
+        <p v-if="!shownThreads.length" class="conv-list__none">
+          {{ $t('conversations.noneFound') }}
+        </p>
         <button
-          v-for="t in threads"
+          v-for="t in shownThreads"
           :key="t.project_id"
           type="button"
           class="conv-list__row"
@@ -164,6 +197,9 @@ watch(selectedId, async () => {
       </aside>
 
       <section class="conv-thread">
+        <button type="button" class="conv-thread__back ed-btn-ghost" @click="backToList">
+          <UIcon name="i-lucide-arrow-left" class="size-3.5" /> {{ $t('conversations.title') }}
+        </button>
         <header v-if="selectedThread" class="conv-thread__head">
           <NuxtLink
             :to="projectHref"

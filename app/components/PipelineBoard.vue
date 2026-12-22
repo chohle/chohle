@@ -303,6 +303,28 @@ const addLabel = computed(() =>
 function goToDetail(p: Project) {
   navigateTo(`/${DIR_TO_SLUG[direction]}/${p.id}`)
 }
+
+// The stage in view while the board scrolls sideways (phones, narrow windows).
+const boardRef = ref<HTMLElement>()
+const shownStage = ref(0)
+function onBoardScroll() {
+  const board = boardRef.value
+  if (!board) return
+  const cols = Array.from(board.children) as HTMLElement[]
+  const left = board.getBoundingClientRect().left
+  const nearest = cols.reduce(
+    (best, col, i) => {
+      const d = Math.abs(col.getBoundingClientRect().left - left)
+      return d < best.d ? { i, d } : best
+    },
+    { i: 0, d: Infinity }
+  )
+  shownStage.value = nearest.i
+}
+function showStage(i: number) {
+  const col = boardRef.value?.children[i] as HTMLElement | undefined
+  col?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' })
+}
 </script>
 
 <template>
@@ -335,7 +357,21 @@ function goToDetail(p: Project) {
       </template>
     </UiPageHead>
 
-    <div class="page-pipeline__board">
+    <!-- Where the columns do not fit side by side, these jump to a stage. -->
+    <div class="page-pipeline__stages">
+      <button
+        v-for="(s, i) in STAGES"
+        :key="s"
+        type="button"
+        class="page-pipeline__stage mono"
+        :class="{ 'is-active': i === shownStage }"
+        @click="showStage(i)"
+      >
+        {{ stageTitle[s] }} <span class="page-pipeline__stage-count">{{ board[s].length }}</span>
+      </button>
+    </div>
+
+    <div ref="boardRef" class="page-pipeline__board" @scroll.passive="onBoardScroll">
       <div v-for="s in STAGES" :key="s" class="page-pipeline__col">
         <header class="page-pipeline__col-head">
           <div class="page-pipeline__col-title">

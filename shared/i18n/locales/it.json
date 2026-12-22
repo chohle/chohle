@@ -11,6 +11,8 @@
     "sent": "inviati",
     "received": "ricevuti",
     "noSubject": "(senza oggetto)",
+    "search": "Cerca cliente, progetto o oggetto",
+    "noneFound": "Nessuna conversazione corrisponde.",
     "noneInFilter": "Nessun messaggio corrisponde a questo filtro.",
     "filterAll": "Tutti",
     "filterSent": "Inviati",

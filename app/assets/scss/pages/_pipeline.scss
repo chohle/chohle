@@ -72,6 +72,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    min-width: 0;
   }
   &__dot {
     width: 8px;
@@ -96,9 +97,12 @@
     }
   }
   &__col-name {
+    overflow: hidden;
     font-size: 11px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--ink);
   }
   &__col-count {
@@ -109,9 +113,49 @@
     background: var(--surface-3);
   }
   &__col-total {
+    flex-shrink: 0;
     font-size: 11px;
     color: var(--ink-3);
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
+  }
+
+  // Jump-to-stage buttons; only shown where the board scrolls sideways.
+  &__stages {
+    display: none;
+    gap: 6px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__stage {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    cursor: pointer;
+
+    &.is-active {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--accent-ink);
+    }
+  }
+
+  &__stage-count {
+    opacity: 0.7;
   }
 
   &__col-body {
@@ -237,6 +281,9 @@
   }
 
   @media (max-width: 1100px) {
+    &__stages {
+      display: flex;
+    }
     &__board {
       display: flex;
       flex-wrap: nowrap;

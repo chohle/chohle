@@ -256,6 +256,8 @@
     "sent": "gesendet",
     "received": "empfangen",
     "noSubject": "(kein Betreff)",
+    "search": "Kunde, Projekt oder Betreff suchen",
+    "noneFound": "Keine Unterhaltung passt.",
     "noneInFilter": "Keine Nachrichten in diesem Filter.",
     "filterAll": "Alle",
     "filterSent": "Gesendet",
