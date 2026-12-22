@@ -1,5 +1,5 @@
 // Persisted desktop preference: icon-only collapsed sidebar.
-// Mobile uses the drawer (useMobileNav), independent of this.
+// Mobile has its own tab bar (MobileNav), independent of this.
 //
 // Stored in a cookie (not localStorage) so the server can read it during
 // SSR and render the correct collapsed/expanded state on first paint. That

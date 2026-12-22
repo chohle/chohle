@@ -1,0 +1,211 @@
+// The phone navigation: a tab bar fixed to the bottom and the sheet a tab opens.
+// Its rounded shapes are its own; the rest of the shell keeps the shared radius.
+.mobile-nav {
+  --mobile-nav-radius: 14px;
+
+  display: none;
+
+  @media (max-width: 900px) {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 15;
+    display: flex;
+    align-items: stretch;
+    height: calc(var(--mobile-nav-h) + env(safe-area-inset-bottom));
+    padding: 0 6px env(safe-area-inset-bottom);
+    border-top: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: saturate(140%) blur(12px);
+    -webkit-backdrop-filter: saturate(140%) blur(12px);
+  }
+
+  &__tab {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 2px;
+    background: transparent;
+    border: 0;
+    color: var(--ink-3);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &.is-current,
+    &.is-open {
+      color: var(--ink);
+    }
+  }
+
+  &__pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 30px;
+    border-radius: 999px;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
+
+    .is-open > & {
+      background: var(--surface-3);
+    }
+    .is-current > & {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+  }
+
+  &__icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  // Something in this area waits for attention (the triage inbox).
+  &__dot {
+    position: absolute;
+    top: 3px;
+    right: 11px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--warn);
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+
+  &__label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 500;
+
+    .is-current > & {
+      font-weight: 600;
+    }
+  }
+
+  // --- the sheet (rendered at the end of <body>, outside .mobile-nav) ---
+
+  &__sheet {
+    --mobile-nav-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  &__container {
+    padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+
+  &__title {
+    padding: 0 4px;
+    color: var(--ink-3);
+  }
+
+  &__groups {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__group {
+    border-radius: var(--mobile-nav-radius);
+    background: var(--surface-3);
+    overflow: hidden;
+  }
+
+  &__heading {
+    padding: 14px 16px 4px;
+    color: var(--ink-3);
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 16px;
+    background: transparent;
+    border: 0;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    & + & {
+      border-top: 1px solid var(--border-strong);
+    }
+
+    &:active {
+      background: var(--inset);
+    }
+
+    &.is-current {
+      border-radius: var(--mobile-nav-radius);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+
+      // No rule against the dark row, above or below it.
+      &,
+      & + .mobile-nav__row {
+        border-top-color: transparent;
+      }
+    }
+
+    &--leave {
+      color: var(--warn);
+    }
+  }
+
+  &__row-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--ink-2);
+
+    .is-current > &,
+    .mobile-nav__row--leave > & {
+      color: inherit;
+    }
+  }
+
+  &__row-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__count {
+    font-size: 12px;
+    color: var(--ink-3);
+
+    .is-current > & {
+      color: inherit;
+    }
+  }
+
+  &__row-end {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    color: var(--ink-3);
+
+    .is-current > & {
+      color: inherit;
+    }
+  }
+}

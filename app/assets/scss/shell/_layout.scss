@@ -9,15 +9,6 @@
   &.is-nav-collapsed {
     --sidebar-w: 64px;
   }
-
-  &__backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(10, 10, 10, 0.32);
-    backdrop-filter: blur(2px);
-    z-index: 19;
-    animation: app-shell__fade-in 0.15s ease;
-  }
 }
 
 .app-main {
@@ -37,15 +28,7 @@
     margin-left: 0;
   }
   .app-content {
-    padding: 20px 16px 40px;
-  }
-}
-
-@keyframes app-shell__fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
+    // Room for the fixed tab bar, and for the home indicator below it.
+    padding: 20px 16px calc(40px + var(--mobile-nav-h) + env(safe-area-inset-bottom));
   }
 }

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 const { t } = useI18n()
 const emit = defineEmits<{ (e: 'open-palette'): void }>()
-const { toggle: toggleMobileNav } = useMobileNav()
 const { isCollapsed, toggle: toggleCollapse } = useSidebarCollapse()
 
 const now = new Date()
@@ -13,25 +12,18 @@ function openPalette() {
   emit('open-palette')
 }
 
-// Single panel button: on mobile it opens the drawer, on desktop it
-// toggles the icon-only collapse. Matches the Nuxt UI sidebar pattern.
-function onPanelClick() {
-  if (typeof window === 'undefined') return
-  if (window.matchMedia('(max-width: 900px)').matches) {
-    toggleMobileNav()
-  } else {
-    toggleCollapse()
-  }
-}
-
 const panelLabel = computed(() => (isCollapsed.value ? t('sidebar.expand') : t('sidebar.collapse')))
 </script>
 
 <template>
   <header class="topbar">
-    <button class="topbar__panel" type="button" :aria-label="panelLabel" @click="onPanelClick">
+    <!-- Desktop: collapses the sidebar. On mobile the brand takes its place. -->
+    <button class="topbar__panel" type="button" :aria-label="panelLabel" @click="toggleCollapse">
       <UIcon name="i-lucide-panel-left" class="topbar__panel-icon" />
     </button>
+    <NuxtLink to="/" class="topbar__brand" aria-label="chohle">
+      <img src="/chohle.svg" alt="chohle" class="topbar__brand-logo" />
+    </NuxtLink>
     <button class="search" @click="openPalette">
       <UIcon name="i-lucide-search" class="search-icon" />
       <span class="search-text">{{ t('search.placeholder') }}</span>

@@ -86,6 +86,52 @@ async function checkSidebar(who, account, closed) {
   )
 }
 
+/** The same on a phone: the tab bar and its sheets offer only what the role may open. */
+async function checkPhoneNav(who, account, closed) {
+  const { page } = account
+  await page.setViewportSize({ width: 390, height: 800 })
+  await account.open('/')
+  const offered = []
+  const tabs = await page.locator('.mobile-nav__tab').count()
+  for (let n = 0; n < tabs; n++) {
+    await page.locator('.mobile-nav__tab').nth(n).click()
+    const sheet = page.locator('.mobile-nav__sheet')
+    // A tab opens its sheet, or the only page of its area.
+    if (
+      await sheet.waitFor({ timeout: 1500 }).then(
+        () => true,
+        () => false
+      )
+    ) {
+      offered.push(
+        ...(await sheet
+          .locator('a.mobile-nav__row')
+          .evaluateAll((links) => links.map((a) => new URL(a.href).pathname)))
+      )
+      await page.keyboard.press('Escape')
+      await sheet.waitFor({ state: 'hidden' })
+    } else {
+      await page.waitForLoadState('networkidle')
+      offered.push(new URL(page.url()).pathname)
+    }
+  }
+  const wrong = offered.filter((to) => closed.includes(to))
+  check(
+    offered.length > 0 && wrong.length === 0,
+    `${who}: the phone navigation offers only what the role may open`,
+    `${offered.length} links, closed ones offered: ${wrong.join(', ')}`
+  )
+  await account.open('/')
+  await page.locator('.mobile-nav__tab').first().click()
+  await page.locator('a.mobile-nav__row[href="/customers"]').click()
+  await page.waitForURL(`${url}/customers`, { timeout: 10_000 }).catch(() => {})
+  check(
+    new URL(page.url()).pathname === '/customers',
+    `${who}: a row of the phone navigation opens its page`
+  )
+  await page.setViewportSize({ width: 1400, height: 1000 })
+}
+
 /** Invite an account as the admin and accept the invitation, as the invited person would. */
 async function invite(admin, name, email, role) {
   const headers = { origin: url }
@@ -193,6 +239,7 @@ try {
     check((await member.open(path)) === '/', `member is sent away from ${path}`)
   }
   await checkSidebar('member', member, [...MONEY, ...ADMIN_ONLY, '/procurement'])
+  await checkPhoneNav('member', member, [...MONEY, ...ADMIN_ONLY, '/procurement'])
   await member.open('/customers')
   check(
     (await member.page.locator('[data-write]:visible').count()) > 0,
@@ -226,6 +273,7 @@ try {
   for (const path of ADMIN_ONLY)
     check((await accountant.open(path)) === '/', `accountant is sent away from ${path}`)
   await checkSidebar('accountant', accountant, ADMIN_ONLY)
+  await checkPhoneNav('accountant', accountant, ADMIN_ONLY)
   const refused = await accountant.context.request.post(`${url}/api/customers`, {
     headers: { origin: url },
     data: { name: 'Not allowed' }
