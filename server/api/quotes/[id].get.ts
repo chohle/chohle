@@ -16,7 +16,12 @@ export default defineEventHandler(async (event) => {
 
   const db = useDb()
   const quote = db.prepare('SELECT * FROM quotes WHERE id = ?').get(id) as
-    | { project_id: number | null; customer_id: number; converted_invoice_id: number | null }
+    | {
+        project_id: number | null
+        customer_id: number
+        converted_invoice_id: number | null
+        legacy_round5: number
+      }
     | undefined
   if (!quote) {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })
@@ -57,7 +62,8 @@ export default defineEventHandler(async (event) => {
       discountPercent: i.discount_percent,
       mwstPercent: i.mwst_percent
     })),
-    vat
+    vat,
+    !!quote.legacy_round5
   )
 
   const createdBy = creatorName(db, (quote as { created_by?: unknown }).created_by)

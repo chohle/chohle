@@ -183,6 +183,13 @@ export function commitActions(db: Database, actions: ProposedAction[]): CommitRe
     }
 
     /** Insert invoice line items and return the computed total (Rappen). */
+    /** Whether the document was issued under the old 5-Rappen rounding. */
+    const legacyRound5 = (table: 'invoices' | 'quotes', id: number) =>
+      !!(
+        db.prepare(`SELECT legacy_round5 FROM ${table} WHERE id = ?`).get(id) as
+          { legacy_round5: number } | undefined
+      )?.legacy_round5
+
     const insertInvoiceItems = (invoiceId: number, lines: ProposedLine[]) => {
       const stmt = db.prepare(
         `INSERT INTO invoice_items
@@ -205,7 +212,7 @@ export function commitActions(db: Database, actions: ProposedAction[]): CommitRe
         )
         return t
       })
-      return computeInvoiceTotals(totals, vat).totalRappen
+      return computeInvoiceTotals(totals, vat, legacyRound5('invoices', invoiceId)).totalRappen
     }
 
     /** Insert quote line items (incl. free-text article_name) and return the total. */
@@ -232,7 +239,7 @@ export function commitActions(db: Database, actions: ProposedAction[]): CommitRe
         )
         return t
       })
-      return computeInvoiceTotals(totals, vat).totalRappen
+      return computeInvoiceTotals(totals, vat, legacyRound5('quotes', quoteId)).totalRappen
     }
 
     /** Insert a quote's reference links, skipping blank rows. */

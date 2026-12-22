@@ -75,10 +75,12 @@ export interface TaxReceiptRef {
   grossRappen: number
 }
 
-/** Input VAT (Vorsteuer) contained in a gross amount at the given rate.
- *  Rounded to 5 Rappen, consistent with the rest of the CHF money math. */
-function inputVat(grossRappen: number, rate: number): number {
-  return rate > 0 ? round5((grossRappen * rate) / (100 + rate)) : 0
+/** Input VAT (Vorsteuer) contained in a gross amount at the given rate, to the
+ *  Rappen. An expense booked under the old 5-Rappen rounding keeps it. */
+function inputVat(grossRappen: number, rate: number, legacyRound5: boolean): number {
+  if (rate <= 0) return 0
+  const exact = (grossRappen * rate) / (100 + rate)
+  return legacyRound5 ? round5(exact) : Math.round(exact)
 }
 
 /** Build the full tax-year report object for a 4-digit year. */
@@ -124,7 +126,7 @@ export function buildTaxReport(db: Database, year: number): TaxReport {
     .prepare(
       `SELECT e.id AS id, e.date AS date, e.vendor AS vendor, e.title AS title,
               e.amount_rappen AS grossRappen, e.vat_rate AS vatRate, c.name AS category,
-              e.receipt_waived AS receiptWaived
+              e.receipt_waived AS receiptWaived, e.legacy_round5 AS legacyRound5
        FROM expenses e LEFT JOIN categories c ON c.id = e.category_id
        WHERE substr(e.date, 1, 4) = ?
        ORDER BY e.date, e.id`
@@ -138,6 +140,7 @@ export function buildTaxReport(db: Database, year: number): TaxReport {
     vatRate: number
     category: string | null
     receiptWaived: number
+    legacyRound5: number
   }[]
 
   const attRows = db
@@ -167,7 +170,7 @@ export function buildTaxReport(db: Database, year: number): TaxReport {
     category: e.category ?? '',
     grossRappen: e.grossRappen,
     vatRate: e.vatRate ?? 0,
-    inputVatRappen: inputVat(e.grossRappen, e.vatRate ?? 0),
+    inputVatRappen: inputVat(e.grossRappen, e.vatRate ?? 0, e.legacyRound5 === 1),
     attachments: attByExpense.get(e.id) ?? [],
     receiptWaived: e.receiptWaived === 1
   }))
@@ -186,12 +189,14 @@ export function buildTaxReport(db: Database, year: number): TaxReport {
   const outputRateMap = new Map<number, number>()
   if (sender.vatRegistered) {
     const ids = db
-      .prepare(`SELECT id FROM invoices WHERE status = 'paid' AND substr(paid_at, 1, 4) = ?`)
-      .all(y) as { id: number }[]
+      .prepare(
+        `SELECT id, legacy_round5 FROM invoices WHERE status = 'paid' AND substr(paid_at, 1, 4) = ?`
+      )
+      .all(y) as { id: number; legacy_round5: number }[]
     const itemStmt = db.prepare(
       'SELECT quantity, unit_price_rappen, discount_percent, mwst_percent FROM invoice_items WHERE invoice_id = ?'
     )
-    for (const { id } of ids) {
+    for (const { id, legacy_round5 } of ids) {
       const items = itemStmt.all(id) as {
         quantity: number
         unit_price_rappen: number
@@ -205,7 +210,8 @@ export function buildTaxReport(db: Database, year: number): TaxReport {
           discountPercent: it.discount_percent,
           mwstPercent: it.mwst_percent
         })),
-        true
+        true,
+        !!legacy_round5
       )
       for (const r of totals.mwstByRate) {
         outputRateMap.set(r.rate, (outputRateMap.get(r.rate) ?? 0) + r.mwstRappen)

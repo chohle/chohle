@@ -16,6 +16,7 @@ interface InvoiceRow {
   title: string
   issue_date: string
   due_date: string
+  legacy_round5: number
 }
 interface ItemRow {
   description: string
@@ -92,7 +93,8 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
       discountPercent: i.discount_percent,
       mwstPercent: i.mwst_percent
     })),
-    vat
+    vat,
+    !!invoice.legacy_round5
   )
 
   const iban = (sender?.iban ?? '').replace(/\s/g, '')

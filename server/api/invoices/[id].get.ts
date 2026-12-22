@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
 
   const db = useDb()
   const invoice = db.prepare('SELECT * FROM invoices WHERE id = ?').get(id) as
-    { project_id: number | null } | undefined
+    { project_id: number | null; legacy_round5: number } | undefined
   if (!invoice) {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })
   }
@@ -45,7 +45,8 @@ export default defineEventHandler(async (event) => {
       discountPercent: i.discount_percent,
       mwstPercent: i.mwst_percent
     })),
-    vat
+    vat,
+    !!invoice.legacy_round5
   )
 
   const createdBy = creatorName(db, (invoice as { created_by?: unknown }).created_by)

@@ -8,6 +8,7 @@ interface InvoiceRow {
   issue_date: string
   due_date: string
   step: number
+  legacy_round5: number
 }
 interface ProjectMini {
   id: number
@@ -146,7 +147,9 @@ function toLine(r: EditRow) {
     mwstPercent: r.mwstPercent || 0
   }
 }
-const totals = computed(() => computeInvoiceTotals(items.value.map(toLine), vat.value))
+const totals = computed(() =>
+  computeInvoiceTotals(items.value.map(toLine), vat.value, !!inv.legacy_round5)
+)
 function lineAmount(r: EditRow) {
   return lineNetRappen(toLine(r))
 }
@@ -406,7 +409,7 @@ const sendPreview = ref(false)
                   <UInput v-model="row.unit" class="w-full" />
                 </UFormField>
                 <UFormField :name="`items.${i}.unitPrice`">
-                  <UInput v-model.number="row.unitPrice" type="number" step="0.05" class="w-full" />
+                  <UInput v-model.number="row.unitPrice" type="number" step="0.01" class="w-full" />
                 </UFormField>
                 <UFormField :name="`items.${i}.discountPercent`">
                   <UInput

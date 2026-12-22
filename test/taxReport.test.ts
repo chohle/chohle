@@ -105,6 +105,35 @@ describe('buildTaxReport', () => {
     expect(r.missingReceipts[0]!.title).toBe('Kaffee')
   })
 
+  it('calculates input VAT to the Rappen, and keeps 5-Rappen rounding for old expenses', () => {
+    // 100.30 gross at 8.1 %: 7.5157 exactly -> 7.52; under the old rounding 7.50.
+    const insert = db.prepare(
+      "INSERT INTO expenses (title, amount_rappen, date, vat_rate, legacy_round5) VALUES (?, 10030, '2023-06-01', 8.1, ?)"
+    )
+    insert.run('new', 0)
+    insert.run('old', 1)
+    const vat = Object.fromEntries(
+      buildTaxReport(db, 2023).expenses.journal.map((r) => [r.title, r.inputVatRappen])
+    )
+    expect(vat).toEqual({ new: 752, old: 750 })
+  })
+
+  it('marks the expenses that exist when the rounding is removed, not later ones', () => {
+    db.exec(`
+      ALTER TABLE expenses DROP COLUMN legacy_round5;
+      DELETE FROM schema_migrations WHERE name = '0059_exact_rappen_expenses';
+    `)
+    expect(runMigrations(db).applied).toEqual(['0059_exact_rappen_expenses'])
+    db.prepare(
+      "INSERT INTO expenses (title, amount_rappen, date, vat_rate) VALUES ('later', 100, '2024-06-01', 0)"
+    ).run()
+    expect(db.prepare('SELECT title, legacy_round5 FROM expenses ORDER BY id').all()).toEqual([
+      { title: 'Toner', legacy_round5: 1 },
+      { title: 'Kaffee', legacy_round5: 1 },
+      { title: 'later', legacy_round5: 0 }
+    ])
+  })
+
   it('ignores another year', () => {
     expect(buildTaxReport(db, 2023).income.totalRappen).toBe(0)
     expect(buildTaxReport(db, 2023).expenses.totalRappen).toBe(0)

@@ -47,7 +47,7 @@ export default defineEventHandler(async (event) => {
   const db = useDb()
   const invoice = db
     .prepare(
-      `SELECT id, customer_id, number, issue_date, due_date, status, total_rappen
+      `SELECT id, customer_id, number, issue_date, due_date, status, total_rappen, legacy_round5
        FROM invoices WHERE id = ?`
     )
     .get(id) as
@@ -58,6 +58,7 @@ export default defineEventHandler(async (event) => {
         due_date: string
         status: string
         total_rappen: number | null
+        legacy_round5: number
       }
     | undefined
   if (!invoice) throw createError({ statusCode: 404, statusMessage: 'Invoice not found' })
@@ -184,7 +185,8 @@ export default defineEventHandler(async (event) => {
         discountPercent: l.discount_percent,
         mwstPercent: l.mwst_percent
       })),
-      !!sender.vat_registered
+      !!sender.vat_registered,
+      !!invoice.legacy_round5
     ).totalRappen
   }
 

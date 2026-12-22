@@ -3,13 +3,13 @@ import { computeInvoiceTotals, lineNetRappen, normalizeArticleId } from '../shar
 
 describe('computeInvoiceTotals', () => {
   it('matches the FEATURES verification case', () => {
-    // Netto 5'362.50, MWST 8.1% 434.35, Total 5'796.85
+    // Netto 5'362.50, MWST 8.1% 434.3625 -> 434.36, Total 5'796.86
     const totals = computeInvoiceTotals([
       { quantity: 1, unitPriceRappen: 536250, discountPercent: 0, mwstPercent: 8.1 }
     ])
     expect(totals.nettoRappen).toBe(536250)
-    expect(totals.mwstByRate).toEqual([{ rate: 8.1, netRappen: 536250, mwstRappen: 43435 }])
-    expect(totals.totalRappen).toBe(579685)
+    expect(totals.mwstByRate).toEqual([{ rate: 8.1, netRappen: 536250, mwstRappen: 43436 }])
+    expect(totals.totalRappen).toBe(579686)
   })
 
   it('applies a line discount', () => {
@@ -26,17 +26,26 @@ describe('computeInvoiceTotals', () => {
     ])
     expect(totals.nettoRappen).toBe(30000)
     expect(totals.mwstByRate.map((r) => r.rate)).toEqual([2.6, 8.1])
-    // 200.00 * 2.6% = 5.20 -> 520; 100.00 * 8.1% = 8.10 -> 810 (round5)
+    // 200.00 * 2.6% = 5.20 -> 520; 100.00 * 8.1% = 8.10 -> 810
     expect(totals.totalMwstRappen).toBe(520 + 810)
   })
 
-  it('rounds MWST to 5 Rappen', () => {
-    // 100.00 * 8.1% = 8.10 exactly; 123.45 net needs rounding
+  it('calculates MWST and the total to the Rappen', () => {
     const totals = computeInvoiceTotals([
-      { quantity: 1, unitPriceRappen: 12345, discountPercent: 0, mwstPercent: 8.1 }
+      { quantity: 1, unitPriceRappen: 10030, discountPercent: 0, mwstPercent: 8.1 }
     ])
-    // 123.45 * 8.1% = 9.99945 -> 10.00 (round5)
-    expect(totals.mwstByRate[0]!.mwstRappen).toBe(1000)
+    // 100.30 * 8.1% = 8.1243 -> 8.12, total 108.42 (not 8.10 and 108.40)
+    expect(totals.mwstByRate[0]!.mwstRappen).toBe(812)
+    expect(totals.totalRappen).toBe(10842)
+  })
+
+  it('keeps 5-Rappen rounding for a document issued under it', () => {
+    const lines = [{ quantity: 1, unitPriceRappen: 10030, discountPercent: 0, mwstPercent: 8.1 }]
+    const totals = computeInvoiceTotals(lines, true, true)
+    expect(totals.mwstByRate[0]!.mwstRappen).toBe(810)
+    expect(totals.totalRappen).toBe(10840)
+    // Without MWST there never was any rounding.
+    expect(computeInvoiceTotals(lines, false, true).totalRappen).toBe(10030)
   })
 
   it('handles no lines', () => {

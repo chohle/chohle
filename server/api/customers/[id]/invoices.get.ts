@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
   const db = useDb()
   const invoices = db
     .prepare(
-      `SELECT id, number, title, status, issue_date, due_date
+      `SELECT id, number, title, status, issue_date, due_date, legacy_round5
        FROM invoices WHERE customer_id = ? ORDER BY issue_date DESC, id DESC`
     )
     .all(id) as Array<Record<string, unknown> & { id: number }>
@@ -35,7 +35,8 @@ export default defineEventHandler(async (event) => {
         discountPercent: i.discount_percent,
         mwstPercent: i.mwst_percent
       })),
-      vat
+      vat,
+      !!inv.legacy_round5
     )
     return { ...inv, total_rappen: totalRappen }
   })

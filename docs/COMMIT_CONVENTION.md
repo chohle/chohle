@@ -56,7 +56,7 @@ BREAKING CHANGE: amounts are now integers in Rappen, not decimals in CHF.
 
 ```
 feat(categories): add create, list, and delete
-fix(invoices): correct 5-Rappen rounding on the MWST total
+fix(invoices): correct the MWST total for mixed rates
 docs: add contributing guide and commit convention
 build(deps): add better-sqlite3
 chore(docker): remap Mailpit host ports to avoid a clash

@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
       `SELECT q.id, q.number, q.title, q.status, q.issue_date, q.valid_until,
               q.customer_id, c.name AS customer_name,
               q.project_id, p.name AS project_name,
-              q.converted_invoice_id
+              q.converted_invoice_id, q.legacy_round5
        FROM quotes q
        JOIN customers c ON c.id = q.customer_id
        LEFT JOIN projects p ON p.id = q.project_id
@@ -54,7 +54,8 @@ export default defineEventHandler(async (event) => {
         discountPercent: i.discount_percent,
         mwstPercent: i.mwst_percent
       })),
-      vat
+      vat,
+      !!q.legacy_round5
     )
     return { ...q, total_rappen: totalRappen }
   })

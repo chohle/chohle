@@ -70,24 +70,21 @@ divided by 100 for display (`de-CH` formatting).
   `computeInvoiceTotals(lines, false)` charges **no MWST**: the total is
   just the net, with no rate breakdown and the netto/VAT lines hidden in
   the UI and PDF.
-- **5-Rappen rounding (Rappenrundung)**: `round5()` rounds to the
-  nearest 0.05 CHF:
-
-  ```ts
-  export function round5(rappen: number): number {
-    return Math.round(rappen / 5) * 5
-  }
-  ```
-
-  It is applied to **each per-rate MWST amount** and to the final
-  `totalRappen`. Line nets (`lineNetRappen`) are plain
-  `Math.round`ed to the Rappen. Only VAT and the grand total snap to 5.
+- **Exact Rappen**: each per-rate MWST amount is rounded to the Rappen
+  and the total is the sum of net and MWST. There is no 5-Rappen rounding:
+  invoices are paid by QR-bill and bank transfer, not in coins.
+- **Documents from before 0.0.2**: invoices and quotes that were already
+  sent when the rounding was removed carry `legacy_round5 = 1` and keep
+  the old rounding (MWST per rate and total to 0.05), so their amounts
+  stay what the customer received. A quote with the flag passes it on to
+  the invoice it is converted into. `computeInvoiceTotals(lines, vat,
+legacyRound5)` takes the flag as its third argument.
 
 - **Per-VAT-rate breakdown**: `computeInvoiceTotals` groups line nets
   by `mwstPercent` into a `mwstByRate[]` (sorted ascending), each with
   its own rounded `mwstRappen`; `totalMwstRappen` is the sum of those.
   Worked example from `test/invoice.test.ts`: net CHF 5'362.50 at 8.1%
-  -> MWST 434.35 -> total **5'796.85** (`536250` / `43435` / `579685`
+  -> MWST 434.36 -> total **5'796.86** (`536250` / `43436` / `579686`
   Rappen).
 - **Print-ready PDF**: `server/utils/invoicePdf.ts`
   (`generateInvoicePdf(id)`) renders an A4 PDF with PDFKit in the
@@ -155,7 +152,7 @@ eligibility can be derived (`GET .../reminders`). See
 - `server/utils/qrReference.ts`: `buildReference()` / `parseReference()`
   for the QRR/SCOR reference, kept as exact inverses for reconciliation.
 - `server/api/invoices/[id]/qrbill.get.ts`: the standalone SVG QR-bill.
-- Tests: `test/invoice.test.ts` (totals, 5-Rappen rounding, per-rate
+- Tests: `test/invoice.test.ts` (totals, exact Rappen, per-rate
   grouping, non-VAT case, `normalizeArticleId`), `test/qrReference.test.ts`
   (reference round-trip), `test/documentPdf.test.ts` (PDF rendering).
 - Related: [Quotes](quotes.md), [Customers](customers.md),

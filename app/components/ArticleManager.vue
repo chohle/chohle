@@ -160,7 +160,7 @@ async function remove(id: number) {
             <UInput v-model="form.unit" class="w-full" />
           </UFormField>
           <UFormField name="price" :label="$t('articles.price')">
-            <UInput v-model.number="form.price" type="number" step="0.05" class="w-full" />
+            <UInput v-model.number="form.price" type="number" step="0.01" class="w-full" />
           </UFormField>
           <div class="sm:col-span-2">
             <USwitch v-model="hasMwst" :label="$t('articles.chargeMwst')" />

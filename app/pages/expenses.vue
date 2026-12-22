@@ -390,7 +390,7 @@ async function removeExpense(id: number) {
               <UInput v-model="form.title" class="w-full" />
             </UFormField>
             <UFormField name="amount" :label="$t('expenses.amountField')">
-              <UInput v-model.number="form.amount" type="number" step="0.05" class="w-full" />
+              <UInput v-model.number="form.amount" type="number" step="0.01" class="w-full" />
             </UFormField>
             <UFormField :label="$t('common.date')">
               <UiDatePicker v-model="form.date" />

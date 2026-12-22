@@ -3,8 +3,8 @@
 The full feature set of chohle, one page per feature. For a nicely rendered version,
 see [chohle.ch/features](https://chohle.ch/features/).
 
-chohle is deliberately single-user and Swiss-first: CHF, MWST (8.1 %), 5-Rappen
-rounding, cantonal public holidays, and the QR-bill are first-class, not afterthoughts.
+chohle is deliberately single-user and Swiss-first: CHF, MWST (8.1 %), cantonal
+public holidays, and the QR-bill are first-class, not afterthoughts.
 
 ## Money in and out
 
@@ -16,13 +16,13 @@ rounding, cantonal public holidays, and the QR-bill are first-class, not afterth
 
 ## Billing
 
-| Feature                   | What it does                                                    |
-| ------------------------- | --------------------------------------------------------------- |
-| [Customers](customers.md) | Per-customer rates, payment terms, and document language        |
-| [Articles](articles.md)   | Reusable invoice/quote line items, global or per-customer       |
-| [Quotes](quotes.md)       | Offerten you convert to an invoice in one click                 |
-| [Invoices](invoices.md)   | Correct MWST, 5-Rappen rounding, print-ready PDF, Swiss QR-bill |
-| [Reminders](reminders.md) | Staged overdue-payment reminders (1st, 2nd, final notice)       |
+| Feature                   | What it does                                              |
+| ------------------------- | --------------------------------------------------------- |
+| [Customers](customers.md) | Per-customer rates, payment terms, and document language  |
+| [Articles](articles.md)   | Reusable invoice/quote line items, global or per-customer |
+| [Quotes](quotes.md)       | Offerten you convert to an invoice in one click           |
+| [Invoices](invoices.md)   | Correct MWST, print-ready PDF, Swiss QR-bill              |
+| [Reminders](reminders.md) | Staged overdue-payment reminders (1st, 2nd, final notice) |
 
 ## Projects, mail, and money tracking
 

@@ -85,6 +85,11 @@ The log says why. The two cases that come from 0.0.1:
   is signed in on, and a sign-in from a new device sends an email
   ([details](features/sessions.md)). None of it needs a setting to keep
   working as before.
+- **Amounts are exact to the Rappen.** MWST and totals are no longer rounded to
+  5 Rappen. Invoices and quotes that were already sent keep their old amounts;
+  drafts and everything new are calculated exactly. The same goes for the
+  input VAT of expenses in the tax export: expenses booked before the upgrade
+  keep their old figure, so a year you have already filed exports unchanged.
 - **Customers** with issued invoices can no longer be deleted.
 - **Bank matching** leaves payments in a foreign currency unmatched instead of
   marking a CHF invoice as paid.

@@ -25,12 +25,12 @@ freelancer or one-person GmbH. It handles the boring money admin of running a so
 business, from "I bought something" to "I sent the invoice and got paid", without a
 SaaS subscription and without your financial data living on someone else's server.
 
-It is deliberately single-user and Swiss-first: CHF, MWST (8.1 %), 5-Rappen rounding,
+It is deliberately single-user and Swiss-first: CHF, MWST (8.1 %),
 cantonal public holidays, and the QR-bill are first-class, not afterthoughts.
 
 ## Features
 
-Expenses with receipts, Swiss-correct income and invoicing (MWST, 5-Rappen rounding,
+Expenses with receipts, Swiss-correct income and invoicing (MWST,
 QR-bill), quotes, customers, a sales/procurement pipeline, per-project email, bank
 reconciliation, year-end tax export, an optional AI assistant, and an optional MCP server
 for the assistant you already use. Everything is

@@ -23,8 +23,9 @@ export default defineEventHandler(async (event) => {
   const id = requireIdParam(event)
 
   const db = useDb()
-  const invoice = db.prepare('SELECT id, customer_id FROM invoices WHERE id = ?').get(id) as
-    { customer_id: number } | undefined
+  const invoice = db
+    .prepare('SELECT id, customer_id, legacy_round5 FROM invoices WHERE id = ?')
+    .get(id) as { customer_id: number; legacy_round5: number } | undefined
   if (!invoice) {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })
   }
@@ -60,7 +61,8 @@ export default defineEventHandler(async (event) => {
       discountPercent: i.discount_percent,
       mwstPercent: i.mwst_percent
     })),
-    vat
+    vat,
+    !!invoice.legacy_round5
   )
 
   const reference = buildReference(id, iban)

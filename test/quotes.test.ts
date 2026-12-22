@@ -65,6 +65,23 @@ function makeQuote(
 }
 
 describe('convertQuoteToInvoice', () => {
+  it('hands the old 5-Rappen rounding of a quote on to its invoice, and only that', () => {
+    const { db, customerId, projectId } = makeDb()
+    const rounding = (invoiceId: number) =>
+      (
+        db.prepare('SELECT legacy_round5 FROM invoices WHERE id = ?').get(invoiceId) as {
+          legacy_round5: number
+        }
+      ).legacy_round5
+
+    const fresh = makeQuote(db, { customerId, projectId })
+    expect(rounding(convertQuoteToInvoice(db, fresh).invoiceId)).toBe(0)
+
+    const old = makeQuote(db, { customerId, projectId })
+    db.prepare('UPDATE quotes SET legacy_round5 = 1 WHERE id = ?').run(old)
+    expect(rounding(convertQuoteToInvoice(db, old).invoiceId)).toBe(1)
+  })
+
   it('copies items in position order and stamps converted_invoice_id', () => {
     const { db, customerId, projectId } = makeDb()
     const quoteId = makeQuote(db, { customerId, projectId, status: 'accepted' })
@@ -205,5 +222,52 @@ describe('convertQuoteToInvoice transactional safety', () => {
       .get(quoteId) as { converted_invoice_id: number | null; status: string }
     expect(quote.converted_invoice_id).toBeNull()
     expect(quote.status).toBe('accepted')
+  })
+})
+
+describe('migration 0058_exact_rappen', () => {
+  it('marks what was already sent and leaves drafts to be calculated exactly', () => {
+    const { db, customerId, projectId } = makeDb()
+    const invoice = db.prepare(
+      `INSERT INTO invoices (customer_id, project_id, number, title, status, issue_date, due_date)
+       VALUES (?, ?, ?, 'x', ?, '2026-05-01', '2026-06-01')`
+    )
+    for (const status of ['draft', 'sent', 'paid'])
+      invoice.run(customerId, projectId, status, status)
+    for (const status of ['draft', 'sent', 'accepted', 'declined']) {
+      const id = makeQuote(db, { customerId, projectId, status })
+      db.prepare('UPDATE quotes SET number = ? WHERE id = ?').run(status, id)
+    }
+    // A quote that was accepted and turned into an invoice before the upgrade:
+    // that invoice is still a draft, and must match its quote.
+    const converted = makeQuote(db, { customerId, projectId, status: 'accepted' })
+    db.prepare('UPDATE quotes SET number = ? WHERE id = ?').run('converted', converted)
+    const { invoiceId } = convertQuoteToInvoice(db, converted)
+    db.prepare("UPDATE invoices SET number = 'from-quote' WHERE id = ?").run(invoiceId)
+    // Back to the state before the migration, with the documents in place.
+    db.exec(`
+      ALTER TABLE invoices DROP COLUMN legacy_round5;
+      ALTER TABLE quotes DROP COLUMN legacy_round5;
+      DELETE FROM schema_migrations WHERE name = '0058_exact_rappen';
+    `)
+    expect(runMigrations(db).applied).toEqual(['0058_exact_rappen'])
+
+    const flags = (table: string) =>
+      Object.fromEntries(
+        (
+          db.prepare(`SELECT number, legacy_round5 FROM ${table}`).all() as {
+            number: string
+            legacy_round5: number
+          }[]
+        ).map((r) => [r.number, r.legacy_round5])
+      )
+    expect(flags('invoices')).toEqual({ draft: 0, sent: 1, paid: 1, 'from-quote': 1 })
+    expect(flags('quotes')).toEqual({
+      draft: 0,
+      sent: 1,
+      accepted: 1,
+      declined: 1,
+      converted: 1
+    })
   })
 })
