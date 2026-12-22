@@ -185,7 +185,7 @@ function fmtTimestamp(s: string) {
 <template>
   <div class="page-conversations">
     <UiPageHead
-      :crumb="`${$t('nav.workspace')} / ${$t('conversations.title')}`"
+      :crumb="`${$t('nav.mail')} / ${$t('conversations.title')}`"
       :title="$t('conversations.title')"
       :subtitle="$t('conversations.subtitle')"
     />

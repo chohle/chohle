@@ -123,7 +123,7 @@ and download the tax export, and cannot change anything.
 | **Reminders**         | See what is overdue                                       |   ✓   |        |     ✓      |
 | **Tax export**        | Download the year-end export                              |   ✓   |        |     ✓      |
 |                       | Add receipts, mark as not needed                          |   ✓   |        |            |
-| **Shared inbox**      | Triage of incoming mail                                   |   ✓   |        |            |
+| **Shared inbox**      | Unassigned incoming mail                                  |   ✓   |        |            |
 | **Activity**          | Feed of business events (paid, sent, overdue)             |   ✓   |        |     ✓      |
 | **History**           | Who did what, sign-ins, refused attempts                  |   ✓   |        |            |
 | **Assistant and MCP** | In-app assistant, access tokens                           |   ✓   |        |            |

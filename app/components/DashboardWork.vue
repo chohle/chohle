@@ -31,7 +31,7 @@ const chip = (status: WorkDocument['status']) =>
   <FetchError v-if="error" @retry="refresh()" />
   <div v-else-if="data" class="dashboard-work">
     <UiPageHead
-      :crumb="`${$t('nav.workspace')} / ${$t('nav.dashboard')}`"
+      :crumb="`${$t('nav.overview')} / ${$t('nav.dashboard')}`"
       :title="$t('dashboard.work.title', { name: user?.name || user?.username })"
       :doc-title="$t('nav.dashboard')"
       :subtitle="$t('dashboard.work.subtitle')"

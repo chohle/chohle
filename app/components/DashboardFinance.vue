@@ -149,7 +149,7 @@ const greeting = useState('dashboard-greeting', () => {
   <FetchError v-if="loadError" @retry="reloadAll()" />
   <div v-else-if="data" class="page-overview">
     <UiPageHead
-      :crumb="`${$t('nav.workspace')} / ${$t('nav.dashboard')}`"
+      :crumb="`${$t('nav.overview')} / ${$t('nav.dashboard')}`"
       :title="`${$t(`dashboard.${greeting}`)}, ${username}.`"
       :doc-title="$t('nav.dashboard')"
       :subtitle="$t('dashboard.subtitle')"

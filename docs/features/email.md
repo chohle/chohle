@@ -1,4 +1,4 @@
-# Email (Conversations & Triage)
+# Email (Conversations & Unassigned mail)
 
 chohle pulls inbound mail from your connected mailboxes, threads each
 message onto the project it belongs to, and parks anything it can't
@@ -8,11 +8,11 @@ app; account connection and SMTP setup live in their own guides
 
 ## Where to find it
 
-- **Sidebar -> Workspace -> Conversations** (route `/conversations`,
+- **Sidebar -> Mail -> Conversations** (route `/conversations`,
   mail icon `i-lucide-mail`): a two pane view: a list of projects
   that have at least one email on the left, the selected project's
   thread on the right.
-- **Sidebar -> Workspace -> Triage** (route `/triage`, inbox icon
+- **Sidebar -> Mail -> Unassigned mail** (route `/triage`, inbox icon
   `i-lucide-inbox`, with a **pending-count badge**): inbound mail
   that didn't thread to any project, waiting for a human to file or
   drop it. The badge shows the number of `pending` rows and stays in

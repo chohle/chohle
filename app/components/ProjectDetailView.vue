@@ -445,7 +445,7 @@ const headerCrumb = computed(() => {
   const d = project.value?.direction ?? props.direction
   const dirLabel =
     d === 'procurement' ? t('pipeline.direction.procurement') : t('pipeline.direction.sales')
-  return `${t('nav.workspace')} / ${dirLabel}`
+  return `${t('nav.invoicing')} / ${dirLabel}`
 })
 </script>
 

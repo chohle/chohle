@@ -5,7 +5,7 @@ const articleRef = ref<{ openCreate: () => void }>()
 <template>
   <div>
     <UiPageHead
-      :crumb="`${$t('nav.workspace')} / ${$t('nav.articles')}`"
+      :crumb="`${$t('nav.catalog')} / ${$t('nav.articles')}`"
       :title="$t('nav.articles')"
       :subtitle="$t('articles.subtitle')"
     >

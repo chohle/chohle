@@ -58,9 +58,9 @@ async function session(name, pass) {
   }
   /** Where the sidebar offers to go. Groups are opened first: their links only exist then. */
   const sidebar = async () => {
-    for (const group of await page.locator('nav.nav button[aria-expanded=false]').all()) {
-      await group.click()
-    }
+    // One at a time: an opened group no longer matches, so the rest move up.
+    const closed = page.locator('nav.nav button[aria-expanded=false]')
+    while ((await closed.count()) > 0) await closed.first().click()
     return page
       .locator('nav.nav a')
       .evaluateAll((links) => links.map((a) => new URL(a.href).pathname))
@@ -122,7 +122,8 @@ async function checkPhoneNav(who, account, closed) {
     `${offered.length} links, closed ones offered: ${wrong.join(', ')}`
   )
   await account.open('/')
-  await page.locator('.mobile-nav__tab').first().click()
+  // The second tab is Invoicing; the first holds the dashboard and activity.
+  await page.locator('.mobile-nav__tab').nth(1).click()
   await page.locator('a.mobile-nav__row[href="/customers"]').click()
   await page.waitForURL(`${url}/customers`, { timeout: 10_000 }).catch(() => {})
   check(

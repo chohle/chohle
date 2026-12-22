@@ -113,7 +113,7 @@ function onPicked(projectId: number) {
 <template>
   <div class="page-triage">
     <UiPageHead
-      :crumb="`${$t('nav.workspace')} / ${$t('nav.triage')}`"
+      :crumb="`${$t('nav.mail')} / ${$t('nav.triage')}`"
       :title="$t('triage.title')"
       :subtitle="$t('triage.subtitle')"
     />

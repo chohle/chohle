@@ -9,9 +9,9 @@ let you edit anything. They only read and aggregate what
 
 ## Where to find it
 
-- **Dashboard**: Sidebar -> Workspace -> Dashboard. Route `/`,
+- **Dashboard**: Sidebar -> Dashboard. Route `/`,
   `layout-dashboard` icon. The app's home page.
-- **Activity**: Sidebar -> Workspace -> Activity. Route `/activity`,
+- **Activity**: Sidebar -> Activity. Route `/activity`,
   `activity` icon.
 - **Payments**: Sidebar -> Finance -> Payments. Route `/payments`,
   `wallet` icon.
