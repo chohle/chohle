@@ -241,6 +241,11 @@
   }
   &__mobile-trigger-caret {
     color: var(--ink-3);
+    transition: transform 0.2s ease;
+
+    &.is-open {
+      transform: rotate(180deg);
+    }
   }
 
   &__mobile-week {

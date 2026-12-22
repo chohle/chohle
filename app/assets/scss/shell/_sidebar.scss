@@ -213,7 +213,8 @@
     color: var(--ink);
     border-radius: var(--radius-xs);
 
-    &:hover {
+    &:hover,
+    &.is-open {
       background: var(--surface-2);
     }
   }
@@ -240,6 +241,11 @@
     width: 14px;
     height: 14px;
     color: var(--ink-3);
+    transition: transform 0.2s ease;
+  }
+  .user-btn.is-open .user-icon {
+    transform: rotate(180deg);
+    color: var(--ink);
   }
 
   // Collapsed (desktop icon-only) - width comes from --sidebar-w (64px),
@@ -295,5 +301,37 @@
 @media (max-width: 900px) {
   .app-sidebar {
     display: none;
+  }
+}
+
+// The account menu opens above its button. It is rendered at the end of
+// <body>, outside .app-sidebar, and is as wide as the button.
+.user-menu {
+  width: var(--reka-dropdown-menu-trigger-width);
+  min-width: 200px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 6%);
+
+  &__item {
+    gap: 10px;
+    padding: 8px 10px;
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+
+    &--leave {
+      color: var(--warn);
+
+      .user-menu__icon {
+        color: inherit;
+      }
+    }
+  }
+
+  &__icon {
+    width: 15px;
+    height: 15px;
+    color: var(--ink-2);
   }
 }
