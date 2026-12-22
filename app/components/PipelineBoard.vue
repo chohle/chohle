@@ -304,6 +304,15 @@ function goToDetail(p: Project) {
   navigateTo(`/${DIR_TO_SLUG[direction]}/${p.id}`)
 }
 
+// The card follows the pointer as a copy drawn by the page (not the browser's
+// own drag image, which differs per browser and ignores the styles), and the
+// board stops snapping to columns while a card is carried across it.
+const dragging = ref(false)
+function onDragEnd() {
+  dragging.value = false
+  persistOrder()
+}
+
 // The stage in view while the board scrolls sideways (phones, narrow windows).
 const boardRef = ref<HTMLElement>()
 const shownStage = ref(0)
@@ -371,7 +380,12 @@ function showStage(i: number) {
       </button>
     </div>
 
-    <div ref="boardRef" class="page-pipeline__board" @scroll.passive="onBoardScroll">
+    <div
+      ref="boardRef"
+      class="page-pipeline__board"
+      :class="{ 'is-dragging': dragging }"
+      @scroll.passive="onBoardScroll"
+    >
       <div v-for="s in STAGES" :key="s" class="page-pipeline__col">
         <header class="page-pipeline__col-head">
           <div class="page-pipeline__col-title">
@@ -388,12 +402,16 @@ function showStage(i: number) {
           group="projects"
           ghost-class="page-pipeline__ghost"
           drag-class="page-pipeline__drag"
+          :force-fallback="true"
+          :fallback-tolerance="4"
+          :scroll-sensitivity="70"
           :delay-on-touch-only="true"
           :delay="220"
           :touch-start-threshold="5"
           :disabled="!canWrite"
           class="page-pipeline__col-body"
-          @end="persistOrder"
+          @start="dragging = true"
+          @end="onDragEnd"
         >
           <article
             v-for="p in board[s]"
