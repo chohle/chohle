@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Bars side by side per column. The line above the bars is the legend and
-// gives the figures of one column: the one pointed at, tapped or focused.
+// Bars side by side per column. Pointing at, tapping or focusing a column
+// shows its figures in a tooltip beside it.
 interface Series {
   label: string
   values: number[]
@@ -11,12 +11,12 @@ const props = withDefaults(
   defineProps<{
     series: Series[]
     labels: string[]
+    /** Longer names for the tooltip, such as "July 2026" for "Jul". */
+    titles?: string[]
     format?: (value: number) => string
     height?: number
-    /** The column whose figures show first. Defaults to the last one. */
-    initial?: number
   }>(),
-  { height: 220, format: (value: number) => String(value), initial: undefined }
+  { height: 220, format: (value: number) => String(value), titles: undefined }
 )
 
 // The shortest series decides, so a missing bucket cannot produce a NaN bar.
@@ -25,26 +25,20 @@ const max = computed(
   () => Math.max(0, ...props.series.flatMap((s) => s.values.slice(0, n.value))) || 1
 )
 
-const start = () => Math.min(props.initial ?? n.value - 1, n.value - 1)
-const active = ref(start())
-watch([n, () => props.initial], () => (active.value = start()))
+const active = ref<number | null>(null)
+watch(n, () => (active.value = null))
+const title = (i: number) => props.titles?.[i] ?? props.labels[i]
+// The tooltip stands beside its column, on the side with more room.
+const side = (i: number) => (i < n.value / 2 ? 'after' : 'before')
 
 const share = (value: number) => `${(Math.max(0, value) / max.value) * 100}%`
 const describe = (i: number) =>
-  `${props.labels[i]}: ${props.series.map((s) => `${s.label} ${props.format(s.values[i] ?? 0)}`).join(', ')}`
+  `${title(i)}: ${props.series.map((s) => `${s.label} ${props.format(s.values[i] ?? 0)}`).join(', ')}`
 </script>
 
 <template>
   <figure class="bar-chart" :style="{ '--n': n }">
-    <figcaption class="bar-chart__readout mono">
-      <span class="bar-chart__when">{{ labels[active] }}</span>
-      <span v-for="s in series" :key="s.label" class="bar-chart__key">
-        <span class="bar-chart__dot" :class="{ 'bar-chart__dot--muted': s.muted }" />
-        {{ s.label }}
-        <b class="tabular">{{ format(s.values[active] ?? 0) }}</b>
-      </span>
-    </figcaption>
-    <div class="bar-chart__plot" :style="{ height: `${height}px` }">
+    <div class="bar-chart__plot" :style="{ height: `${height}px` }" @mouseleave="active = null">
       <button
         v-for="(_, i) in n"
         :key="i"
@@ -52,9 +46,9 @@ const describe = (i: number) =>
         class="bar-chart__col"
         :class="{ 'is-active': i === active }"
         :aria-label="describe(i)"
-        :aria-pressed="i === active"
         @mouseenter="active = i"
         @focus="active = i"
+        @blur="active = null"
         @click="active = i"
       >
         <span
@@ -65,6 +59,20 @@ const describe = (i: number) =>
           :style="{ height: share(s.values[i] ?? 0) }"
         />
       </button>
+      <div
+        v-if="active != null"
+        class="bar-chart__tip"
+        :class="`bar-chart__tip--${side(active)}`"
+        :style="{ '--col': active }"
+        aria-hidden="true"
+      >
+        <div class="bar-chart__tip-title">{{ title(active) }}</div>
+        <div v-for="s in series" :key="s.label" class="bar-chart__tip-row">
+          <span class="bar-chart__dot" :class="{ 'bar-chart__dot--muted': s.muted }" />
+          <span>{{ s.label }}</span>
+          <b class="tabular">{{ format(s.values[active] ?? 0) }}</b>
+        </div>
+      </div>
     </div>
     <div class="bar-chart__labels" aria-hidden="true">
       <span

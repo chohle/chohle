@@ -110,9 +110,7 @@ async function onSubmit() {
         <span class="page-login__mark">c</span>
         <span class="page-login__name">chohle</span>
       </div>
-      <p class="page-login__welcome">
-        {{ $t('login.welcome') }}<span class="page-login__serif">.</span>
-      </p>
+      <p class="page-login__welcome">{{ $t('login.welcome') }}.</p>
 
       <UForm
         :state="state"

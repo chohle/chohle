@@ -29,8 +29,7 @@ function handleReload() {
 
       <div class="err-code mono">{{ statusCode }}</div>
       <h1 class="err-title">
-        {{ isNotFound ? t('errors.notFoundTitle') : t('errors.genericTitle')
-        }}<span class="err-serif">.</span>
+        {{ isNotFound ? t('errors.notFoundTitle') : t('errors.genericTitle') }}.
       </h1>
       <p class="err-desc">
         {{ isNotFound ? t('errors.notFoundText') : t('errors.genericText') }}
