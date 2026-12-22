@@ -1,5 +1,13 @@
 import Database from 'better-sqlite3'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Hash } from '@adonisjs/hash'
@@ -120,6 +128,21 @@ describe('chohle backup:restore', () => {
     expect(existsSync(join(uploads, 'newer.pdf'))).toBe(true)
     expect(replaced && existsSync(replaced)).toBe(true)
     expect(existsSync(database + '-wal')).toBe(false)
+
+    // A second restore in the same second keeps the first kept copy.
+    const now = new Date('2026-05-01T10:00:00Z')
+    const first = restoreBackup({ database, uploads, backups, name, now }).replaced
+    const second = restoreBackup({ database, uploads, backups, name, now }).replaced
+    expect(second).not.toBe(first)
+    expect(existsSync(first) && existsSync(second)).toBe(true)
+
+    // A backup that cannot be copied leaves the database where it was.
+    renameSync(join(backups, name, 'chohle.db'), join(backups, name, 'aside'))
+    mkdirSync(join(backups, name, 'chohle.db'))
+    expect(() => restoreBackup({ database, uploads, backups, name })).toThrow(/Nothing was changed/)
+    const still = new Database(database, { readonly: true })
+    expect(still.prepare('SELECT v FROM t').all()).toEqual([{ v: 'before' }])
+    still.close()
 
     expect(() => restoreBackup({ database, uploads, backups, name: '../etc' })).toThrow(/No backup/)
     expect(() =>

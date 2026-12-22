@@ -14,7 +14,7 @@
 // image, where there is no source tree, so it needs nothing but the database
 // driver and the same password hash the app uses.
 import { copyFileSync, cpSync, existsSync, readdirSync, renameSync, rmSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { pathToFileURL } from 'node:url'
 import Database from 'better-sqlite3'
@@ -146,18 +146,42 @@ export function restoreBackup({ database, uploads, backups, name, now = new Date
   }
   const source = join(backups, name)
   let replaced = null
+  const moved = []
   if (existsSync(database)) {
-    replaced = `${database}.replaced-${now.toISOString().slice(0, 19).replace(/[-:T]/g, '')}`
+    // Never onto an earlier kept copy: two restores in the same second would
+    // otherwise lose the original books.
+    const base = `${database}.replaced-${now.toISOString().slice(0, 19).replace(/[-:T]/g, '')}`
+    replaced = base
+    for (let n = 2; existsSync(replaced); n++) replaced = `${base}-${n}`
     renameSync(database, replaced)
+    moved.push('')
   }
   // The write-ahead log holds the old database's latest changes: it moves
   // with it, so the kept copy is complete. Left in place it would be replayed
   // into the restored database.
   for (const suffix of ['-wal', '-shm']) {
-    if (replaced && existsSync(database + suffix)) renameSync(database + suffix, replaced + suffix)
-    else rmSync(database + suffix, { force: true })
+    if (replaced && existsSync(database + suffix)) {
+      renameSync(database + suffix, replaced + suffix)
+      moved.push(suffix)
+    } else rmSync(database + suffix, { force: true })
   }
-  copyFileSync(join(source, 'chohle.db'), database)
+  try {
+    copyFileSync(join(source, 'chohle.db'), database)
+  } catch (err) {
+    // Without this the app would start on an empty database. Put the old one
+    // back, with its write-ahead log, and say so.
+    try {
+      rmSync(database, { force: true })
+      for (const suffix of moved) renameSync(replaced + suffix, database + suffix)
+    } catch {
+      throw new CommandError(
+        `The backup could not be copied (${err.message}) and the database could not be put back. ` +
+          `It is kept as ${replaced}: with the app stopped, move it back to ${database}, ` +
+          `and ${replaced}-wal and ${replaced}-shm, if they exist, to ${database}-wal and ${database}-shm.`
+      )
+    }
+    throw new CommandError(`The backup could not be copied (${err.message}). Nothing was changed.`)
+  }
   if (existsSync(join(source, 'uploads'))) {
     // With their times, so the next backup sees them as unchanged.
     cpSync(join(source, 'uploads'), uploads, {
@@ -215,6 +239,11 @@ async function main(argv) {
   if (command === 'backup:restore') {
     if (operands.length !== 2 || flags.some((f) => f !== '--yes')) throw new CommandError(USAGE)
     const where = paths()
+    // Said every time, --yes included: a server started without this .env
+    // may be using another database than the one named here.
+    console.log(
+      `Database: ${resolve(where.database)}\nUploads:  ${resolve(where.uploads)}\nBackups:  ${resolve(where.backups)}`
+    )
     if (!flags.includes('--yes')) {
       if (!process.stdin.isTTY) {
         throw new CommandError('Add --yes to restore without being asked.')

@@ -126,6 +126,10 @@ export function createBackup(db: Database, opts: BackupOptions): Backup {
   const name = `${stamp(opts.now ?? new Date())}_${opts.kind}`
   const target = join(opts.dir, name)
   const partial = target + PARTIAL
+  // A backup inside the folder it copies would copy itself, without end.
+  if (opts.uploads && resolve(opts.dir) === resolve(opts.uploads)) {
+    throw new Error('The backup folder (BACKUP_PATH) must not be the uploads folder itself')
+  }
   mkdirSync(opts.dir, { recursive: true })
   rmSync(partial, { recursive: true, force: true })
   mkdirSync(partial)
@@ -156,7 +160,10 @@ export function pruneBackups(dir: string, keepNightly: number): string[] {
   if (!existsSync(dir)) return []
   const removed: string[] = []
   for (const name of readdirSync(dir)) {
-    if (name.endsWith(PARTIAL)) rmSync(join(dir, name), { recursive: true, force: true })
+    // Only what a backup of ours left behind: the folder may hold other things.
+    if (name.endsWith(PARTIAL) && NAME.test(name.slice(0, -PARTIAL.length))) {
+      rmSync(join(dir, name), { recursive: true, force: true })
+    }
   }
   const all = listBackups(dir)
   const limits: Record<BackupKind, number> = {

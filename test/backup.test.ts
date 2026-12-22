@@ -1,9 +1,18 @@
 import Database from 'better-sqlite3'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { backupsToKeep, createBackup, listBackups, pruneBackups } from '../server/utils/backup'
+import { pendingMigrations, runMigrations, SCHEMA_VERSION } from '../server/utils/migrate'
 
 let root: string
 let db: Database.Database
@@ -144,5 +153,52 @@ describe('backupsToKeep', () => {
     expect(backupsToKeep()).toBe(30)
     vi.stubEnv('CHOHLE_BACKUP_KEEP', 'many')
     expect(backupsToKeep()).toBe(7)
+  })
+})
+
+describe('safety of the backup folder', () => {
+  it('refuses to back up into the uploads folder itself', () => {
+    expect(() => createBackup(db, { dir: uploads, uploads, kind: 'nightly' })).toThrow(
+      /uploads folder/
+    )
+    expect(listBackups(uploads)).toEqual([])
+    // A folder below the uploads is fine, and is not copied into itself.
+    const inside = join(uploads, 'backups')
+    createBackup(db, { dir: inside, uploads, kind: 'nightly', now: at('2026-03-01T02:00:00Z') })
+    expect(existsSync(join(inside, '2026-03-01_020000_nightly', 'uploads', 'receipt.pdf'))).toBe(
+      true
+    )
+    expect(existsSync(join(inside, '2026-03-01_020000_nightly', 'uploads', 'backups'))).toBe(false)
+  })
+
+  it('clears away only its own half-written backups', () => {
+    mkdirSync(join(dir, '2026-03-01_020000_nightly.partial'), { recursive: true })
+    mkdirSync(join(dir, 'transfer.partial'))
+    writeFileSync(join(dir, 'transfer.partial', 'mine.txt'), 'not a backup')
+    pruneBackups(dir, 7)
+    expect(existsSync(join(dir, '2026-03-01_020000_nightly.partial'))).toBe(false)
+    expect(readFileSync(join(dir, 'transfer.partial', 'mine.txt'), 'utf8')).toBe('not a backup')
+  })
+})
+
+describe('pendingMigrations', () => {
+  it('is empty for a new database, so a first start takes no backup', () => {
+    const fresh = new Database(':memory:')
+    expect(pendingMigrations(fresh)).toEqual([])
+    fresh.exec('CREATE TABLE schema_migrations (name TEXT PRIMARY KEY, applied_at TEXT)')
+    expect(pendingMigrations(fresh)).toEqual([])
+  })
+
+  it('is empty once everything has run', () => {
+    const current = new Database(':memory:')
+    runMigrations(current)
+    expect(pendingMigrations(current)).toEqual([])
+  })
+
+  it('names what an older database still has to run', () => {
+    const old = new Database(':memory:')
+    runMigrations(old)
+    old.prepare('DELETE FROM schema_migrations WHERE name = ?').run(SCHEMA_VERSION)
+    expect(pendingMigrations(old)).toEqual([SCHEMA_VERSION])
   })
 })
