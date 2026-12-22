@@ -14,7 +14,13 @@ import { Hash } from '@adonisjs/hash'
 import { Scrypt } from '@adonisjs/hash/drivers/scrypt'
 import { beforeEach, describe, expect, it } from 'vitest'
 // @ts-expect-error a plain script, no types
-import { createAdmin, hashPassword, parseArgs, restoreBackup } from '../scripts/chohle.mjs'
+import {
+  checkPassword,
+  createAdmin,
+  hashPassword,
+  parseArgs,
+  restoreBackup
+} from '../scripts/chohle.mjs'
 import { createBackup } from '../server/utils/backup'
 import { runMigrations } from '../server/utils/migrate'
 
@@ -43,6 +49,12 @@ describe('chohle admin:create', () => {
     // The same check nuxt-auth-utils runs.
     expect(await new Hash(new Scrypt({})).verify(hash, 'eli1234567')).toBe(true)
     expect(await new Hash(new Scrypt({})).verify(hash, 'eli12345678')).toBe(false)
+  })
+
+  it('refuses a password with a line break, which nobody could type at sign-in', () => {
+    expect(checkPassword('a-long-password')).toBe('a-long-password')
+    expect(() => checkPassword('a-long-password\na-long-password')).toThrow(/single line/)
+    expect(() => checkPassword('short')).toThrow(/at least 10/)
   })
 
   it('does not touch an existing account unless asked to', () => {

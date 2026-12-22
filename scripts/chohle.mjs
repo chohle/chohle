@@ -105,7 +105,12 @@ export function createAdmin(db, { username, passwordHash, reset = false }) {
   })()
 }
 
-function checkPassword(password) {
+export function checkPassword(password) {
+  // Two lines piped in (as for `passwd`) would become one password with a line
+  // break in it, which no login form can type: the account would be locked out.
+  if (/[\r\n]/.test(password)) {
+    throw new CommandError('The password must be a single line. Pipe it in once, not twice.')
+  }
   if ([...password].length < MIN_PASSWORD_LENGTH) {
     throw new CommandError(`The password needs at least ${MIN_PASSWORD_LENGTH} characters.`)
   }
