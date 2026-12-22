@@ -1,7 +1,6 @@
 # Contributing to chohle
 
-chohle is a single-user, self-hosted finance tool for a solo Swiss freelancer or
-one-person company. Contributions that keep it lean, correct, and private are
+chohle is a self-hosted finance tool for a Swiss freelancer or a small company. Contributions that keep it lean, correct, and private are
 welcome.
 
 ## Before you open a pull request
