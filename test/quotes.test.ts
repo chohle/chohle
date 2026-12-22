@@ -238,6 +238,12 @@ describe('migration 0058_exact_rappen', () => {
       const id = makeQuote(db, { customerId, projectId, status })
       db.prepare('UPDATE quotes SET number = ? WHERE id = ?').run(status, id)
     }
+    // A quote that was accepted and turned into an invoice before the upgrade:
+    // that invoice is still a draft, and must match its quote.
+    const converted = makeQuote(db, { customerId, projectId, status: 'accepted' })
+    db.prepare('UPDATE quotes SET number = ? WHERE id = ?').run('converted', converted)
+    const { invoiceId } = convertQuoteToInvoice(db, converted)
+    db.prepare("UPDATE invoices SET number = 'from-quote' WHERE id = ?").run(invoiceId)
     // Back to the state before the migration, with the documents in place.
     db.exec(`
       ALTER TABLE invoices DROP COLUMN legacy_round5;
@@ -255,7 +261,13 @@ describe('migration 0058_exact_rappen', () => {
           }[]
         ).map((r) => [r.number, r.legacy_round5])
       )
-    expect(flags('invoices')).toEqual({ draft: 0, sent: 1, paid: 1 })
-    expect(flags('quotes')).toEqual({ draft: 0, sent: 1, accepted: 1, declined: 1 })
+    expect(flags('invoices')).toEqual({ draft: 0, sent: 1, paid: 1, 'from-quote': 1 })
+    expect(flags('quotes')).toEqual({
+      draft: 0,
+      sent: 1,
+      accepted: 1,
+      declined: 1,
+      converted: 1
+    })
   })
 })
