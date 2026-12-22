@@ -1,16 +1,10 @@
-type Direction = 'sales' | 'procurement'
-type Stage =
-  | 'lead'
-  | 'contacted'
-  | 'proposal'
-  | 'won'
-  | 'active'
-  | 'completed'
-  | 'need'
-  | 'requested'
-  | 'received'
-  | 'accepted'
-type BudgetType = 'fixed' | 'hourly' | 'estimate'
+import {
+  BUDGET_TYPES,
+  lifecycleStages,
+  type BudgetType,
+  type Direction,
+  type Stage
+} from '~~/shared/utils/projectStages'
 
 interface Body {
   name?: string
@@ -26,19 +20,6 @@ interface Body {
   phone?: string | null
 }
 
-// Includes the post-pipeline lifecycle stages so the server accepts moves
-// into 'active' and 'completed'. The kanban GET filters these out.
-const SALES_STAGES: readonly Stage[] = [
-  'lead',
-  'contacted',
-  'proposal',
-  'won',
-  'active',
-  'completed'
-]
-const PROC_STAGES: readonly Stage[] = ['need', 'requested', 'received', 'accepted']
-const BUDGET_TYPES: ReadonlySet<BudgetType> = new Set(['fixed', 'hourly', 'estimate'])
-
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
   const body = await readObjectBody<Body>(event)
@@ -48,7 +29,8 @@ export default defineEventHandler(async (event) => {
 
   const direction: Direction = body.direction === 'procurement' ? 'procurement' : 'sales'
   requireDirectionAccess(event, direction)
-  const validStages = direction === 'procurement' ? PROC_STAGES : SALES_STAGES
+  // The whole lifecycle, so a project can be created straight into 'active'.
+  const validStages = lifecycleStages(direction)
   const fallback = direction === 'procurement' ? 'need' : 'lead'
   const stage: Stage =
     body.stage && validStages.includes(body.stage) ? body.stage : (fallback as Stage)
@@ -62,7 +44,7 @@ export default defineEventHandler(async (event) => {
   }
   const budgetRappen = Math.round(rawBudget * 100)
   const budgetType: BudgetType =
-    body.budget_type && BUDGET_TYPES.has(body.budget_type) ? body.budget_type : 'fixed'
+    body.budget_type && BUDGET_TYPES.includes(body.budget_type) ? body.budget_type : 'fixed'
   const customerId = body.customer_id ?? null
   const label = (body.label ?? '').trim()
   const dueDate = body.due_date && /^\d{4}-\d{2}-\d{2}$/.test(body.due_date) ? body.due_date : null

@@ -1,21 +1,12 @@
-type Direction = 'sales' | 'procurement'
-// Only kanban stages can be reordered (active/completed are not kanban columns).
-type Stage =
-  'lead' | 'contacted' | 'proposal' | 'won' | 'need' | 'requested' | 'received' | 'accepted'
+import { boardStages, type BoardStage, type Direction } from '~~/shared/utils/projectStages'
+// Only board columns can be reordered; active and completed are not columns.
+type Stage = BoardStage
 
 interface Body {
   direction: Direction
   // ordered list of project IDs in each stage, per the new client-side state
   stages: Partial<Record<Stage, number[]>>
 }
-
-const SALES_STAGES: ReadonlySet<Stage> = new Set<Stage>(['lead', 'contacted', 'proposal', 'won'])
-const PROC_STAGES: ReadonlySet<Stage> = new Set<Stage>([
-  'need',
-  'requested',
-  'received',
-  'accepted'
-])
 
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
@@ -25,7 +16,7 @@ export default defineEventHandler(async (event) => {
   }
   const direction: Direction = body.direction === 'procurement' ? 'procurement' : 'sales'
   requireDirectionAccess(event, direction)
-  const allowed = direction === 'procurement' ? PROC_STAGES : SALES_STAGES
+  const allowed = new Set<string>(boardStages(direction))
 
   const db = useDb()
   // Direction is checked at the row level so a stale or hostile client

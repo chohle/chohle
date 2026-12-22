@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { VueDraggable } from 'vue-draggable-plus'
 
-type Direction = 'sales' | 'procurement'
-type SalesStage = 'lead' | 'contacted' | 'proposal' | 'won'
-type ProcStage = 'need' | 'requested' | 'received' | 'accepted'
-type Stage = SalesStage | ProcStage
-type BudgetType = 'fixed' | 'hourly' | 'estimate'
+import {
+  boardStages,
+  type BoardStage as Stage,
+  type BudgetType,
+  type Direction
+} from '~~/shared/utils/projectStages'
 
 interface Project {
   id: number
@@ -33,8 +34,6 @@ interface PipelinePayload {
 
 const props = defineProps<{ direction: Direction }>()
 
-const SALES_STAGES: SalesStage[] = ['lead', 'contacted', 'proposal', 'won']
-const PROC_STAGES: ProcStage[] = ['need', 'requested', 'received', 'accepted']
 const DIR_TO_SLUG: Record<Direction, string> = { sales: 'sales', procurement: 'procurement' }
 
 const { t } = useI18n()
@@ -42,7 +41,7 @@ const toast = useToast()
 const route = useRoute()
 
 const direction = props.direction
-const STAGES: Stage[] = direction === 'procurement' ? PROC_STAGES : SALES_STAGES
+const STAGES = boardStages(direction)
 const finalStage: Stage = direction === 'procurement' ? 'accepted' : 'won'
 
 const { data, refresh } = await useFetch<PipelinePayload>('/api/projects', {
