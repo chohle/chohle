@@ -54,7 +54,7 @@
     padding: 0.85rem 1rem;
   }
 
-  &__row + .mcp__row {
+  &__row + &__row {
     border-top: 1px solid var(--line, rgba(128, 128, 128, 0.3));
   }
 

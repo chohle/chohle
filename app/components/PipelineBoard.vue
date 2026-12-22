@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { VueDraggable } from 'vue-draggable-plus'
 
-type Direction = 'sales' | 'procurement'
-type SalesStage = 'lead' | 'contacted' | 'proposal' | 'won'
-type ProcStage = 'need' | 'requested' | 'received' | 'accepted'
-type Stage = SalesStage | ProcStage
-type BudgetType = 'fixed' | 'hourly' | 'estimate'
+import {
+  boardStages,
+  type BoardStage as Stage,
+  type BudgetType,
+  type Direction
+} from '~~/shared/utils/projectStages'
 
 interface Project {
   id: number
@@ -33,8 +34,6 @@ interface PipelinePayload {
 
 const props = defineProps<{ direction: Direction }>()
 
-const SALES_STAGES: SalesStage[] = ['lead', 'contacted', 'proposal', 'won']
-const PROC_STAGES: ProcStage[] = ['need', 'requested', 'received', 'accepted']
 const DIR_TO_SLUG: Record<Direction, string> = { sales: 'sales', procurement: 'procurement' }
 
 const { t } = useI18n()
@@ -42,7 +41,7 @@ const toast = useToast()
 const route = useRoute()
 
 const direction = props.direction
-const STAGES: Stage[] = direction === 'procurement' ? PROC_STAGES : SALES_STAGES
+const STAGES = boardStages(direction)
 const finalStage: Stage = direction === 'procurement' ? 'accepted' : 'won'
 
 const { data, refresh } = await useFetch<PipelinePayload>('/api/projects', {
@@ -59,15 +58,15 @@ function syncBoard() {
 syncBoard()
 watch(() => data.value, syncBoard)
 
-const stageMeta: Record<Stage, { title: string; dot: string }> = {
-  lead: { title: t('pipeline.stage.lead'), dot: 'var(--ink-3)' },
-  contacted: { title: t('pipeline.stage.contacted'), dot: 'var(--ink-2)' },
-  proposal: { title: t('pipeline.stage.proposal'), dot: 'var(--ink)' },
-  won: { title: t('pipeline.stage.won'), dot: 'var(--ink)' },
-  need: { title: t('pipeline.stage.need'), dot: 'var(--ink-3)' },
-  requested: { title: t('pipeline.stage.requested'), dot: 'var(--ink-2)' },
-  received: { title: t('pipeline.stage.received'), dot: 'var(--ink)' },
-  accepted: { title: t('pipeline.stage.accepted'), dot: 'var(--ink)' }
+const stageTitle: Record<Stage, string> = {
+  lead: t('pipeline.stage.lead'),
+  contacted: t('pipeline.stage.contacted'),
+  proposal: t('pipeline.stage.proposal'),
+  won: t('pipeline.stage.won'),
+  need: t('pipeline.stage.need'),
+  requested: t('pipeline.stage.requested'),
+  received: t('pipeline.stage.received'),
+  accepted: t('pipeline.stage.accepted')
 }
 
 const totals = computed<Record<Stage, number>>(() => {
@@ -275,7 +274,7 @@ function dismissThenEditProject() {
   if (p) openEdit(p)
 }
 
-const stageOptions = computed(() => STAGES.map((s) => ({ value: s, label: stageMeta[s].title })))
+const stageOptions = computed(() => STAGES.map((s) => ({ value: s, label: stageTitle[s] })))
 
 const directionTabs = computed(() => [
   { label: t('pipeline.direction.sales'), to: '/sales' },
@@ -339,8 +338,8 @@ function goToDetail(p: Project) {
       <div v-for="s in STAGES" :key="s" class="page-pipeline__col">
         <header class="page-pipeline__col-head">
           <div class="page-pipeline__col-title">
-            <span class="page-pipeline__dot" :style="{ background: stageMeta[s].dot }" />
-            <span class="mono page-pipeline__col-name">{{ stageMeta[s].title }}</span>
+            <span class="page-pipeline__dot" :class="`page-pipeline__dot--${s}`" />
+            <span class="mono page-pipeline__col-name">{{ stageTitle[s] }}</span>
             <span class="mono page-pipeline__col-count">{{ board[s].length }}</span>
           </div>
           <span class="mono page-pipeline__col-total">CHF {{ chf(totals[s]) }}</span>

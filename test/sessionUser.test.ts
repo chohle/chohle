@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   requestUser,
   requireAdmin,
+  requireUser,
   requireDirectionAccess,
   salesOnly,
   sessionUserOf
@@ -29,6 +30,11 @@ describe('session helpers', () => {
     await expect(requireAdmin(admin)).resolves.toMatchObject({ id: 1 })
     await expect(requireAdmin(member)).rejects.toMatchObject({ statusCode: 403 })
     await expect(requireAdmin(eventFor())).rejects.toMatchObject({ statusCode: 403 })
+  })
+
+  it('hands back the signed-in user, admin or member', async () => {
+    await expect(requireUser(member)).resolves.toMatchObject({ id: 2 })
+    await expect(requireUser(eventFor())).rejects.toMatchObject({ statusCode: 401 })
   })
 
   it('passes a failed session check on', async () => {

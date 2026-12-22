@@ -78,6 +78,22 @@
     height: 8px;
     border-radius: 50%;
     flex-shrink: 0;
+
+    // The further along the stage, the darker the dot.
+    &--lead,
+    &--need {
+      background: var(--ink-3);
+    }
+    &--contacted,
+    &--requested {
+      background: var(--ink-2);
+    }
+    &--proposal,
+    &--won,
+    &--received,
+    &--accepted {
+      background: var(--ink);
+    }
   }
   &__col-name {
     font-size: 11px;

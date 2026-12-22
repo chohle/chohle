@@ -427,7 +427,8 @@
       "syncedWithNew": "Synced, {n} new message(s)",
       "syncedNothingNew": "Synced, nothing new",
       "syncFailed": "Sync failed",
-      "disconnectFailed": "Could not disconnect the mailbox"
+      "disconnectFailed": "Could not disconnect the mailbox",
+      "connectionLabelExample": "Work inbox"
     },
     "mcp": {
       "tab": "MCP access",
@@ -459,7 +460,10 @@
       "loadFailed": "Could not load the access tokens.",
       "retry": "Try again",
       "revokeFailed": "Could not revoke the token"
-    }
+    },
+    "tabAppearance": "Appearance",
+    "themeLight": "Light",
+    "themeDark": "Dark"
   },
   "dashboard": {
     "subtitle": "Your month at a glance.",

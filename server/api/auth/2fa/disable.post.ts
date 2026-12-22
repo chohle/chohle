@@ -3,9 +3,7 @@
 import { disableTwoFactor, twoFactorRequired } from '~~/server/utils/twoFactor'
 
 export default defineEventHandler(async (event) => {
-  await requireUserSession(event)
-  const me = requestUser(event)
-  if (!me) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+  const me = await requireUser(event)
   const { password } = await readObjectBody<{ password?: unknown }>(event)
   const db = useDb()
   if (twoFactorRequired(db)) {

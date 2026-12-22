@@ -54,7 +54,7 @@ const assistantEnabled = computed(() => !!useRuntimeConfig().public.assistantEna
 
 const allSections = computed<Section[]>(() => [
   {
-    label: 'Workspace',
+    label: t('nav.workspace'),
     items: [
       { label: t('nav.dashboard'), icon: 'i-lucide-layout-dashboard', to: '/' },
       { label: t('nav.customers'), icon: 'i-lucide-users', to: '/customers' },
@@ -80,7 +80,7 @@ const allSections = computed<Section[]>(() => [
     ]
   },
   {
-    label: 'Finance',
+    label: t('nav.finance'),
     items: [
       { label: t('nav.income'), icon: 'i-lucide-banknote', to: '/income' },
       { label: t('nav.expenses'), icon: 'i-lucide-receipt', to: '/expenses' },

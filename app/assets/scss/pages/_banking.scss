@@ -66,16 +66,6 @@
     flex-wrap: wrap;
     gap: 0.4rem;
   }
-  &__note {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.5rem 0.65rem;
-    border-radius: var(--radius, 8px);
-    background: color-mix(in oklab, var(--warning, #d97706) 12%, transparent);
-    color: var(--warning, #b45309);
-    font-size: 0.78rem;
-  }
 
   &__ini {
     margin-top: 0.25rem;
@@ -359,11 +349,5 @@
     margin-left: auto;
     font-size: 0.75rem;
     color: var(--ink-3);
-  }
-
-  // Was :deep(.ui-card) in the scoped block; this partial is global so the
-  // descendant selector reaches the card component's root directly.
-  .ui-card {
-    margin-bottom: 0.75rem;
   }
 }

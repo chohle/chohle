@@ -1,16 +1,5 @@
 <script setup lang="ts">
-type Direction = 'sales' | 'procurement'
-type Stage =
-  | 'lead'
-  | 'contacted'
-  | 'proposal'
-  | 'won'
-  | 'active'
-  | 'completed'
-  | 'need'
-  | 'requested'
-  | 'received'
-  | 'accepted'
+import { lifecycleStages, type Direction, type Stage } from '~~/shared/utils/projectStages'
 
 interface ProjectDetail {
   id: number
@@ -48,10 +37,6 @@ interface ProjectEmail {
 const props = defineProps<{ direction: Direction; id: string }>()
 
 const DIR_TO_SLUG: Record<Direction, string> = { sales: 'sales', procurement: 'procurement' }
-// Detail page exposes the full lifecycle so the user can move a project into
-// 'active' (work in flight) or 'completed' (archived) after winning it.
-const SALES_STAGES: Stage[] = ['lead', 'contacted', 'proposal', 'won', 'active', 'completed']
-const PROC_STAGES: Stage[] = ['need', 'requested', 'received', 'accepted']
 
 const { t } = useI18n()
 const toast = useToast()
@@ -211,7 +196,8 @@ const STAGE_LABEL = computed<Record<Stage, string>>(() => ({
 
 const stageOptions = computed(() => {
   if (!project.value) return []
-  const stages = project.value.direction === 'procurement' ? PROC_STAGES : SALES_STAGES
+  // The whole lifecycle, so a won project can be moved on to active and completed.
+  const stages = lifecycleStages(project.value.direction)
   return stages.map((s) => ({ value: s, label: STAGE_LABEL.value[s] }))
 })
 
@@ -802,28 +788,7 @@ const headerCrumb = computed(() => {
             <UInput v-model="composer.subject" class="w-full" />
           </UFormField>
           <UFormField :label="$t('pipeline.detail.message')">
-            <ClientOnly>
-              <UEditor
-                v-model="composer.body_html"
-                content-type="html"
-                :extensions="emailEditorExtensions"
-                :handlers="emailEditorHandlers"
-                class="email-editor email-editor--tall"
-              >
-                <template #default="{ editor }">
-                  <UEditorToolbar
-                    :editor="editor"
-                    :items="emailEditorItems"
-                    class="email-editor__toolbar flex-wrap"
-                  >
-                    <template #link><EditorLinkPopover :editor="editor" /></template>
-                  </UEditorToolbar>
-                </template>
-              </UEditor>
-              <template #fallback>
-                <div class="email-editor email-editor--tall email-editor--fallback" />
-              </template>
-            </ClientOnly>
+            <RichTextEditor v-model="composer.body_html" />
           </UFormField>
           <UFormField v-if="signatures.length" :label="$t('settings.signatures.tab')">
             <USelect v-model="composer.signature_id" :items="signatureItems" class="w-full" />

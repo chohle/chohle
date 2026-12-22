@@ -1,15 +1,9 @@
-type Stage =
-  | 'lead'
-  | 'contacted'
-  | 'proposal'
-  | 'won'
-  | 'active'
-  | 'completed'
-  | 'need'
-  | 'requested'
-  | 'received'
-  | 'accepted'
-type BudgetType = 'fixed' | 'hourly' | 'estimate'
+import {
+  BUDGET_TYPES,
+  lifecycleStages,
+  type BudgetType,
+  type Stage
+} from '~~/shared/utils/projectStages'
 
 interface Body {
   name?: string
@@ -22,26 +16,6 @@ interface Body {
   notes?: string | null
   email?: string | null
   phone?: string | null
-}
-
-const SALES_STAGES: ReadonlySet<Stage> = new Set<Stage>([
-  'lead',
-  'contacted',
-  'proposal',
-  'won',
-  'active',
-  'completed'
-])
-const PROC_STAGES: ReadonlySet<Stage> = new Set<Stage>([
-  'need',
-  'requested',
-  'received',
-  'accepted'
-])
-const BUDGET_TYPES: ReadonlySet<BudgetType> = new Set<BudgetType>(['fixed', 'hourly', 'estimate'])
-
-function stagesFor(direction: 'sales' | 'procurement') {
-  return direction === 'procurement' ? PROC_STAGES : SALES_STAGES
 }
 
 export default defineEventHandler(async (event) => {
@@ -60,8 +34,9 @@ export default defineEventHandler(async (event) => {
   const name = body.name?.trim()
   // Stages are direction-specific. Reject a procurement stage on a sales
   // project (and vice versa) instead of silently mixing them.
-  const allowed = stagesFor(existing.direction)
-  const stage: Stage | undefined = body.stage && allowed.has(body.stage) ? body.stage : undefined
+  const allowed = lifecycleStages(existing.direction)
+  const stage: Stage | undefined =
+    body.stage && allowed.includes(body.stage) ? body.stage : undefined
   if (body.stage && !stage) {
     throw createError({
       statusCode: 400,
@@ -71,7 +46,7 @@ export default defineEventHandler(async (event) => {
   const label = body.label?.trim()
   const budgetRappen = body.budget != null ? Math.round(body.budget * 100) : undefined
   const budgetType: BudgetType | undefined =
-    body.budget_type && BUDGET_TYPES.has(body.budget_type) ? body.budget_type : undefined
+    body.budget_type && BUDGET_TYPES.includes(body.budget_type) ? body.budget_type : undefined
   const dueDate =
     body.due_date === null
       ? null

@@ -3,9 +3,7 @@ import { secretIsAvailable } from '~~/server/utils/secrets'
 import { recoveryCodesLeft, twoFactorEnabled, twoFactorRequired } from '~~/server/utils/twoFactor'
 
 export default defineEventHandler(async (event) => {
-  await requireUserSession(event)
-  const me = requestUser(event)
-  if (!me) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+  const me = await requireUser(event)
   const db = useDb()
   return {
     enabled: twoFactorEnabled(db, me.id),

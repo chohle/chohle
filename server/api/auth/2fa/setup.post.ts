@@ -6,9 +6,7 @@ import { otpauthUri } from '~~/server/utils/totp'
 import { beginTwoFactor } from '~~/server/utils/twoFactor'
 
 export default defineEventHandler(async (event) => {
-  await requireUserSession(event)
-  const me = requestUser(event)
-  if (!me) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+  const me = await requireUser(event)
   if (!secretIsAvailable()) {
     throw createError({ statusCode: 409, statusMessage: 'Set CHOHLE_SECRET to use two-factor' })
   }

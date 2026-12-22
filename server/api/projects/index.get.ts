@@ -1,11 +1,4 @@
-type Direction = 'sales' | 'procurement'
-type SalesStage = 'lead' | 'contacted' | 'proposal' | 'won'
-type ProcStage = 'need' | 'requested' | 'received' | 'accepted'
-// `active` and `completed` are valid sales stages but don't appear as
-// kanban columns. They're surfaced via dedicated views (and tracked here
-// only via the type, not via the SALES_STAGES list below).
-type PostSales = 'active' | 'completed'
-type Stage = SalesStage | ProcStage | PostSales
+import { boardStages, type Direction, type Stage } from '~~/shared/utils/projectStages'
 
 interface ProjectRow {
   id: number
@@ -25,15 +18,13 @@ interface ProjectRow {
   position: number
 }
 
-const SALES_STAGES: SalesStage[] = ['lead', 'contacted', 'proposal', 'won']
-const PROC_STAGES: ProcStage[] = ['need', 'requested', 'received', 'accepted']
-
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
   const q = getQuery(event).direction
   const direction: Direction = q === 'procurement' ? 'procurement' : 'sales'
   requireDirectionAccess(event, direction)
-  const stageList: Stage[] = direction === 'procurement' ? PROC_STAGES : SALES_STAGES
+  // Board columns only: 'active' and 'completed' projects have their own views.
+  const stageList = boardStages(direction)
 
   const db = useDb()
   const rows = db

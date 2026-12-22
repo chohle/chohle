@@ -75,13 +75,6 @@
     }
   }
 
-  &__inv-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: 14px;
-  }
-
   // Clickable rows - the projects and invoices tables both navigate on click,
   // so the hover highlight should read as interactive (pointer), not like
   // hovering plain text.

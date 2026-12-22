@@ -427,7 +427,8 @@
       "syncedWithNew": "Synchronisiert, {n} neue Nachricht(en)",
       "syncedNothingNew": "Synchronisiert, nichts Neues",
       "syncFailed": "Synchronisation fehlgeschlagen",
-      "disconnectFailed": "Mailbox konnte nicht getrennt werden"
+      "disconnectFailed": "Mailbox konnte nicht getrennt werden",
+      "connectionLabelExample": "Geschäftspostfach"
     },
     "mcp": {
       "tab": "MCP-Zugriff",
@@ -459,7 +460,10 @@
       "loadFailed": "Die Zugriffstoken konnten nicht geladen werden.",
       "retry": "Erneut versuchen",
       "revokeFailed": "Token konnte nicht widerrufen werden"
-    }
+    },
+    "tabAppearance": "Darstellung",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel"
   },
   "dashboard": {
     "subtitle": "Dein Monat auf einen Blick.",

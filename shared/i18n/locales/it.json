@@ -427,7 +427,8 @@
       "syncedWithNew": "Sincronizzato, {n} nuovo/i messaggio/i",
       "syncedNothingNew": "Sincronizzato, niente di nuovo",
       "syncFailed": "Sincronizzazione fallita",
-      "disconnectFailed": "Impossibile scollegare la mailbox"
+      "disconnectFailed": "Impossibile scollegare la mailbox",
+      "connectionLabelExample": "Casella di lavoro"
     },
     "mcp": {
       "tab": "Accesso MCP",
@@ -459,7 +460,10 @@
       "loadFailed": "Impossibile caricare i token di accesso.",
       "retry": "Riprova",
       "revokeFailed": "Impossibile revocare il token"
-    }
+    },
+    "tabAppearance": "Aspetto",
+    "themeLight": "Chiaro",
+    "themeDark": "Scuro"
   },
   "dashboard": {
     "subtitle": "Il tuo mese in sintesi.",
