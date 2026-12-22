@@ -188,6 +188,9 @@ export function updateUser(
       db.prepare("UPDATE users SET status = 'disabled' WHERE id = ?").run(id)
       db.prepare('DELETE FROM user_sessions WHERE user_id = ?').run(id)
       db.prepare('DELETE FROM user_invites WHERE user_id = ?').run(id)
+      // Also the tie to a Google or Microsoft account: enabled again, the
+      // account is tied to whoever signs in with its address first (sso.ts).
+      db.prepare('DELETE FROM user_identities WHERE user_id = ?').run(id)
     } else if (change.disabled === false && user.status === 'disabled') {
       // Back to where the account was: usable if it ever had a password.
       db.prepare(

@@ -359,13 +359,11 @@ export function resolveSsoUser(
       }
       if (!user) throw new SsoError('noAccount', `No account for ${identity.email}`)
       if (user.status === 'disabled') throw new SsoError('disabled', 'The account is disabled')
-      // One provider account per chohle account: a second one with the same
-      // address would otherwise be let in silently.
-      if (
-        db
-          .prepare('SELECT 1 FROM user_identities WHERE user_id = ? AND provider = ?')
-          .get(user.id, provider)
-      ) {
+      // One provider account per chohle account. An address can change
+      // hands; whoever holds it later, at this provider or another, must not
+      // get into an account that someone else already signs in to. An admin
+      // lifts the tie by disabling and enabling the account (updateUser).
+      if (db.prepare('SELECT 1 FROM user_identities WHERE user_id = ?').get(user.id)) {
         throw new SsoError('failed', 'The account is tied to another provider account')
       }
       db.prepare('INSERT INTO user_identities (user_id, provider, subject) VALUES (?, ?, ?)').run(

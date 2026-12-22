@@ -49,7 +49,13 @@ nobody:
 After the first sign-in the account is tied to that provider account, not to
 the address: a changed address at the provider still signs in to the same
 account, and another provider account that later carries the old address does
-not.
+not. An account is tied to one provider account only, so someone who signed in
+with Google cannot add Microsoft later.
+
+To let a person sign in with a different provider account (a new Google
+account, or Microsoft instead of Google), an admin disables their account under
+**Settings > Team** and enables it again. That lifts the tie; the next sign-in
+with the account's address makes a new one.
 
 ## Good to know
 

@@ -171,4 +171,3 @@ their own account.
 - The app does not start in production while an admin still has the old
   default password `change-me`; the log names the command that fixes it. Coming
   from an older version, read [Upgrading](../UPGRADING.md).
-- Sign-in with Google or Microsoft is not part of this yet.

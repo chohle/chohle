@@ -687,7 +687,9 @@
       "google": "Mit Google anmelden",
       "microsoft": "Mit Microsoft anmelden",
       "failed": "Die Anmeldung hat nicht geklappt. Versuche es noch einmal.",
-      "noAccount": "Für diese Adresse gibt es kein Konto. Bitte einen Admin, dich einzuladen.",
+      "noAccount": "Für diese Adresse gibt es kein Konto. Bitte einen Admin um eines.",
+      "loadFailed": "Die Anmeldeoptionen konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
       "disabled": "Dieses Konto kann sich nicht anmelden. Wende dich an einen Admin."
     }
   },

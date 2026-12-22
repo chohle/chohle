@@ -1,3 +1,4 @@
+import { updateUser } from '../server/utils/users'
 import Database from 'better-sqlite3'
 import { createSign, generateKeyPairSync } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -279,8 +280,21 @@ describe('finding the account', () => {
     expect(() => resolveSsoUser(db, 'google', { ...anna, subject: 'g-999' }, [])).toThrow(
       /another provider account/
     )
-    // Her Microsoft account is a separate tie to the same user.
-    expect(resolveSsoUser(db, 'microsoft', { ...anna, subject: 'ms-1' }, [])).toMatchObject({ id })
+    // Nor is an account at the other provider with that address.
+    expect(() => resolveSsoUser(db, 'microsoft', { ...anna, subject: 'ms-1' }, [])).toThrow(
+      /another provider account/
+    )
+  })
+
+  it('lets an admin lift the tie by disabling and enabling the account', () => {
+    const id = invite('anna@firma.ch')
+    resolveSsoUser(db, 'google', anna, [])
+    updateUser(db, id, { disabled: true })
+    updateUser(db, id, { disabled: false })
+    const next = { ...anna, subject: 'g-999' }
+    expect(resolveSsoUser(db, 'google', next, [])).toMatchObject({ id, status: 'active' })
+    // The old provider account is the stranger now.
+    expect(() => resolveSsoUser(db, 'google', anna, [])).toThrow(/another provider account/)
   })
 
   it('lets people of an allowed domain join as members, in company mode only', () => {

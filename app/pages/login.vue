@@ -5,10 +5,13 @@ const { t } = useI18n()
 const { fetch: refreshSession } = useUserSession()
 const route = useRoute()
 // Sign-in with Google or Microsoft, where the server is set up for it.
-const { data: sso } = await useFetch<{ providers: Array<'google' | 'microsoft'> }>(
-  '/api/auth/sso',
-  { default: () => ({ providers: [] }) }
-)
+const {
+  data: sso,
+  error: ssoError,
+  refresh: retrySso
+} = await useFetch<{ providers: Array<'google' | 'microsoft'> }>('/api/auth/sso', {
+  default: () => ({ providers: [] })
+})
 // The provider said yes and the account wants its two-factor code as well.
 const ssoCode = ref(route.query.sso === 'code')
 useTweaks()
@@ -151,7 +154,13 @@ async function onSubmit() {
         </button>
       </UForm>
 
-      <div v-if="sso.providers.length && !ssoCode" class="page-login__sso">
+      <div v-if="ssoError && !ssoCode" class="page-login__sso">
+        <span class="page-login__or mono">{{ $t('login.sso.loadFailed') }}</span>
+        <button class="ed-btn page-login__provider" type="button" @click="retrySso()">
+          {{ $t('login.sso.retry') }}
+        </button>
+      </div>
+      <div v-else-if="sso.providers.length && !ssoCode" class="page-login__sso">
         <span class="page-login__or mono">{{ $t('login.sso.or') }}</span>
         <a
           v-for="p in sso.providers"

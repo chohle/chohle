@@ -687,7 +687,9 @@
       "google": "Accedi con Google",
       "microsoft": "Accedi con Microsoft",
       "failed": "L'accesso non è riuscito. Riprova.",
-      "noAccount": "Non esiste un account per questo indirizzo. Chiedi a un admin di invitarti.",
+      "noAccount": "Non esiste un account per questo indirizzo. Chiedine uno a un admin.",
+      "loadFailed": "Impossibile caricare le opzioni di accesso.",
+      "retry": "Riprova",
       "disabled": "Questo account non può accedere. Rivolgiti a un admin."
     }
   },

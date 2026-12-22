@@ -687,7 +687,9 @@
       "google": "Se connecter avec Google",
       "microsoft": "Se connecter avec Microsoft",
       "failed": "La connexion n'a pas fonctionné. Réessayez.",
-      "noAccount": "Il n'y a pas de compte pour cette adresse. Demandez à un admin de vous inviter.",
+      "noAccount": "Il n'y a pas de compte pour cette adresse. Demandez-en un à un admin.",
+      "loadFailed": "Les options de connexion n'ont pas pu être chargées.",
+      "retry": "Réessayer",
       "disabled": "Ce compte ne peut pas se connecter. Adressez-vous à un admin."
     }
   },
