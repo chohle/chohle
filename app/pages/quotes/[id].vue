@@ -50,6 +50,7 @@ const { data, error, refresh } = await useFetch<{
   references: RefRow[]
   project: ProjectMini | null
   convertedInvoice: { id: number; number: string } | null
+  createdBy: string
 }>(`/api/quotes/${id}`)
 useFound(data, error)
 // Snapshot only for one-shot script reads (customerId, header form).
@@ -538,6 +539,9 @@ const isExpired = computed(
         </button>
       </template>
     </UiPageHead>
+    <p v-if="data?.createdBy" class="record-creator">
+      {{ $t('common.createdBy', { name: data.createdBy }) }}
+    </p>
 
     <div v-if="convertedInvoice" class="converted-banner">
       <UIcon name="i-lucide-arrow-right-circle" class="size-4" />

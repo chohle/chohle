@@ -40,6 +40,7 @@ const { data, error } = await useFetch<{
   invoice: InvoiceRow
   items: ItemRow[]
   project: ProjectMini | null
+  createdBy: string
 }>(`/api/invoices/${id}`)
 useFound(data, error)
 const inv = data.value!.invoice
@@ -303,6 +304,9 @@ const sendPreview = ref(false)
         </button>
       </template>
     </UiPageHead>
+    <p v-if="data?.createdBy" class="record-creator">
+      {{ $t('common.createdBy', { name: data.createdBy }) }}
+    </p>
 
     <div class="progress">
       <div

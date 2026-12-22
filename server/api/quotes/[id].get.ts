@@ -1,5 +1,6 @@
 // Single quote + its items + rolled totals + (if linked) the project
 // shell for the "From project X" backlink in the editor.
+import { creatorName } from '~~/server/utils/audit'
 
 interface ItemRow {
   quantity: number
@@ -59,5 +60,6 @@ export default defineEventHandler(async (event) => {
     vat
   )
 
-  return { quote, items, references, totals, project, convertedInvoice }
+  const createdBy = creatorName(db, (quote as { created_by?: unknown }).created_by)
+  return { quote, items, references, totals, project, convertedInvoice, createdBy }
 })

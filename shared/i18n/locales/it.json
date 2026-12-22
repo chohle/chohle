@@ -78,7 +78,8 @@
     "banking": "Riconciliazione bancaria",
     "assistant": "Assistente",
     "assistantSection": "IA",
-    "taxExport": "Esportazione fiscale"
+    "taxExport": "Esportazione fiscale",
+    "history": "Cronologia"
   },
   "demo": {
     "notice": "Demo. Le tue modifiche restano private nel tuo browser e si azzerano dopo inattività.",
@@ -804,7 +805,8 @@
     "optional": "Facoltativo",
     "retry": "Riprova",
     "loadErrorTitle": "Caricamento non riuscito",
-    "loadErrorText": "Si è verificato un errore durante il caricamento. Riprova."
+    "loadErrorText": "Si è verificato un errore durante il caricamento. Riprova.",
+    "createdBy": "Creato da {name}"
   },
   "triage": {
     "title": "Triage",
@@ -1096,5 +1098,47 @@
     "endedOthers": "Disconnesso ovunque altrove",
     "failed": "Non ha funzionato.",
     "loadFailed": "Impossibile caricare l'elenco dei dispositivi."
+  },
+  "audit": {
+    "subtitle": "Chi ha fatto cosa, e da dove. Conservato per due anni.",
+    "search": "Cerca nome, azione, indirizzo",
+    "everyone": "Tutti",
+    "refusedOnly": "Solo tentativi rifiutati",
+    "emptyTitle": "Ancora niente",
+    "emptyText": "Modifiche, accessi e tentativi rifiutati appariranno qui.",
+    "colWhen": "Quando",
+    "colWho": "Chi",
+    "colWhat": "Cosa",
+    "colWhere": "Voce",
+    "colFrom": "Da",
+    "refused": "rifiutato ({status})",
+    "more": "Mostra voci più vecchie",
+    "verb": {
+      "POST": "Aggiunto",
+      "PUT": "Modificato",
+      "PATCH": "Modificato",
+      "DELETE": "Eliminato"
+    },
+    "area": {
+      "account": "Account",
+      "profile": "Profilo aziendale"
+    },
+    "event": {
+      "auth_login": "Accesso effettuato",
+      "auth_login_failed": "Accesso fallito: nome o password errati",
+      "auth_login_failed_code": "Accesso fallito: codice a due fattori errato",
+      "logout": "Disconnesso",
+      "mcp_write": "L'assistente ha scritto tramite MCP",
+      "cli_admin_create": "Admin creato dalla riga di comando",
+      "cli_admin_reset": "Account reimpostato dalla riga di comando",
+      "cli_backup_restore": "Backup ripristinato dalla riga di comando",
+      "sessions_ended": "Disconnesso ovunque altrove",
+      "session_ended": "Altro dispositivo disconnesso",
+      "password_changed": "Password modificata",
+      "two_factor_on": "Accesso a due fattori attivato",
+      "two_factor_off": "Accesso a due fattori disattivato",
+      "invite_accepted": "Invito o link per la password utilizzato"
+    },
+    "incomplete": "non completato ({status})"
   }
 }

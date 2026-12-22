@@ -1,6 +1,7 @@
 // The last step of every way of signing in: open a session row, seal its
 // secret into the cookie, and tell the account owner when the device is new.
 import type { H3Event } from 'h3'
+import { tryRecordAudit } from './audit'
 import { clientAddress } from './clientAddress'
 import { sessionUserOf } from './sessionUser'
 import { passwordVersion } from './sessionVersion'
@@ -23,6 +24,13 @@ export async function signIn(
   const ip = clientAddress(event) || 'unknown'
   const session = startSession(db, user.id, { ip, userAgent: getHeader(event, 'user-agent') })
   db.prepare("UPDATE users SET last_login_at = datetime('now') WHERE id = ?").run(user.id)
+  tryRecordAudit(db, {
+    userId: user.id,
+    actor: user.username,
+    action: 'auth.login',
+    target: session.device,
+    ip
+  })
   await setUserSession(event, {
     user: sessionUserOf(user),
     pwv: passwordVersion(user.password_hash),

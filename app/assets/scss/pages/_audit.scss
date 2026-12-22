@@ -1,0 +1,39 @@
+.page-audit {
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  &__check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+  }
+
+  &__when {
+    white-space: nowrap;
+  }
+
+  &__area {
+    margin-right: 0.4rem;
+    font-weight: 600;
+  }
+
+  &__status {
+    margin-left: 0.4rem;
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+
+  &__refused td {
+    color: var(--ink-3);
+  }
+
+  &__more {
+    margin-top: 0.75rem;
+  }
+}

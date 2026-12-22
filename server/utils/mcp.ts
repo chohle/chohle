@@ -15,6 +15,7 @@
 import type { Database } from 'better-sqlite3'
 import pkg from '../../package.json'
 import { commitWithAudit } from './assistant/audit'
+import { tryRecordAudit } from './audit'
 import { buildProposal, PROPOSE_TOOLS, READ_TOOLS, runReadTool } from './assistant/tools'
 import type { ApiToken } from './apiTokens'
 
@@ -178,7 +179,10 @@ function callTool(db: Database, token: ApiToken, params: unknown) {
     const invalid = schemaViolation(tool.parameters as Schema, args)
     if (invalid) return text(`Invalid arguments: ${invalid}`, true)
     const proposal = buildProposal(tool.name, args)
-    return text(commitWithAudit(db, [proposal.action], `mcp:${token.name}`))
+    const result = commitWithAudit(db, [proposal.action], `mcp:${token.name}`)
+    // Not a request under /api, so the audit middleware does not see it.
+    tryRecordAudit(db, { actor: `mcp:${token.name}`, action: 'mcp.write', target: name })
+    return text(result)
   } catch (err) {
     // A tool error is an answer for the model to act on, not a protocol error.
     return text(errorText(err), true)

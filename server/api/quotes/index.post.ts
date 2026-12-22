@@ -2,6 +2,8 @@
 // quotes commonly start as a one-off proposal to a customer before a
 // project even exists, so project_id is optional. Customer is required;
 // the rest is filled in by the editor.
+import { stampCreator } from '~~/server/utils/audit'
+import { requestUser } from '~~/server/utils/sessionUser'
 
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
@@ -43,6 +45,7 @@ export default defineEventHandler(async (event) => {
        VALUES (?, ?, ?, ?, ?, ?)`
     )
     .run(customerId, projectId, '', '', issue, validUntil)
+  stampCreator(db, 'quotes', lastInsertRowid, requestUser(event)?.id)
 
   return { id: lastInsertRowid }
 })

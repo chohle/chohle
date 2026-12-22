@@ -34,6 +34,19 @@ export function hashPassword(password) {
  * Create the admin, or with `reset` bring an existing account back. Returns
  * what happened, for the message.
  */
+/** Leave a line in the admin's history, where the database already has one. */
+function record(db, action, target) {
+  if (
+    !db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'audit_log'").get()
+  ) {
+    return
+  }
+  db.prepare("INSERT INTO audit_log (actor, action, target) VALUES ('command line', ?, ?)").run(
+    action,
+    String(target).slice(0, 300)
+  )
+}
+
 export function createAdmin(db, { username, passwordHash, reset = false }) {
   const name = String(username ?? '').trim()
   if (!name || name.length > 200 || /\s/.test(name)) {
@@ -57,6 +70,7 @@ export function createAdmin(db, { username, passwordHash, reset = false }) {
       db.prepare(
         "INSERT INTO users (username, name, password_hash, role, status) VALUES (?, ?, ?, 'admin', 'active')"
       ).run(name, name, passwordHash)
+      record(db, 'cli.admin-create', name)
       return 'created'
     }
     // Everything that could keep the owner out goes: a lost password, a
@@ -77,6 +91,7 @@ export function createAdmin(db, { username, passwordHash, reset = false }) {
     ) {
       db.prepare('DELETE FROM user_sessions WHERE user_id = ?').run(existing.id)
     }
+    record(db, 'cli.admin-reset', name)
     return 'reset'
   })()
 }
@@ -264,6 +279,13 @@ async function main(argv) {
       if (answer.trim() !== 'yes') throw new CommandError('Cancelled. Nothing was changed.')
     }
     const { replaced } = restoreBackup({ ...where, name: username })
+    // Into the restored database: its history should say it was put back.
+    const restored = new Database(where.database)
+    try {
+      record(restored, 'cli.backup-restore', username)
+    } finally {
+      restored.close()
+    }
     console.log(
       `Restored ${username}.` +
         (replaced ? ` The database it replaced is kept as ${replaced}.` : '') +

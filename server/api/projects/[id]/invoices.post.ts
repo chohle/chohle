@@ -1,6 +1,8 @@
 // Create an invoice scoped to a project. Pulls the customer from the project,
 // sets a sensible due date based on the customer's payment term, and stamps
 // the new invoice with project_id so the link is preserved.
+import { stampCreator } from '~~/server/utils/audit'
+import { requestUser } from '~~/server/utils/sessionUser'
 
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
@@ -44,6 +46,7 @@ export default defineEventHandler(async (event) => {
       'INSERT INTO invoices (customer_id, project_id, number, title, issue_date, due_date) VALUES (?, ?, ?, ?, ?, ?)'
     )
     .run(project.customer_id, project.id, '', title, issue, due)
+  stampCreator(db, 'invoices', lastInsertRowid, requestUser(event)?.id)
 
   return { id: lastInsertRowid }
 })
