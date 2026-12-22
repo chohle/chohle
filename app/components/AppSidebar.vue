@@ -181,7 +181,7 @@ const userMenu = computed<DropdownMenuItem[][]>(() => [
               <span class="user-name">{{ username }}</span>
               <span v-if="userEmail" class="user-email mono">{{ userEmail }}</span>
             </span>
-            <UIcon name="i-lucide-chevron-up" class="user-icon" />
+            <UIcon name="i-lucide-chevron-down" class="user-icon" />
           </button>
         </UTooltip>
       </UDropdownMenu>
