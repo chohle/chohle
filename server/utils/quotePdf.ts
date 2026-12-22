@@ -286,7 +286,7 @@ export async function generateQuotePdf(id: number): Promise<Buffer> {
   const totalRow = (label: string, value: string, bold = false) => {
     pdf.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(9)
     pdf.text(label, 330, y, { width: 130, align: 'left', lineBreak: false })
-    pdf.text(`CHF ${value}`, 460, y, { width: 85, align: 'right', lineBreak: false })
+    pdf.text(value, 460, y, { width: 85, align: 'right', lineBreak: false })
     y += 16
   }
   if (vat) totalRow(L.sumInChf, chf(totals.nettoRappen))
