@@ -78,7 +78,7 @@ const userMenu = computed<DropdownMenuItem[][]>(() => [
 
     <nav class="nav">
       <div v-for="s in sections" :key="s.key" class="nav-section">
-        <div v-if="!s.plain" class="nav-label eyebrow">— {{ s.label }}</div>
+        <div class="nav-label eyebrow">— {{ s.label }}</div>
         <template v-for="i in s.items" :key="(i as Group).label || (i as Item).to">
           <!-- Group (collapsible parent) -->
           <template v-if="isGroup(i)">

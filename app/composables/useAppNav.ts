@@ -21,8 +21,6 @@ export type NavEntry = NavItem | NavGroup
 export interface NavSection {
   key: string
   label: string
-  /** Shown without a heading in the sidebar. */
-  plain?: boolean
   /** On a phone, part of the last tab ("More") instead of a tab of its own. */
   more?: boolean
   icon: string
@@ -48,7 +46,6 @@ export function useAppNav() {
     {
       key: 'overview',
       label: t('nav.overview'),
-      plain: true,
       icon: 'i-lucide-layout-dashboard',
       items: [
         { label: t('nav.dashboard'), icon: 'i-lucide-layout-dashboard', to: '/' },
@@ -103,18 +100,11 @@ export function useAppNav() {
     {
       key: 'catalog',
       label: t('nav.catalog'),
-      plain: true,
       more: true,
       icon: 'i-lucide-library',
       items: [
-        {
-          label: t('nav.catalog'),
-          icon: 'i-lucide-library',
-          children: [
-            { label: t('nav.articles'), icon: 'i-lucide-package', to: '/articles' },
-            { label: t('nav.categories'), icon: 'i-lucide-tags', to: '/categories' }
-          ]
-        }
+        { label: t('nav.articles'), icon: 'i-lucide-package', to: '/articles' },
+        { label: t('nav.categories'), icon: 'i-lucide-tags', to: '/categories' }
       ]
     },
     // The assistant is its own section, shown only when enabled for this instance.
