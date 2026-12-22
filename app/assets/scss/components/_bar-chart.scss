@@ -1,17 +1,136 @@
 .bar-chart {
   width: 100%;
+  margin: 0;
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ink);
+
+    &--muted {
+      background: var(--ink-3);
+    }
+  }
+
+  &__plot {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    border-bottom: 1px solid var(--border-strong);
+
+    // Three quiet rules at a quarter, half and three quarters of the tallest bar.
+    background-image: linear-gradient(var(--border) 1px, transparent 1px);
+    background-size: 100% 25%;
+  }
+
+  &__col {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    height: 100%;
+    padding: 0 16%;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &.is-active {
+      background: color-mix(in srgb, var(--ink) 5%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--ink);
+      outline-offset: -1px;
+    }
+  }
+
+  &__bar {
+    flex: 1;
+    min-height: 2px;
+    background: var(--ink);
+
+    &--muted {
+      background: var(--ink-3);
+    }
+
+    &.is-empty {
+      min-height: 0;
+    }
+  }
+
+  // Stands beside its column (--col is the column's index), so the bars it
+  // describes stay in view.
+  &__tip {
+    position: absolute;
+    z-index: 2;
+    top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 8%);
+    font-size: 12px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    pointer-events: none;
+
+    &--after {
+      left: calc((var(--col) + 1) * 100% / var(--n) + 6px);
+    }
+    &--before {
+      right: calc((var(--n) - var(--col)) * 100% / var(--n) + 6px);
+    }
+  }
+
+  &__tip-title {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  &__tip-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    b {
+      margin-left: auto;
+      padding-left: 14px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+  }
 
   &__labels {
     display: grid;
-    grid-template-columns: repeat(var(--n, 6), 1fr);
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
     margin-top: 8px;
   }
 
   &__lbl {
+    overflow: hidden;
     font-size: 10px;
     color: var(--ink-3);
     text-align: center;
     letter-spacing: 0.1em;
     text-transform: uppercase;
+
+    &.is-active {
+      color: var(--ink);
+    }
+  }
+
+  @media (max-width: 700px) {
+    &__col {
+      padding: 0 10%;
+    }
+    &__lbl {
+      font-size: 9px;
+      letter-spacing: 0;
+    }
   }
 }

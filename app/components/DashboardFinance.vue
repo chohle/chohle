@@ -16,9 +16,16 @@ interface Summary {
     pay_date: string
     reason: string | null
   }[]
+  half: Breakdown
 }
 
-interface YearSummary {
+// Expenses per category and what each income source paid, over several months.
+interface Breakdown {
+  byCategory: { name: string; total: number }[]
+  recurring: { company: string; total: number; payments: number }[]
+}
+
+interface YearSummary extends Breakdown {
   year: number
   months: { ym: string; income: number; expenses: number; net: number }[]
   totals: { income: number; expenses: number; net: number }
@@ -26,9 +33,19 @@ interface YearSummary {
 
 const { t, locale } = useI18n()
 const { user } = useUserSession()
-const username = computed(() => user.value?.username ?? 'there')
+const username = computed(() => user.value?.username ?? '')
+
+// One period for the whole page: a month, the six months up to it, or its year.
+type Range = 'month' | 'half' | 'year'
+const range = ref<Range>('month')
 const month = ref(new Date().toISOString().slice(0, 7))
-const year = ref(new Date().getFullYear())
+const year = computed(() => Number(month.value.slice(0, 4)))
+const ranges = computed(() => [
+  { value: 'month', label: t('dashboard.rangeMonth') },
+  { value: 'half', label: t('dashboard.rangeHalf') },
+  { value: 'year', label: t('dashboard.rangeYear') }
+])
+
 const {
   data,
   error: summaryError,
@@ -46,9 +63,36 @@ function reloadAll() {
   refreshYear()
 }
 
+const monthDate = (ym: string) => new Date(`${ym}-01`)
+const monthName = (ym: string, month: 'short' | 'long', withYear = true) =>
+  monthDate(ym).toLocaleDateString(locale.value, { month, year: withYear ? 'numeric' : undefined })
+
+// The months a longer period is made of; empty while a single month shows.
+const months = computed(() => {
+  if (range.value === 'half') return (data.value?.trend ?? []).map((m) => ({ ym: m.month, ...m }))
+  if (range.value === 'year') return yearData.value?.months ?? []
+  return []
+})
+const totals = computed(() => {
+  const income = months.value.reduce((sum, m) => sum + m.income, 0)
+  const expenses = months.value.reduce((sum, m) => sum + m.expenses, 0)
+  // Months without any booking (the rest of a running year) do not pull the
+  // average down.
+  const booked = months.value.filter((m) => m.income || m.expenses).length
+  return { income, expenses, net: income - expenses, average: (income - expenses) / (booked || 1) }
+})
+
+const periodLabel = computed(() => {
+  if (range.value === 'year') return String(year.value)
+  const first = months.value[0]?.ym
+  if (range.value === 'month' || !first) return monthName(month.value, 'long')
+  const sameYear = first.slice(0, 4) === month.value.slice(0, 4)
+  return `${monthName(first, 'short', !sameYear)} – ${monthName(month.value, 'short')}`
+})
+
 const prevMonth = computed(() => {
-  const t = data.value?.trend ?? []
-  return t[t.length - 2]
+  const trend = data.value?.trend ?? []
+  return trend[trend.length - 2]
 })
 function pctDelta(current: number, previous?: number) {
   if (previous == null || previous === 0) return null
@@ -56,7 +100,7 @@ function pctDelta(current: number, previous?: number) {
 }
 function deltaText(d: number | null) {
   if (d == null) return ''
-  return `${d >= 0 ? '+' : ''}${d}% vs last month`
+  return t('dashboard.vsLastMonth', { delta: `${d >= 0 ? '+' : ''}${d}%` })
 }
 const incomeDelta = computed(() => pctDelta(data.value?.income ?? 0, prevMonth.value?.income))
 const expensesDelta = computed(() => pctDelta(data.value?.expenses ?? 0, prevMonth.value?.expenses))
@@ -65,33 +109,39 @@ const netDelta = computed(() => {
   return pctDelta(data.value?.net ?? 0, p ? p.income - p.expenses : undefined)
 })
 
-function monthLabel(ym: string) {
-  return new Date(`${ym}-01`).toLocaleDateString(locale.value, { month: 'short' })
-}
+const money = (rappen: number) => `CHF ${chf(rappen)}`
+const series = computed(() => [
+  { label: t('dashboard.income'), values: months.value.map((m) => m.income) },
+  { label: t('dashboard.expenses'), values: months.value.map((m) => m.expenses), muted: true }
+])
+const labels = computed(() => months.value.map((m) => monthName(m.ym, 'short', false)))
+const titles = computed(() => months.value.map((m) => monthName(m.ym, 'long')))
 
-const sparkValues = computed(() =>
-  (data.value?.trend ?? []).map((t) => Math.max(0, t.income - t.expenses))
+// The two lists under the figures, for whichever period shows.
+const breakdown = computed(() => (range.value === 'half' ? data.value?.half : yearData.value))
+const categories = computed(
+  () => (range.value === 'month' ? data.value?.byCategory : breakdown.value?.byCategory) ?? []
 )
-const trendSeries = computed(() => [
-  { values: (data.value?.trend ?? []).map((t) => t.income), weight: 1 as const },
-  { values: (data.value?.trend ?? []).map((t) => t.expenses), weight: 3 as const }
-])
-const trendLabels = computed(() => (data.value?.trend ?? []).map((t) => monthLabel(t.month)))
+const categoryTotal = computed(() => categories.value.reduce((sum, c) => sum + c.total, 0))
+const incomeRows = computed(() =>
+  range.value === 'month'
+    ? (data.value?.recurring ?? []).map((r) => ({
+        company: r.company,
+        sub: t('dashboard.pays', { date: dateCh(r.pay_date) }),
+        amount: r.salary_rappen
+      }))
+    : (breakdown.value?.recurring ?? []).map((r) => ({
+        company: r.company,
+        sub: t('dashboard.paymentsReceived', { n: r.payments }),
+        amount: r.total
+      }))
+)
 
-const yearSeries = computed(() => [
-  { values: (yearData.value?.months ?? []).map((m) => m.income), weight: 1 as const },
-  { values: (yearData.value?.months ?? []).map((m) => m.expenses), weight: 3 as const }
-])
-const yearLabels = computed(() => (yearData.value?.months ?? []).map((m) => monthLabel(m.ym)))
-
-// Computed once on the server and hydrated as-is via useState, so the
-// time-based greeting can't mismatch between SSR and client hydration
-// (the initializer doesn't re-run on the client).
+// Chosen once on the server and hydrated as-is via useState, so the greeting
+// cannot differ between the server's render and the browser's.
 const greeting = useState('dashboard-greeting', () => {
   const h = new Date().getHours()
-  if (h < 12) return 'Good morning'
-  if (h < 18) return 'Good afternoon'
-  return 'Good evening'
+  return h < 12 ? 'greetingMorning' : h < 18 ? 'greetingAfternoon' : 'greetingEvening'
 })
 </script>
 
@@ -100,126 +150,146 @@ const greeting = useState('dashboard-greeting', () => {
   <div v-else-if="data" class="page-overview">
     <UiPageHead
       :crumb="`${$t('nav.workspace')} / ${$t('nav.dashboard')}`"
-      :title="`${greeting}, ${username}.`"
+      :title="`${$t(`dashboard.${greeting}`)}, ${username}.`"
       :doc-title="$t('nav.dashboard')"
+      :subtitle="$t('dashboard.subtitle')"
     >
-      <template #title>
-        {{ greeting }}, <em class="page-overview__italic">{{ username }}</em>.
-      </template>
-      <template #subtitle>{{ $t('dashboard.subtitle') }}</template>
       <template #actions>
-        <MonthSelect v-model="month" />
+        <UiSegmentedControl
+          v-model="range"
+          :options="ranges"
+          :aria-label="$t('dashboard.period')"
+        />
+        <MonthSelect
+          v-model="month"
+          :step="range === 'year' ? 12 : 1"
+          :label="periodLabel"
+          :prev-label="$t('dashboard.prevPeriod')"
+          :next-label="$t('dashboard.nextPeriod')"
+        />
       </template>
     </UiPageHead>
 
-    <UiHero
-      :eyebrow="$t('dashboard.netHeroEyebrow')"
-      currency="CHF"
-      :value="chf(data.net)"
-      :delta="deltaText(netDelta)"
-    >
-      <template #aside>
-        <UiSparkline :values="sparkValues" :width="220" :height="42" />
-      </template>
-    </UiHero>
+    <template v-if="range === 'month'">
+      <UiHero
+        :eyebrow="$t('dashboard.netHeroEyebrow')"
+        currency="CHF"
+        :value="chf(data.net)"
+        :delta="deltaText(netDelta)"
+      />
 
-    <UiSubStrip>
-      <UiSubStripItem
-        :label="$t('dashboard.kpiFromCustomers')"
-        currency="CHF"
-        :value="chf(data.invoiceIncome || data.income)"
-        :delta="deltaText(incomeDelta)"
-      />
-      <UiSubStripItem
-        :label="$t('dashboard.kpiExpected')"
-        currency="CHF"
-        :value="chf(data.expected)"
-        :delta="
-          data.outstanding
-            ? $t('dashboard.outstandingShort', { amount: chf(data.outstanding) })
-            : ''
-        "
-      />
-      <UiSubStripItem
-        :label="$t('dashboard.kpiExpensesOut')"
-        currency="CHF"
-        :value="chf(data.expenses)"
-        :delta="deltaText(expensesDelta)"
-      />
-    </UiSubStrip>
+      <UiSubStrip>
+        <UiSubStripItem
+          :label="$t('dashboard.kpiFromCustomers')"
+          currency="CHF"
+          :value="chf(data.invoiceIncome || data.income)"
+          :delta="deltaText(incomeDelta)"
+        />
+        <UiSubStripItem
+          :label="$t('dashboard.kpiExpected')"
+          currency="CHF"
+          :value="chf(data.expected)"
+          :delta="
+            data.outstanding
+              ? $t('dashboard.outstandingShort', { amount: chf(data.outstanding) })
+              : ''
+          "
+        />
+        <UiSubStripItem
+          :label="$t('dashboard.kpiExpensesOut')"
+          currency="CHF"
+          :value="chf(data.expenses)"
+          :delta="deltaText(expensesDelta)"
+        />
+      </UiSubStrip>
+    </template>
 
-    <UiSectionLabel>{{ $t('dashboard.last6Months') }}</UiSectionLabel>
+    <template v-else>
+      <UiHero :eyebrow="$t('dashboard.netPeriod')" currency="CHF" :value="chf(totals.net)" />
+
+      <UiSubStrip>
+        <UiSubStripItem
+          :label="$t('dashboard.income')"
+          currency="CHF"
+          :value="chf(totals.income)"
+        />
+        <UiSubStripItem
+          :label="$t('dashboard.expenses')"
+          currency="CHF"
+          :value="chf(totals.expenses)"
+        />
+        <UiSubStripItem
+          :label="$t('dashboard.avgNet')"
+          currency="CHF"
+          :value="chf(totals.average)"
+        />
+      </UiSubStrip>
+
+      <UiCard class="page-overview__chart">
+        <div class="page-overview__card-head">
+          <div class="eyebrow">{{ $t('dashboard.incomeVsExpenses') }}</div>
+          <div class="page-overview__legend mono">
+            <span>
+              <span class="page-overview__lg-dot page-overview__lg-dot--ink" />
+              {{ $t('dashboard.income') }}
+            </span>
+            <span>
+              <span class="page-overview__lg-dot page-overview__lg-dot--muted" />
+              {{ $t('dashboard.expenses') }}
+            </span>
+          </div>
+        </div>
+        <UiBarChart :series="series" :labels="labels" :titles="titles" :format="money" />
+      </UiCard>
+    </template>
+
+    <UiSectionLabel>{{ periodLabel }}</UiSectionLabel>
 
     <div class="page-overview__grid">
       <UiCard>
         <div class="page-overview__card-head">
-          <div class="eyebrow">{{ $t('dashboard.incomeVsExpenses') }}</div>
-          <div class="page-overview__legend mono">
-            <span
-              ><span class="page-overview__lg-dot page-overview__lg-dot--ink" />
-              {{ $t('dashboard.income') }}</span
-            >
-            <span
-              ><span class="page-overview__lg-dot page-overview__lg-dot--muted" />
-              {{ $t('dashboard.expenses') }}</span
-            >
-          </div>
+          <div class="eyebrow">{{ $t('dashboard.byCategory') }}</div>
         </div>
-        <UiBarChart :series="trendSeries" :labels="trendLabels" :stacked="false" :height="220" />
+        <EmptyState
+          v-if="!categories.length"
+          :bordered="false"
+          icon="i-lucide-receipt"
+          :title="$t('expenses.emptyTitle')"
+        />
+        <ul v-else class="page-overview__list">
+          <li v-for="c in categories" :key="c.name" class="page-overview__row">
+            <span class="page-overview__row-main">
+              <span class="page-overview__row-title">{{ c.name }}</span>
+              <span class="page-overview__share">
+                <span :style="{ width: `${(c.total / (categoryTotal || 1)) * 100}%` }" />
+              </span>
+            </span>
+            <span class="page-overview__row-value mono">{{ money(c.total) }}</span>
+          </li>
+        </ul>
       </UiCard>
 
       <UiCard>
         <div class="page-overview__card-head">
           <div class="eyebrow">{{ $t('dashboard.recurringIncome') }}</div>
-          <span class="mono page-overview__count">{{ data.recurring.length }}</span>
         </div>
         <EmptyState
-          v-if="!data.recurring.length"
+          v-if="!incomeRows.length"
           :bordered="false"
           icon="i-lucide-banknote"
           :title="$t('dashboard.noIncomeTitle')"
           :description="$t('dashboard.noIncomeText')"
         />
-        <UiNumberedList v-else>
-          <li v-for="(r, i) in data.recurring" :key="r.company" class="item">
-            <span class="num">{{ String(i + 1).padStart(2, '0') }}</span>
-            <span class="main">
-              <span class="title">{{ r.company }}</span>
-              <span class="sub">{{ $t('dashboard.pays', { date: dateCh(r.pay_date) }) }}</span>
+        <ul v-else class="page-overview__list">
+          <li v-for="r in incomeRows" :key="r.company" class="page-overview__row">
+            <span class="page-overview__row-main">
+              <span class="page-overview__row-title">{{ r.company }}</span>
+              <span class="page-overview__row-sub">{{ r.sub }}</span>
             </span>
-            <span class="value">CHF {{ chf(r.salary_rappen) }}</span>
+            <span class="page-overview__row-value mono">{{ money(r.amount) }}</span>
           </li>
-        </UiNumberedList>
+        </ul>
       </UiCard>
     </div>
-
-    <UiSectionLabel v-if="yearData">{{
-      $t('dashboard.cashflow', { year: yearData.year })
-    }}</UiSectionLabel>
-
-    <UiCard v-if="yearData">
-      <div class="page-overview__card-head">
-        <div class="page-overview__year-pick">
-          <button class="icon-btn" @click="year--"><UIcon name="i-lucide-chevron-left" /></button>
-          <span class="mono">{{ yearData.year }}</span>
-          <button class="icon-btn" @click="year++"><UIcon name="i-lucide-chevron-right" /></button>
-        </div>
-        <div class="page-overview__yr-totals mono">
-          <span
-            >{{ $t('dashboard.income') }}
-            <b class="tabular">CHF {{ chf(yearData.totals.income) }}</b></span
-          >
-          <span
-            >{{ $t('dashboard.expenses') }}
-            <b class="tabular">CHF {{ chf(yearData.totals.expenses) }}</b></span
-          >
-          <span
-            >{{ $t('dashboard.net') }}
-            <b class="tabular">CHF {{ chf(yearData.totals.net) }}</b></span
-          >
-        </div>
-      </div>
-      <UiBarChart :series="yearSeries" :labels="yearLabels" :stacked="false" :height="220" />
-    </UiCard>
   </div>
 </template>

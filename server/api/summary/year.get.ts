@@ -56,5 +56,5 @@ export default defineEventHandler(async (event) => {
     { income: 0, expenses: 0, net: 0 }
   )
 
-  return { year: parsed, months, totals }
+  return { year: parsed, months, totals, ...periodBreakdown(db, `${year}-01`, `${year}-12`) }
 })

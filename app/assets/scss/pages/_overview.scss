@@ -1,14 +1,12 @@
 .page-overview {
-  &__italic {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-  }
-
   &__grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 22px;
+  }
+
+  &__chart {
+    margin-top: 22px;
   }
 
   &__card-head {
@@ -44,54 +42,70 @@
     }
   }
 
-  &__count {
-    font-size: 11px;
-    color: var(--ink-3);
+  &__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
   }
 
-  &__year-pick {
-    display: inline-flex;
+  &__row {
+    display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+
+    &:first-child {
+      padding-top: 0;
+    }
+    &:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
   }
 
-  &__yr-totals {
-    display: inline-flex;
-    gap: 18px;
+  &__row-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  &__row-title {
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  &__row-sub {
+    margin-top: -4px;
     font-size: 11px;
     color: var(--ink-3);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+  }
 
-    b {
-      color: var(--ink);
-      font-weight: 500;
-      margin-left: 4px;
+  &__row-value {
+    font-size: 13px;
+    color: var(--ink);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // How much of the month's expenses a category makes up.
+  &__share {
+    display: block;
+    height: 3px;
+    background: var(--surface-3);
+
+    span {
+      display: block;
+      height: 100%;
+      background: var(--ink);
     }
   }
 
   @media (max-width: 900px) {
     &__grid {
       grid-template-columns: 1fr;
-    }
-  }
-
-  @media (max-width: 700px) {
-    &__card-head {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    &__yr-totals {
-      flex-wrap: wrap;
-      gap: 10px 14px;
-    }
-
-    &__legend {
-      flex-wrap: wrap;
-      gap: 8px 12px;
     }
   }
 }

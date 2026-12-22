@@ -54,9 +54,7 @@ async function onSubmit() {
       </div>
 
       <template v-if="invite">
-        <p class="page-login__welcome">
-          {{ $t('invite.welcome', { name: invite.name }) }}<span class="page-login__serif">.</span>
-        </p>
+        <p class="page-login__welcome">{{ $t('invite.welcome', { name: invite.name }) }}.</p>
         <form class="page-login__form" @submit.prevent="onSubmit">
           <UFormField :label="$t('login.username')">
             <UInput
@@ -100,9 +98,7 @@ async function onSubmit() {
       </template>
 
       <template v-else>
-        <p class="page-login__welcome">
-          {{ $t('invite.invalidTitle') }}<span class="page-login__serif">.</span>
-        </p>
+        <p class="page-login__welcome">{{ $t('invite.invalidTitle') }}.</p>
         <p class="page-login__err">{{ $t('invite.invalid') }}</p>
         <NuxtLink to="/login" class="ed-btn page-login__submit">{{ $t('login.signIn') }}</NuxtLink>
       </template>

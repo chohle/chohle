@@ -1,93 +1,96 @@
 <script setup lang="ts">
+// Bars side by side per column. Pointing at, tapping or focusing a column
+// shows its figures in a tooltip beside it.
 interface Series {
+  label: string
   values: number[]
-  weight?: 1 | 2 | 3
+  /** The second series of a pair is drawn lighter. */
+  muted?: boolean
 }
 const props = withDefaults(
   defineProps<{
     series: Series[]
-    labels?: string[]
+    labels: string[]
+    /** Longer names for the tooltip, such as "July 2026" for "Jul". */
+    titles?: string[]
+    format?: (value: number) => string
     height?: number
-    stacked?: boolean
   }>(),
-  { height: 200, stacked: true }
+  { height: 220, format: (value: number) => String(value), titles: undefined }
 )
 
-const height = props.height
-// Length to render against - the shortest series so missing buckets at
-// the tail of any series can't produce undefined arithmetic / NaN bars.
-const n = computed(() => {
-  if (!props.series.length) return 0
-  return Math.min(...props.series.map((s) => s.values.length))
-})
+// The shortest series decides, so a missing bucket cannot produce a NaN bar.
+const n = computed(() => Math.min(props.labels.length, ...props.series.map((s) => s.values.length)))
+const max = computed(
+  () => Math.max(0, ...props.series.flatMap((s) => s.values.slice(0, n.value))) || 1
+)
 
-function valueAt(series: { values: number[] }, i: number): number {
-  return series.values[i] ?? 0
+const active = ref<number | null>(null)
+watch(n, () => (active.value = null))
+const title = (i: number) => props.titles?.[i] ?? props.labels[i]
+// Only a mouse hovers. A tap sends the same enter and leave events right
+// after its click, which would close the tooltip the tap just opened.
+function onEnter(e: PointerEvent, i: number) {
+  if (e.pointerType === 'mouse') active.value = i
 }
-
-const max = computed(() => {
-  const count = n.value
-  if (props.stacked) {
-    let m = 0
-    for (let i = 0; i < count; i++) {
-      m = Math.max(
-        m,
-        props.series.reduce((s, ser) => s + valueAt(ser, i), 0)
-      )
-    }
-    return m || 1
-  }
-  let m = 0
-  for (let i = 0; i < count; i++) {
-    for (const ser of props.series) m = Math.max(m, valueAt(ser, i))
-  }
-  return m || 1
-})
-
-function fill(weight: 1 | 2 | 3 = 1) {
-  return weight === 1 ? 'var(--ink)' : weight === 2 ? 'var(--ink-3)' : 'var(--ink-4)'
+function onLeave(e: PointerEvent) {
+  if (e.pointerType === 'mouse') active.value = null
 }
+// The tooltip stands beside its column, on the side with more room.
+const side = (i: number) => (i < n.value / 2 ? 'after' : 'before')
 
-const colW = computed(() => 100 / (n.value || 1))
-const barW = computed(() => colW.value * 0.6)
-const padX = computed(() => (colW.value - barW.value) / 2)
+const share = (value: number) => `${(Math.max(0, value) / max.value) * 100}%`
+const describe = (i: number) =>
+  `${title(i)}: ${props.series.map((s) => `${s.label} ${props.format(s.values[i] ?? 0)}`).join(', ')}`
 </script>
+
 <template>
-  <div class="bar-chart">
-    <svg :viewBox="`0 0 100 ${height}`" :height="height" width="100%" preserveAspectRatio="none">
-      <line
-        v-for="g in [0.25, 0.5, 0.75, 1]"
-        :key="g"
-        x1="0"
-        :y1="height - height * g"
-        x2="100"
-        :y2="height - height * g"
-        stroke="var(--border)"
-        stroke-width="0.5"
-        vector-effect="non-scaling-stroke"
-      />
-      <template v-for="(_, i) in n" :key="i">
-        <template v-for="(s, si) in series" :key="si">
-          <rect
-            :x="i * colW + padX"
-            :y="
-              (() => {
-                const stack = stacked
-                  ? series.slice(0, si + 1).reduce((sum, ss) => sum + valueAt(ss, i), 0)
-                  : valueAt(s, i)
-                return height - (stack / max) * height
-              })()
-            "
-            :width="barW"
-            :height="(valueAt(s, i) / max) * height"
-            :fill="fill(s.weight)"
-            rx="0.6"
-          />
-        </template>
-      </template>
-    </svg>
-    <div v-if="labels" class="bar-chart__labels">
-      <span v-for="(l, i) in labels" :key="i" class="bar-chart__lbl mono">{{ l }}</span>
+  <figure class="bar-chart" :style="{ '--n': n }">
+    <div class="bar-chart__plot" :style="{ height: `${height}px` }" @pointerleave="onLeave">
+      <button
+        v-for="(_, i) in n"
+        :key="i"
+        type="button"
+        class="bar-chart__col"
+        :class="{ 'is-active': i === active }"
+        :aria-label="describe(i)"
+        @pointerenter="onEnter($event, i)"
+        @focus="active = i"
+        @blur="active = null"
+        @click="active = i"
+      >
+        <span
+          v-for="s in series"
+          :key="s.label"
+          class="bar-chart__bar"
+          :class="{ 'bar-chart__bar--muted': s.muted, 'is-empty': !((s.values[i] ?? 0) > 0) }"
+          :style="{ height: share(s.values[i] ?? 0) }"
+        />
+      </button>
+      <div
+        v-if="active != null"
+        class="bar-chart__tip"
+        :class="`bar-chart__tip--${side(active)}`"
+        :style="{ '--col': active }"
+        aria-hidden="true"
+      >
+        <div class="bar-chart__tip-title">{{ title(active) }}</div>
+        <div v-for="s in series" :key="s.label" class="bar-chart__tip-row">
+          <span class="bar-chart__dot" :class="{ 'bar-chart__dot--muted': s.muted }" />
+          <span>{{ s.label }}</span>
+          <b class="tabular">{{ format(s.values[active] ?? 0) }}</b>
+        </div>
+      </div>
     </div>
-  </div>
+    <div class="bar-chart__labels" aria-hidden="true">
+      <span
+        v-for="(_, i) in n"
+        :key="i"
+        class="bar-chart__lbl mono"
+        :class="{ 'is-active': i === active }"
+      >
+        {{ labels[i] }}
+      </span>
+    </div>
+  </figure>
 </template>

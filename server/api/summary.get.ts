@@ -158,6 +158,8 @@ export default defineEventHandler(async (event) => {
     outstanding: expected - salaryIncome,
     byCategory,
     trend,
-    recurring
+    recurring,
+    // The same two lists for the six months of `trend`.
+    half: periodBreakdown(db, months[0]!, month)
   }
 })
