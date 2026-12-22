@@ -84,9 +84,12 @@ defineExpose({ refresh })
                 $t('sessions.thisDevice')
               }}</span>
             </span>
+            <!-- Times are shown in the viewer's time zone, which the server does not know. -->
             <span class="profile-sessions__meta">
-              {{ s.ip }} · {{ $t('sessions.lastActive', { when: when(s.lastSeenAt) }) }} ·
-              {{ $t('sessions.signedIn', { when: when(s.createdAt) }) }}
+              <ClientOnly>
+                {{ s.ip }} · {{ $t('sessions.lastActive', { when: when(s.lastSeenAt) }) }} ·
+                {{ $t('sessions.signedIn', { when: when(s.createdAt) }) }}
+              </ClientOnly>
             </span>
           </div>
           <button v-if="!s.current" class="ed-btn" type="button" @click="end(s)">
