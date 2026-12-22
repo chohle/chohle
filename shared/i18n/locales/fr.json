@@ -484,7 +484,22 @@
     "recurringIncome": "Revenus récurrents",
     "netHeroEyebrow": "Net ce mois · après dépenses",
     "last6Months": "Entrées & sorties · 6 derniers mois",
-    "outstandingShort": "CHF {amount} dus"
+    "outstandingShort": "CHF {amount} dus",
+    "work": {
+      "title": "Bonjour, {name}.",
+      "subtitle": "Ce qui attend, et ce que vous avez écrit en dernier.",
+      "draftQuotes": "Offres en brouillon",
+      "quotesWaiting": "Offres en attente de réponse",
+      "quotesExpiring": "{n} ont expiré ou expirent dans la semaine",
+      "draftInvoices": "Factures en brouillon",
+      "invoicesOpen": "Factures envoyées, non payées",
+      "invoicesOverdue": "{n} en retard",
+      "mine": "Vos derniers documents",
+      "emptyTitle": "Rien pour l'instant",
+      "emptyText": "Les offres et factures que vous rédigez apparaîtront ici.",
+      "invoice": "Facture",
+      "quote": "Offre"
+    }
   },
   "expenses": {
     "details": "Détails de la dépense",

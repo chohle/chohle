@@ -13,7 +13,6 @@ import {
 } from '../server/utils/users'
 import {
   accountantMayCallApi,
-  homeFor,
   mayCallApi,
   mayOpenPage,
   mayWrite,
@@ -222,6 +221,9 @@ describe('what a member may reach', () => {
     expect(memberMayCallApi('POST', '/api/invite/abc')).toBe(true)
     expect(memberMayCallApi('PUT', '/api/quotes/3?x=1')).toBe(true)
     expect(memberMayCallApi('GET', '/api/sender')).toBe(true)
+    expect(memberMayCallApi('GET', '/api/summary/work')).toBe(true)
+    expect(memberMayCallApi('GET', '/api/summary')).toBe(false)
+    expect(memberMayCallApi('GET', '/api/summary/year')).toBe(false)
     expect(memberMayCallApi('POST', '/api/auth/change-password')).toBe(true)
   })
 
@@ -290,7 +292,7 @@ describe('what a member may reach', () => {
     expect(mayOpenPage('member', '/invoices/7')).toBe(true)
     expect(mayOpenPage('member', '/sales/3')).toBe(true)
     expect(mayOpenPage('member', '/procurement')).toBe(false)
-    expect(mayOpenPage('member', '/')).toBe(false)
+    expect(mayOpenPage('member', '/')).toBe(true)
     expect(mayOpenPage('member', '/banking')).toBe(false)
     expect(mayOpenPage('admin', '/banking')).toBe(true)
     expect(mayOpenPage(undefined, '/banking')).toBe(true)
@@ -369,8 +371,5 @@ describe('what a member may reach', () => {
     for (const page of ['/audit', '/triage', '/conversations', '/assistant']) {
       expect(mayOpenPage('accountant', page), page).toBe(false)
     }
-    expect(homeFor('accountant')).toBe('/')
-    expect(homeFor('member')).toBe('/invoices')
-    expect(homeFor('admin')).toBe('/')
   })
 })

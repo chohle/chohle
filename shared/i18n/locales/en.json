@@ -484,7 +484,22 @@
     "recurringIncome": "Recurring income",
     "netHeroEyebrow": "Net this month · after expenses",
     "last6Months": "Money in & out · last 6 months",
-    "outstandingShort": "CHF {amount} outstanding"
+    "outstandingShort": "CHF {amount} outstanding",
+    "work": {
+      "title": "Hello, {name}.",
+      "subtitle": "What is waiting, and what you wrote last.",
+      "draftQuotes": "Quotes in draft",
+      "quotesWaiting": "Quotes waiting for an answer",
+      "quotesExpiring": "{n} have ended or end within a week",
+      "draftInvoices": "Invoices in draft",
+      "invoicesOpen": "Invoices sent, not paid",
+      "invoicesOverdue": "{n} overdue",
+      "mine": "Your latest documents",
+      "emptyTitle": "Nothing yet",
+      "emptyText": "Quotes and invoices you write will show up here.",
+      "invoice": "Invoice",
+      "quote": "Quote"
+    }
   },
   "expenses": {
     "details": "Expense details",

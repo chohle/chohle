@@ -484,7 +484,22 @@
     "recurringIncome": "Wiederkehrende Einnahmen",
     "netHeroEyebrow": "Netto diesen Monat · nach Ausgaben",
     "last6Months": "Geld rein & raus · letzte 6 Monate",
-    "outstandingShort": "CHF {amount} ausstehend"
+    "outstandingShort": "CHF {amount} ausstehend",
+    "work": {
+      "title": "Hallo, {name}.",
+      "subtitle": "Was wartet, und was du zuletzt geschrieben hast.",
+      "draftQuotes": "Offerten im Entwurf",
+      "quotesWaiting": "Offerten ohne Antwort",
+      "quotesExpiring": "{n} sind abgelaufen oder laufen innert einer Woche ab",
+      "draftInvoices": "Rechnungen im Entwurf",
+      "invoicesOpen": "Rechnungen versendet, nicht bezahlt",
+      "invoicesOverdue": "{n} überfällig",
+      "mine": "Deine letzten Dokumente",
+      "emptyTitle": "Noch nichts",
+      "emptyText": "Offerten und Rechnungen, die du schreibst, erscheinen hier.",
+      "invoice": "Rechnung",
+      "quote": "Offerte"
+    }
   },
   "expenses": {
     "details": "Details der Ausgabe",
