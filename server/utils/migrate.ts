@@ -990,6 +990,32 @@ const migrations: Migration[] = [
     up: `
       ALTER TABLE workspace DROP COLUMN team_enabled;
     `
+  },
+  {
+    name: '0054_user_sessions',
+    // One row per sign-in, so a session can be listed and ended; the cookie
+    // only carries a secret whose hash is stored here. user_devices remembers
+    // which browsers an account has signed in from, to tell a new one.
+    up: `
+      CREATE TABLE user_sessions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        token_hash TEXT NOT NULL UNIQUE,
+        device TEXT NOT NULL DEFAULT '',
+        ip TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        last_seen_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX idx_user_sessions_user ON user_sessions (user_id);
+
+      CREATE TABLE user_devices (
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        device_hash TEXT NOT NULL,
+        first_seen_at TEXT NOT NULL DEFAULT (datetime('now')),
+        last_seen_at TEXT NOT NULL DEFAULT (datetime('now')),
+        PRIMARY KEY (user_id, device_hash)
+      );
+    `
   }
 ]
 

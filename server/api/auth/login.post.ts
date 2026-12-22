@@ -5,8 +5,7 @@ import {
   loginRetryAfter,
   recordLoginFailure
 } from '~~/server/utils/loginThrottle'
-import { sessionUserOf } from '~~/server/utils/sessionUser'
-import { passwordVersion } from '~~/server/utils/sessionVersion'
+import { signIn } from '~~/server/utils/signIn'
 import { checkTwoFactor, twoFactorEnabled } from '~~/server/utils/twoFactor'
 import { maySignIn } from '~~/server/utils/users'
 import type { Role } from '~~/shared/permissions'
@@ -90,10 +89,6 @@ export default defineEventHandler(async (event) => {
   }
 
   clearLoginFailures(client)
-  db.prepare("UPDATE users SET last_login_at = datetime('now') WHERE id = ?").run(user.id)
-  await setUserSession(event, {
-    user: sessionUserOf(user),
-    pwv: passwordVersion(user.password_hash)
-  })
+  await signIn(event, user)
   return { ok: true }
 })

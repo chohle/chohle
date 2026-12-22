@@ -1084,5 +1084,17 @@
     "failed": "Cela n'a pas fonctionné",
     "loadFailed": "L'état de la double authentification n'a pas pu être chargé.",
     "retry": "Réessayer"
+  },
+  "sessions": {
+    "title": "Appareils connectés",
+    "text": "Tous les endroits où ce compte est connecté. Fermez une session que vous ne reconnaissez pas, puis changez votre mot de passe.",
+    "thisDevice": "cet appareil",
+    "lastActive": "dernière activité {when}",
+    "signedIn": "connecté {when}",
+    "end": "Déconnecter",
+    "endOthers": "Déconnecter partout ailleurs",
+    "endedOthers": "Déconnecté partout ailleurs",
+    "failed": "Cela n'a pas fonctionné.",
+    "loadFailed": "La liste des appareils n'a pas pu être chargée."
   }
 }

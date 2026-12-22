@@ -111,7 +111,7 @@ they work with customers and sales and do not see the company's money.
 |                       | Change them, logo, email template, reminder texts      |   ✓   |        |
 | **Settings**          | Appearance (theme) and language, for oneself           |   ✓   |   ✓    |
 |                       | Mail connections, everything else                      |   ✓   |        |
-| **Own account**       | Change password, set up two-factor sign-in             |   ✓   |   ✓    |
+| **Own account**       | Password, two-factor sign-in, signed-in devices        |   ✓   |   ✓    |
 | **Users**             | Invite, change role, disable, remove, reset two-factor |   ✓   |        |
 |                       | Require two-factor sign-in for everyone                |   ✓   |        |
 

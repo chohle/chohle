@@ -92,5 +92,7 @@ async function changePassword() {
         </div>
       </UForm>
     </UiCard>
+
+    <ProfileSessions v-if="!isDemo" />
   </div>
 </template>

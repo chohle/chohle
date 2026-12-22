@@ -43,6 +43,7 @@ rounding, cantonal public holidays, and the QR-bill are first-class, not afterth
 | [MCP server](mcp.md) _(optional)_                | Let Claude or another MCP client work with your books            |
 | [Team workspace](team.md) _(optional)_           | Invite colleagues as admins or members with limited access       |
 | [Two-factor sign-in](two-factor.md) _(optional)_ | A code from an authenticator app on top of the password          |
+| [Signed-in devices](sessions.md)                 | See and end sessions; email on a sign-in from a new device       |
 | [Backups](backups.md)                            | Nightly and pre-upgrade copies of the books, one-command restore |
 
 > **One company per instance**: one login by default, more with the optional

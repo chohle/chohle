@@ -1084,5 +1084,17 @@
     "failed": "Das hat nicht geklappt",
     "loadFailed": "Der Stand der Zwei-Faktor-Anmeldung konnte nicht geladen werden.",
     "retry": "Erneut versuchen"
+  },
+  "sessions": {
+    "title": "Angemeldete Geräte",
+    "text": "Überall, wo dieses Konto angemeldet ist. Beenden Sie eine Sitzung, die Sie nicht kennen, und ändern Sie danach Ihr Passwort.",
+    "thisDevice": "dieses Gerät",
+    "lastActive": "zuletzt aktiv {when}",
+    "signedIn": "angemeldet {when}",
+    "end": "Abmelden",
+    "endOthers": "Überall sonst abmelden",
+    "endedOthers": "Überall sonst abgemeldet",
+    "failed": "Das hat nicht geklappt.",
+    "loadFailed": "Die Geräteliste konnte nicht geladen werden."
   }
 }

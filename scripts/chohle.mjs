@@ -68,6 +68,15 @@ export function createAdmin(db, { username, passwordHash, reset = false }) {
     ).run(passwordHash, existing.id)
     db.prepare('DELETE FROM user_recovery_codes WHERE user_id = ?').run(existing.id)
     db.prepare('DELETE FROM user_invites WHERE user_id = ?').run(existing.id)
+    // Signed out everywhere. The table is newer than this command's first
+    // version: on a database that has not been upgraded yet it is not there.
+    if (
+      db
+        .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'user_sessions'")
+        .get()
+    ) {
+      db.prepare('DELETE FROM user_sessions WHERE user_id = ?').run(existing.id)
+    }
     return 'reset'
   })()
 }

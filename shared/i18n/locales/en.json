@@ -1084,5 +1084,17 @@
     "failed": "That did not work",
     "loadFailed": "The state of two-factor sign-in could not be loaded.",
     "retry": "Try again"
+  },
+  "sessions": {
+    "title": "Signed-in devices",
+    "text": "Every place this account is signed in. End a session you do not recognise, then change your password.",
+    "thisDevice": "this device",
+    "lastActive": "last active {when}",
+    "signedIn": "signed in {when}",
+    "end": "Sign out",
+    "endOthers": "Sign out everywhere else",
+    "endedOthers": "Signed out everywhere else",
+    "failed": "That did not work.",
+    "loadFailed": "The list of devices could not be loaded."
   }
 }
