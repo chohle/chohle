@@ -55,8 +55,8 @@
   background: var(--surface);
 
   &.is-inbound {
-    background: var(--surface-2);
-    border-style: dashed;
+    background: var(--surface-3);
+    border-color: var(--border-strong);
   }
 
   &__head {

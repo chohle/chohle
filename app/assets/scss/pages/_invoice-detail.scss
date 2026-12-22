@@ -98,7 +98,9 @@
     display: grid;
     grid-template-columns: 1.4fr 2.5fr 0.8fr 0.7fr 1fr 0.9fr 1.2fr;
     gap: 8px;
-    align-items: center;
+    // From the top: a field with a message under it must not push the other
+    // fields of its line out of their row.
+    align-items: start;
     padding: 10px 0;
     border-bottom: 1px solid var(--border);
 
@@ -107,13 +109,24 @@
     }
   }
 
+  // With VAT there is one more column; without this the amount wrapped onto
+  // a line of its own.
+  @media (min-width: 701px) {
+    .lines--vat .lines-head,
+    .lines--vat .line-row {
+      grid-template-columns: 1.4fr 2.3fr 0.8fr 0.7fr 1fr 0.8fr 0.8fr 1.2fr;
+    }
+  }
+
   .amt {
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 8px;
+    min-height: 32px;
     font-variant-numeric: tabular-nums;
     font-size: 13px;
+    white-space: nowrap;
   }
 
   .right {
