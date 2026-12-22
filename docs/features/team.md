@@ -139,5 +139,6 @@ their own account.
   password. `NUXT_ADMIN_USERNAME` and `NUXT_ADMIN_PASSWORD` in `.env` are no
   longer read and can be deleted.
 - The app does not start in production while an admin still has the old
-  default password `change-me`; the log names the command that fixes it.
+  default password `change-me`; the log names the command that fixes it. Coming
+  from an older version, read [Upgrading](../UPGRADING.md).
 - Sign-in with Google or Microsoft is not part of this yet.

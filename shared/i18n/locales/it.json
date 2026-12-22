@@ -664,7 +664,7 @@
     "code": "Codice dalla tua app di autenticazione",
     "codeHelp": "Oppure uno dei tuoi codici di recupero.",
     "invalidCode": "Questo codice non è corretto.",
-    "noAccount": "Non esiste ancora nessun account. Crea l'admin sul server con: chohle admin:create <nome>"
+    "noAccount": "Non esiste ancora nessun account. Crea l'admin sul server con: {command}"
   },
   "logoUpload": {
     "upload": "Carica logo",

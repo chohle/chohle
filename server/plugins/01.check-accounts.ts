@@ -23,7 +23,8 @@ export default defineNitroPlugin(async () => {
     if (admin.password_hash && (await verifyPassword(admin.password_hash, PLACEHOLDER_PASSWORD))) {
       console.error(
         `[security] The admin "${admin.username}" still has the publicly known password "${PLACEHOLDER_PASSWORD}". ` +
-          `Give it a real one with: chohle admin:create ${admin.username} --reset`
+          `Give it a real one with: chohle admin:create ${admin.username} --reset ` +
+          '(with Docker: docker compose run --rm app chohle admin:create ... --reset, see docs/UPGRADING.md)'
       )
       process.exit(1)
     }

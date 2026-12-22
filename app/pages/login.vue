@@ -39,7 +39,9 @@ async function onSubmit() {
     if (err.statusCode === 429) {
       error.value = t('login.tooMany')
     } else if (err.data?.data?.noAccount) {
-      error.value = t('login.noAccount')
+      // The command is passed in: angle brackets inside a message are refused
+      // as HTML by the i18n compiler.
+      error.value = t('login.noAccount', { command: 'chohle admin:create <username>' })
     } else if (err.data?.data?.needsCode) {
       // First time: just show the field. After that the code was wrong.
       error.value = needsCode.value ? t('login.invalidCode') : ''
