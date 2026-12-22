@@ -395,7 +395,7 @@ const sendPreview = ref(false)
                 </button>
               </template>
             </EmptyState>
-            <div v-else>
+            <div v-else :class="{ 'lines--vat': vat }">
               <div class="lines-head mono">
                 <div class="c-art">{{ $t('invoices.article') }}</div>
                 <div class="c-desc">{{ $t('invoices.description') }}</div>

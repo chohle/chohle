@@ -255,7 +255,7 @@
     margin: 0;
   }
 
-  // Outbound bubble is the strong/filled one; inbound is a soft dashed card.
+  // Outbound bubble is the dark one; inbound is a solid grey one.
   &.is-outbound &__bubble {
     background: var(--ink);
     color: var(--accent-ink);
@@ -266,8 +266,8 @@
     }
   }
   &.is-inbound &__bubble {
-    background: var(--surface-2);
-    border-style: dashed;
+    background: var(--surface-3);
+    border-color: var(--border-strong);
   }
 
   &__reply {
