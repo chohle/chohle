@@ -61,6 +61,7 @@ afterEach(() => vi.unstubAllEnvs())
 
 describe('company mode', () => {
   it('refuses invitations while it is off', () => {
+    vi.stubEnv('CHOHLE_TEAM', 'false')
     expect(() => invite()).toThrow(/Company mode is off/)
   })
 

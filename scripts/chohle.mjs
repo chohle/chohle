@@ -11,6 +11,7 @@
 // Standalone on purpose: it runs next to the built server in the production
 // image, where there is no source tree, so it needs nothing but the database
 // driver and the same password hash the app uses.
+import { existsSync } from 'node:fs'
 import { createInterface } from 'node:readline'
 import { pathToFileURL } from 'node:url'
 import Database from 'better-sqlite3'
@@ -76,15 +77,23 @@ function checkPassword(password) {
 }
 
 function ask(question) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true })
+    let answered = false
     // Print the question, then swallow the echo of what is typed.
     rl.question(question, (answer) => {
+      answered = true
       rl.close()
       process.stdout.write('\n')
       resolve(answer)
     })
     rl._writeToOutput = () => {}
+    // Ctrl+D or Ctrl+C: closed without an answer.
+    rl.on('close', () => {
+      if (answered) return
+      process.stdout.write('\n')
+      reject(new CommandError('Cancelled. Nothing was changed.'))
+    })
   })
 }
 
@@ -106,17 +115,38 @@ const USAGE = `Usage:
   chohle admin:create <username> [password] [--reset]
 
   Without a password argument it is read from standard input, or asked for.
+  A password that starts with dashes goes after "--":
+    chohle admin:create <username> --reset -- '--my-password'
   --reset   give an existing account this password, make it an active admin
             again and switch its two-factor sign-in off`
 
+/**
+ * Split the arguments into options and operands. After `--` everything is an
+ * operand, so a password may start with dashes.
+ */
+export function parseArgs(argv) {
+  const end = argv.indexOf('--')
+  const head = end < 0 ? argv : argv.slice(0, end)
+  const flags = head.filter((a) => a.startsWith('--'))
+  const operands = [
+    ...head.filter((a) => !a.startsWith('--')),
+    ...(end < 0 ? [] : argv.slice(end + 1))
+  ]
+  return { flags, operands }
+}
+
 async function main(argv) {
-  const flags = argv.filter((a) => a.startsWith('--'))
-  const [command, username, password] = argv.filter((a) => !a.startsWith('--'))
+  const { flags, operands } = parseArgs(argv)
+  const [command, username, password] = operands
   const unknown = flags.filter((f) => f !== '--reset')
-  if (command !== 'admin:create' || !username || unknown.length) {
+  if (command !== 'admin:create' || !username || unknown.length || operands.length > 3) {
     throw new CommandError(USAGE)
   }
 
+  // A checkout keeps its settings in .env, which Nuxt loads for the app. Read
+  // it here too, so both open the same database. What is already set in the
+  // environment wins, as it does for the app.
+  if (existsSync('.env')) process.loadEnvFile('.env')
   const path = process.env.DATABASE_PATH || 'data/chohle.db'
   let db
   try {

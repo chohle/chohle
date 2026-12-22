@@ -3,7 +3,7 @@ import { Hash } from '@adonisjs/hash'
 import { Scrypt } from '@adonisjs/hash/drivers/scrypt'
 import { beforeEach, describe, expect, it } from 'vitest'
 // @ts-expect-error a plain script, no types
-import { createAdmin, hashPassword } from '../scripts/chohle.mjs'
+import { createAdmin, hashPassword, parseArgs } from '../scripts/chohle.mjs'
 import { runMigrations } from '../server/utils/migrate'
 
 let db: Database.Database
@@ -61,5 +61,20 @@ describe('chohle admin:create', () => {
     expect(() => createAdmin(empty, { username: 'eli', passwordHash: 'h' })).toThrow(
       /Start chohle once/
     )
+  })
+
+  it('reads options before "--" and takes everything after it as given', () => {
+    expect(parseArgs(['admin:create', 'eli', '--reset'])).toEqual({
+      flags: ['--reset'],
+      operands: ['admin:create', 'eli']
+    })
+    expect(parseArgs(['admin:create', 'eli', '--reset', '--', '--long-password-123'])).toEqual({
+      flags: ['--reset'],
+      operands: ['admin:create', 'eli', '--long-password-123']
+    })
+    // Without the terminator it is an option, and an unknown one.
+    expect(parseArgs(['admin:create', 'eli', '--long-password-123']).flags).toEqual([
+      '--long-password-123'
+    ])
   })
 })

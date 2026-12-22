@@ -32,7 +32,12 @@ is not affected.
 
 If you copied `docker-compose.prod.yml` and `Caddyfile` from the repository,
 copy them again. The compose file reads `CHOHLE_TAG`, and Caddy now limits
-upload size and sends an HTTPS-only header.
+upload size and sends an HTTPS-only header. Caddy only reads its file when it
+starts, so restart it after step 3:
+
+```sh
+docker compose -f docker-compose.prod.yml restart caddy
+```
 
 ### 3. Start the new version
 
@@ -62,7 +67,8 @@ The log says why. The two cases that come from 0.0.1:
 
 - **The container no longer runs as root.** It hands existing data over to an
   unprivileged user (uid 1000) by itself. A folder you mounted yourself, such
-  as a bank statement folder, must be readable by uid 1000; or set
+  as a bank statement folder, must be readable and writable by uid 1000 (imported statements are moved to
+  a `processed/` folder inside it); or set
   `CHOHLE_RUN_AS_ROOT=true` to keep the old behaviour.
 - **Signing in:** everyone is signed out once by the upgrade. Repeated wrong
   passwords are slowed down, and requests are rate-limited per client address.

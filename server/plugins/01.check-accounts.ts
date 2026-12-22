@@ -12,9 +12,12 @@ export default defineNitroPlugin(async () => {
     .all() as Array<{ username: string; password_hash: string }>
 
   if (!admins.length) {
-    console.warn(
-      '[auth] There is no admin account yet. Create one with: chohle admin:create <username>'
-    )
+    // The production image has the `chohle` command; a checkout runs the
+    // same script through yarn.
+    const command = import.meta.dev
+      ? 'yarn chohle admin:create <username> (in Docker: docker compose exec app yarn chohle admin:create <username>)'
+      : 'chohle admin:create <username>'
+    console.warn(`[auth] There is no admin account yet. Create one with: ${command}`)
     return
   }
   if (import.meta.dev) return

@@ -23,7 +23,11 @@ yarn chohle admin:create eli
 It asks for the password twice, without showing it. The password needs at least
 10 characters and is stored only as a hash. For a script, pass it as the second
 argument (`chohle admin:create eli 'a-long-password'`) or pipe it in; a password
-on the command line ends up in the shell history, so prefer the prompt.
+on the command line ends up in the shell history, so prefer the prompt. A
+password that starts with dashes goes after `--`.
+
+Without Docker the command reads the same `.env` as the app, so it opens the
+database the app uses (`DATABASE_PATH`).
 
 The command can be run again for a further admin. It never changes an existing
 account unless you add `--reset`:
@@ -60,7 +64,9 @@ Restart the app after changing it. It is **off by default**.
 | Two-factor for everyone | Per account only  | An admin can require it      |
 
 Switching it off later locks every member out without deleting anything;
-switching it on again lets them back in.
+switching it on again lets them back in. A two-factor requirement for everyone
+is part of company mode: while the mode is off it does not apply, and each
+admin decides for their own account. It applies again when the mode comes back.
 
 ## Inviting people
 
