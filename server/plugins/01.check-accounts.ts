@@ -3,10 +3,13 @@
 // admin, and it refuses to run a production instance whose admin still has
 // the password that older versions shipped as a default in .env.sample.
 import { PLACEHOLDER_PASSWORD } from '~~/server/utils/secretGuard'
+import { ssoConfigProblem } from '~~/server/utils/sso'
 
 export default defineNitroPlugin(async () => {
   // Demo sandboxes bring their own account from the template.
   if (isDemo()) return
+  const sso = ssoConfigProblem()
+  if (sso) console.warn(`[auth] ${sso}. The sign-in button is not shown until then.`)
   const admins = useDb()
     .prepare("SELECT username, password_hash FROM users WHERE role = 'admin' AND status = 'active'")
     .all() as Array<{ username: string; password_hash: string }>

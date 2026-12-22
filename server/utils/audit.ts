@@ -54,6 +54,7 @@ const READS = new Set(['GET', 'HEAD', 'OPTIONS'])
 // Requests that change nothing, or that write their own, better entry.
 const SKIP = [
   /^\/api\/auth\/login$/,
+  /^\/api\/auth\/sso\//,
   /^\/api\/email\/preview$/,
   /^\/api\/assistant\/chat$/,
   /^\/api\/_nuxt_icon\//,

@@ -34,6 +34,10 @@ paths:
 - Accounts are never created from the environment. The first admin comes from
   `scripts/chohle.mjs` (`chohle admin:create`); company mode is `CHOHLE_TEAM`,
   read through `teamEnabled()`.
+- Sign-in with Google or Microsoft lives in `server/utils/sso.ts`. It finds an
+  account by an address the provider confirmed and never makes an admin; a new
+  member only for a domain in `CHOHLE_SSO_DOMAINS`. Keep every check of the id
+  token there.
 - Project stages and directions come from `shared/utils/projectStages.ts`. Do
   not list them again in a handler or a component.
 

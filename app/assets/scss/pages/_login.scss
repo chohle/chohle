@@ -73,4 +73,24 @@
     padding: 10px 12px;
     font-size: 13px;
   }
+
+  &__sso {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+  }
+
+  &__or {
+    font-size: 0.7rem;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+  }
+
+  &__provider {
+    justify-content: center;
+    text-decoration: none;
+  }
 }

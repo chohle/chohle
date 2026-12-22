@@ -35,17 +35,18 @@ rounding, cantonal public holidays, and the QR-bill are first-class, not afterth
 
 ## Year-end and setup
 
-| Feature                                          | What it does                                                     |
-| ------------------------------------------------ | ---------------------------------------------------------------- |
-| [Tax export](tax-export.md)                      | Year-end ZIP: Erfolgsrechnung + receipts + Treuhänder CSV        |
-| [Business profile](business-profile.md)          | Sender identity, banking (QR-IBAN), logo, templates, locale      |
-| [AI assistant](assistant.md) _(optional)_        | Local LLM that drafts customers, invoices, and quotes            |
-| [MCP server](mcp.md) _(optional)_                | Let Claude or another MCP client work with your books            |
-| [Team workspace](team.md) _(optional)_           | Invite colleagues as admins or members with limited access       |
-| [Two-factor sign-in](two-factor.md) _(optional)_ | A code from an authenticator app on top of the password          |
-| [Signed-in devices](sessions.md)                 | See and end sessions; email on a sign-in from a new device       |
-| [History](history.md)                            | Who did what, when and from where; failed and refused attempts   |
-| [Backups](backups.md)                            | Nightly and pre-upgrade copies of the books, one-command restore |
+| Feature                                                 | What it does                                                     |
+| ------------------------------------------------------- | ---------------------------------------------------------------- |
+| [Tax export](tax-export.md)                             | Year-end ZIP: Erfolgsrechnung + receipts + Treuhänder CSV        |
+| [Business profile](business-profile.md)                 | Sender identity, banking (QR-IBAN), logo, templates, locale      |
+| [AI assistant](assistant.md) _(optional)_               | Local LLM that drafts customers, invoices, and quotes            |
+| [MCP server](mcp.md) _(optional)_                       | Let Claude or another MCP client work with your books            |
+| [Team workspace](team.md) _(optional)_                  | Invite colleagues as admins or members with limited access       |
+| [Sign-in with Google or Microsoft](sso.md) _(optional)_ | The organisation's account instead of a password                 |
+| [Two-factor sign-in](two-factor.md) _(optional)_        | A code from an authenticator app on top of the password          |
+| [Signed-in devices](sessions.md)                        | See and end sessions; email on a sign-in from a new device       |
+| [History](history.md)                                   | Who did what, when and from where; failed and refused attempts   |
+| [Backups](backups.md)                                   | Nightly and pre-upgrade copies of the books, one-command restore |
 
 > **One company per instance**: one login by default, more with the optional
 > [team workspace](team.md). Everything is private and stored locally under `data/`.

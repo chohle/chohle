@@ -681,7 +681,17 @@
     "code": "Code aus deiner Authenticator-App",
     "codeHelp": "Oder einer deiner Wiederherstellungscodes.",
     "invalidCode": "Dieser Code stimmt nicht.",
-    "noAccount": "Es gibt noch kein Konto. Erstellen Sie den Admin auf dem Server mit: {command}"
+    "noAccount": "Es gibt noch kein Konto. Erstellen Sie den Admin auf dem Server mit: {command}",
+    "sso": {
+      "or": "oder",
+      "google": "Mit Google anmelden",
+      "microsoft": "Mit Microsoft anmelden",
+      "failed": "Die Anmeldung hat nicht geklappt. Versuche es noch einmal.",
+      "noAccount": "Für diese Adresse gibt es kein Konto. Bitte einen Admin um eines.",
+      "loadFailed": "Die Anmeldeoptionen konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "disabled": "Dieses Konto kann sich nicht anmelden. Wende dich an einen Admin."
+    }
   },
   "logoUpload": {
     "upload": "Logo hochladen",
@@ -1154,7 +1164,8 @@
       "password_changed": "Passwort geändert",
       "two_factor_on": "Zwei-Faktor-Anmeldung eingeschaltet",
       "two_factor_off": "Zwei-Faktor-Anmeldung ausgeschaltet",
-      "invite_accepted": "Einladung oder Passwort-Link verwendet"
+      "invite_accepted": "Einladung oder Passwort-Link verwendet",
+      "auth_sso_refused": "Anmeldung mit Google oder Microsoft abgelehnt"
     },
     "incomplete": "nicht abgeschlossen ({status})"
   }

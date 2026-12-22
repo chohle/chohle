@@ -681,7 +681,17 @@
     "code": "Code from your authenticator app",
     "codeHelp": "Or one of your recovery codes.",
     "invalidCode": "That code is not right.",
-    "noAccount": "No account exists yet. Create the admin on the server with: {command}"
+    "noAccount": "No account exists yet. Create the admin on the server with: {command}",
+    "sso": {
+      "or": "or",
+      "google": "Sign in with Google",
+      "microsoft": "Sign in with Microsoft",
+      "failed": "Signing in did not work. Try again.",
+      "noAccount": "There is no account for this address. Ask an admin for one.",
+      "loadFailed": "The sign-in options could not be loaded.",
+      "retry": "Try again",
+      "disabled": "This account cannot sign in. Ask an admin."
+    }
   },
   "logoUpload": {
     "upload": "Upload logo",
@@ -1154,7 +1164,8 @@
       "password_changed": "Password changed",
       "two_factor_on": "Two-factor sign-in switched on",
       "two_factor_off": "Two-factor sign-in switched off",
-      "invite_accepted": "Invitation or password link used"
+      "invite_accepted": "Invitation or password link used",
+      "auth_sso_refused": "Sign-in with Google or Microsoft refused"
     },
     "incomplete": "did not complete ({status})"
   }

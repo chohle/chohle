@@ -81,6 +81,10 @@ admin decides for their own account. It applies again when the mode comes back.
 Without a mail server the invitation cannot be emailed. The link is then shown
 to you in Settings, and you pass it on yourself.
 
+With [sign-in with Google or Microsoft](sso.md) set up, an invited person can
+also accept by signing in with the invited address, and a whole email domain
+can be allowed to join as members without invitations.
+
 ## Roles
 
 There are three roles. An **admin** is the company owner or whoever keeps the
@@ -167,4 +171,3 @@ their own account.
 - The app does not start in production while an admin still has the old
   default password `change-me`; the log names the command that fixes it. Coming
   from an older version, read [Upgrading](../UPGRADING.md).
-- Sign-in with Google or Microsoft is not part of this yet.

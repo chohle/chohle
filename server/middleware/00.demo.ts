@@ -42,6 +42,7 @@ function reachesExternalService(path: string, method: string): boolean {
     path.startsWith('/api/invite/') ||
     path.startsWith('/api/mcp/') ||
     path.startsWith('/api/auth/gmail/') ||
+    path.startsWith('/api/auth/sso/') ||
     path.startsWith('/api/auth/outlook/') ||
     // The assistant drives an external LLM; never let a public demo visitor
     // reach it (and it could create records).
