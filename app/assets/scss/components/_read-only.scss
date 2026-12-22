@@ -5,3 +5,14 @@
 .is-read-only [data-write] {
   display: none !important;
 }
+
+// Fields an account that only reads can look at and not change: a disabled
+// fieldset keeps them readable for screen readers and selectable, which
+// `inert` does not.
+.ro-fields {
+  display: contents;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

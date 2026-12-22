@@ -409,6 +409,7 @@ function errMessage(err: unknown): string {
     <!-- Imports tab: drop zone (history is rendered further down) -->
     <div
       v-if="tab === 'imports'"
+      data-write
       class="drop"
       :class="{ 'is-drag': dragging, 'is-busy': uploading }"
       @click="fileInput?.click()"

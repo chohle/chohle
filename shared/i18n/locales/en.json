@@ -487,6 +487,7 @@
     "outstandingShort": "CHF {amount} outstanding"
   },
   "expenses": {
+    "details": "Expense details",
     "subtitle": "Track what you buy, with the receipt.",
     "add": "Add expense",
     "edit": "Edit expense",

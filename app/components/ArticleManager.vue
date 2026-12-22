@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const canWrite = useCanWrite()
+
 interface Article {
   id: number
   name: string
@@ -119,7 +121,7 @@ async function remove(id: number) {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="a in articles" :key="a.id" class="row" @click="openEdit(a)">
+          <tr v-for="a in articles" :key="a.id" class="row" @click="canWrite && openEdit(a)">
             <td>{{ a.name }}</td>
             <td class="mono">{{ a.unit || '—' }}</td>
             <td class="right mono">CHF {{ chf(a.default_price_rappen) }}</td>

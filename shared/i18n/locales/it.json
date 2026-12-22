@@ -487,6 +487,7 @@
     "outstandingShort": "CHF {amount} in sospeso"
   },
   "expenses": {
+    "details": "Dettagli della spesa",
     "subtitle": "Tieni traccia di ciò che compri, con la ricevuta.",
     "add": "Aggiungi spesa",
     "edit": "Modifica spesa",

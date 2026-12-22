@@ -487,6 +487,7 @@
     "outstandingShort": "CHF {amount} ausstehend"
   },
   "expenses": {
+    "details": "Details der Ausgabe",
     "subtitle": "Erfasse, was du kaufst, mit dem Beleg.",
     "add": "Ausgabe hinzufügen",
     "edit": "Ausgabe bearbeiten",

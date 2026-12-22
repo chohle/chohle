@@ -554,89 +554,93 @@ const isExpired = computed(
       </NuxtLink>
     </div>
 
-    <UiCard :inert="!canWrite">
-      <div class="grid gap-4 sm:grid-cols-2">
-        <UFormField :label="$t('common.title')" class="sm:col-span-2">
-          <UInput v-model="header.title" class="w-full" />
-        </UFormField>
-        <UFormField :label="$t('quotes.number')">
-          <UInput v-model="header.number" class="w-full" />
-        </UFormField>
-        <UFormField :label="$t('invoices.projectCol')">
-          <USelect v-model="header.projectId" :items="projectOptions" class="w-full" />
-        </UFormField>
-        <UFormField :label="$t('quotes.issueDate')">
-          <UiDatePicker v-model="header.issueDate" />
-        </UFormField>
-        <UFormField :label="$t('quotes.validUntil')">
-          <UiDatePicker v-model="header.validUntil" />
-        </UFormField>
-      </div>
+    <UiCard>
+      <fieldset class="ro-fields" :disabled="!canWrite">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <UFormField :label="$t('common.title')" class="sm:col-span-2">
+            <UInput v-model="header.title" class="w-full" />
+          </UFormField>
+          <UFormField :label="$t('quotes.number')">
+            <UInput v-model="header.number" class="w-full" />
+          </UFormField>
+          <UFormField :label="$t('invoices.projectCol')">
+            <USelect v-model="header.projectId" :items="projectOptions" class="w-full" />
+          </UFormField>
+          <UFormField :label="$t('quotes.issueDate')">
+            <UiDatePicker v-model="header.issueDate" />
+          </UFormField>
+          <UFormField :label="$t('quotes.validUntil')">
+            <UiDatePicker v-model="header.validUntil" />
+          </UFormField>
+        </div>
+      </fieldset>
     </UiCard>
 
     <UiSectionLabel>{{ $t('invoices.lineItems') }}</UiSectionLabel>
-    <UiCard :inert="!canWrite">
-      <EmptyState
-        v-if="!items.length"
-        :bordered="false"
-        icon="i-lucide-list"
-        :title="$t('invoices.noLinesTitle')"
-        :description="$t('invoices.noLinesText')"
-      >
-        <template #action>
-          <button data-write class="ed-btn" type="button" @click="addRow">
-            <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('invoices.addLine') }}
-          </button>
-        </template>
-      </EmptyState>
-      <div v-else>
-        <div class="lines-head mono">
-          <div class="c-art">{{ $t('invoices.article') }}</div>
-          <div class="c-desc">{{ $t('invoices.description') }}</div>
-          <div class="c-qty">{{ $t('invoices.qty') }}</div>
-          <div class="c-unit">{{ $t('articles.colUnit') }}</div>
-          <div class="c-price">{{ $t('articles.colPrice') }}</div>
-          <div class="c-disc">{{ $t('invoices.discPct') }}</div>
-          <div v-if="vat" class="c-vat">{{ $t('invoices.vatPct') }}</div>
-          <div class="c-amt right">{{ $t('common.amount') }}</div>
-        </div>
-        <div v-for="(row, i) in items" :key="i" class="line-row">
-          <UInput
-            v-model="row.articleName"
-            list="qd-article-names"
-            :placeholder="$t('quotes.articlePlaceholder')"
-            class="w-full"
-            @change="onArticleName(row)"
-          />
-          <UInput v-model="row.description" class="w-full" />
-          <UInput v-model.number="row.quantity" type="number" step="0.01" class="w-full" />
-          <UInput v-model="row.unit" class="w-full" />
-          <UInput v-model.number="row.unitPrice" type="number" step="0.05" class="w-full" />
-          <UInput v-model.number="row.discountPercent" type="number" step="0.1" class="w-full" />
-          <UInput
-            v-if="vat"
-            v-model.number="row.mwstPercent"
-            type="number"
-            step="0.1"
-            class="w-full"
-          />
-          <div class="amt mono">
-            <span>CHF {{ chf(lineAmount(row), 2) }}</span>
-            <button data-write type="button" class="icon-btn" @click="removeRow(i)">
-              <UIcon name="i-lucide-x" />
+    <UiCard>
+      <fieldset class="ro-fields" :disabled="!canWrite">
+        <EmptyState
+          v-if="!items.length"
+          :bordered="false"
+          icon="i-lucide-list"
+          :title="$t('invoices.noLinesTitle')"
+          :description="$t('invoices.noLinesText')"
+        >
+          <template #action>
+            <button data-write class="ed-btn" type="button" @click="addRow">
+              <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('invoices.addLine') }}
+            </button>
+          </template>
+        </EmptyState>
+        <div v-else>
+          <div class="lines-head mono">
+            <div class="c-art">{{ $t('invoices.article') }}</div>
+            <div class="c-desc">{{ $t('invoices.description') }}</div>
+            <div class="c-qty">{{ $t('invoices.qty') }}</div>
+            <div class="c-unit">{{ $t('articles.colUnit') }}</div>
+            <div class="c-price">{{ $t('articles.colPrice') }}</div>
+            <div class="c-disc">{{ $t('invoices.discPct') }}</div>
+            <div v-if="vat" class="c-vat">{{ $t('invoices.vatPct') }}</div>
+            <div class="c-amt right">{{ $t('common.amount') }}</div>
+          </div>
+          <div v-for="(row, i) in items" :key="i" class="line-row">
+            <UInput
+              v-model="row.articleName"
+              list="qd-article-names"
+              :placeholder="$t('quotes.articlePlaceholder')"
+              class="w-full"
+              @change="onArticleName(row)"
+            />
+            <UInput v-model="row.description" class="w-full" />
+            <UInput v-model.number="row.quantity" type="number" step="0.01" class="w-full" />
+            <UInput v-model="row.unit" class="w-full" />
+            <UInput v-model.number="row.unitPrice" type="number" step="0.05" class="w-full" />
+            <UInput v-model.number="row.discountPercent" type="number" step="0.1" class="w-full" />
+            <UInput
+              v-if="vat"
+              v-model.number="row.mwstPercent"
+              type="number"
+              step="0.1"
+              class="w-full"
+            />
+            <div class="amt mono">
+              <span>CHF {{ chf(lineAmount(row), 2) }}</span>
+              <button data-write type="button" class="icon-btn" @click="removeRow(i)">
+                <UIcon name="i-lucide-x" />
+              </button>
+            </div>
+          </div>
+          <div class="add-row">
+            <button data-write class="ed-btn-ghost" type="button" @click="addRow">
+              <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('invoices.addLine') }}
             </button>
           </div>
+          <!-- Native suggestions for the free-text article field. -->
+          <datalist id="qd-article-names">
+            <option v-for="n in articleNames" :key="n" :value="n" />
+          </datalist>
         </div>
-        <div class="add-row">
-          <button data-write class="ed-btn-ghost" type="button" @click="addRow">
-            <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('invoices.addLine') }}
-          </button>
-        </div>
-        <!-- Native suggestions for the free-text article field. -->
-        <datalist id="qd-article-names">
-          <option v-for="n in articleNames" :key="n" :value="n" />
-        </datalist>
-      </div>
+      </fieldset>
     </UiCard>
 
     <UiCard class="mt-4">

@@ -487,6 +487,7 @@
     "outstandingShort": "CHF {amount} dus"
   },
   "expenses": {
+    "details": "Détails de la dépense",
     "subtitle": "Suivez vos achats, avec le reçu.",
     "add": "Ajouter une dépense",
     "edit": "Modifier la dépense",

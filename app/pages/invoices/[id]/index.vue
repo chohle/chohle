@@ -345,111 +345,117 @@ const sendPreview = ref(false)
         :state="lineState"
         :validate="validate"
         novalidate
-        :inert="!canWrite"
         @submit="continueToSend"
       >
-        <UiCard>
-          <div class="grid gap-4 sm:grid-cols-2">
-            <UFormField :label="$t('common.title')" class="sm:col-span-2">
-              <UInput v-model="header.title" class="w-full" />
-            </UFormField>
-            <UFormField :label="$t('invoices.number')">
-              <UInput v-model="header.number" class="w-full" />
-            </UFormField>
-            <UFormField :label="$t('invoices.issueDate')">
-              <UiDatePicker v-model="header.issueDate" />
-            </UFormField>
-          </div>
-        </UiCard>
-
-        <UiSectionLabel>{{ $t('invoices.lineItems') }}</UiSectionLabel>
-
-        <UiCard>
-          <EmptyState
-            v-if="!items.length"
-            :bordered="false"
-            icon="i-lucide-list"
-            :title="$t('invoices.noLinesTitle')"
-            :description="$t('invoices.noLinesText')"
-          >
-            <template #action>
-              <button data-write class="ed-btn" type="button" @click="addRow">
-                <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('invoices.addLine') }}
-              </button>
-            </template>
-          </EmptyState>
-          <div v-else>
-            <div class="lines-head mono">
-              <div class="c-art">{{ $t('invoices.article') }}</div>
-              <div class="c-desc">{{ $t('invoices.description') }}</div>
-              <div class="c-qty">{{ $t('invoices.qty') }}</div>
-              <div class="c-unit">{{ $t('articles.colUnit') }}</div>
-              <div class="c-price">{{ $t('articles.colPrice') }}</div>
-              <div class="c-disc">{{ $t('invoices.discPct') }}</div>
-              <div v-if="vat" class="c-vat">{{ $t('invoices.vatPct') }}</div>
-              <div class="c-amt right">{{ $t('common.amount') }}</div>
+        <fieldset class="ro-fields" :disabled="!canWrite">
+          <UiCard>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <UFormField :label="$t('common.title')" class="sm:col-span-2">
+                <UInput v-model="header.title" class="w-full" />
+              </UFormField>
+              <UFormField :label="$t('invoices.number')">
+                <UInput v-model="header.number" class="w-full" />
+              </UFormField>
+              <UFormField :label="$t('invoices.issueDate')">
+                <UiDatePicker v-model="header.issueDate" />
+              </UFormField>
             </div>
-            <div v-for="(row, i) in items" :key="i" class="line-row">
-              <USelect
-                :model-value="row.articleId ?? undefined"
-                :items="articleItems"
-                class="w-full"
-                @update:model-value="onArticleSelect(row, $event)"
-              />
-              <UFormField :name="`items.${i}.description`">
-                <UInput v-model="row.description" class="w-full" />
-              </UFormField>
-              <UFormField :name="`items.${i}.quantity`">
-                <UInput v-model.number="row.quantity" type="number" step="0.01" class="w-full" />
-              </UFormField>
-              <UFormField :name="`items.${i}.unit`">
-                <UInput v-model="row.unit" class="w-full" />
-              </UFormField>
-              <UFormField :name="`items.${i}.unitPrice`">
-                <UInput v-model.number="row.unitPrice" type="number" step="0.05" class="w-full" />
-              </UFormField>
-              <UFormField :name="`items.${i}.discountPercent`">
-                <UInput
-                  v-model.number="row.discountPercent"
-                  type="number"
-                  step="0.1"
+          </UiCard>
+
+          <UiSectionLabel>{{ $t('invoices.lineItems') }}</UiSectionLabel>
+
+          <UiCard>
+            <EmptyState
+              v-if="!items.length"
+              :bordered="false"
+              icon="i-lucide-list"
+              :title="$t('invoices.noLinesTitle')"
+              :description="$t('invoices.noLinesText')"
+            >
+              <template #action>
+                <button data-write class="ed-btn" type="button" @click="addRow">
+                  <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('invoices.addLine') }}
+                </button>
+              </template>
+            </EmptyState>
+            <div v-else>
+              <div class="lines-head mono">
+                <div class="c-art">{{ $t('invoices.article') }}</div>
+                <div class="c-desc">{{ $t('invoices.description') }}</div>
+                <div class="c-qty">{{ $t('invoices.qty') }}</div>
+                <div class="c-unit">{{ $t('articles.colUnit') }}</div>
+                <div class="c-price">{{ $t('articles.colPrice') }}</div>
+                <div class="c-disc">{{ $t('invoices.discPct') }}</div>
+                <div v-if="vat" class="c-vat">{{ $t('invoices.vatPct') }}</div>
+                <div class="c-amt right">{{ $t('common.amount') }}</div>
+              </div>
+              <div v-for="(row, i) in items" :key="i" class="line-row">
+                <USelect
+                  :model-value="row.articleId ?? undefined"
+                  :items="articleItems"
                   class="w-full"
+                  @update:model-value="onArticleSelect(row, $event)"
                 />
-              </UFormField>
-              <UFormField v-if="vat" :name="`items.${i}.mwstPercent`">
-                <UInput v-model.number="row.mwstPercent" type="number" step="0.1" class="w-full" />
-              </UFormField>
-              <div class="amt mono">
-                <span>CHF {{ chf(lineAmount(row), 2) }}</span>
-                <button data-write type="button" class="icon-btn" @click="removeRow(i)">
-                  <UIcon name="i-lucide-x" />
+                <UFormField :name="`items.${i}.description`">
+                  <UInput v-model="row.description" class="w-full" />
+                </UFormField>
+                <UFormField :name="`items.${i}.quantity`">
+                  <UInput v-model.number="row.quantity" type="number" step="0.01" class="w-full" />
+                </UFormField>
+                <UFormField :name="`items.${i}.unit`">
+                  <UInput v-model="row.unit" class="w-full" />
+                </UFormField>
+                <UFormField :name="`items.${i}.unitPrice`">
+                  <UInput v-model.number="row.unitPrice" type="number" step="0.05" class="w-full" />
+                </UFormField>
+                <UFormField :name="`items.${i}.discountPercent`">
+                  <UInput
+                    v-model.number="row.discountPercent"
+                    type="number"
+                    step="0.1"
+                    class="w-full"
+                  />
+                </UFormField>
+                <UFormField v-if="vat" :name="`items.${i}.mwstPercent`">
+                  <UInput
+                    v-model.number="row.mwstPercent"
+                    type="number"
+                    step="0.1"
+                    class="w-full"
+                  />
+                </UFormField>
+                <div class="amt mono">
+                  <span>CHF {{ chf(lineAmount(row), 2) }}</span>
+                  <button data-write type="button" class="icon-btn" @click="removeRow(i)">
+                    <UIcon name="i-lucide-x" />
+                  </button>
+                </div>
+              </div>
+              <div class="add-row">
+                <button data-write class="ed-btn-ghost" type="button" @click="addRow">
+                  <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('invoices.addLine') }}
                 </button>
               </div>
             </div>
-            <div class="add-row">
-              <button data-write class="ed-btn-ghost" type="button" @click="addRow">
-                <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('invoices.addLine') }}
-              </button>
-            </div>
-          </div>
-        </UiCard>
+          </UiCard>
 
-        <UiCard class="mt-4">
-          <dl class="totals">
-            <div v-if="vat" class="t-row">
-              <dt class="eyebrow">{{ $t('invoices.netto') }}</dt>
-              <dd class="mono">CHF {{ chf(totals.nettoRappen, 2) }}</dd>
-            </div>
-            <div v-for="r in totals.mwstByRate" :key="r.rate" class="t-row">
-              <dt class="eyebrow">{{ $t('common.vat') }} {{ r.rate }}%</dt>
-              <dd class="mono">CHF {{ chf(r.mwstRappen, 2) }}</dd>
-            </div>
-            <div class="t-row total">
-              <dt class="eyebrow">{{ $t('common.total') }}</dt>
-              <dd class="mono">CHF {{ chf(totals.totalRappen, 2) }}</dd>
-            </div>
-          </dl>
-        </UiCard>
+          <UiCard class="mt-4">
+            <dl class="totals">
+              <div v-if="vat" class="t-row">
+                <dt class="eyebrow">{{ $t('invoices.netto') }}</dt>
+                <dd class="mono">CHF {{ chf(totals.nettoRappen, 2) }}</dd>
+              </div>
+              <div v-for="r in totals.mwstByRate" :key="r.rate" class="t-row">
+                <dt class="eyebrow">{{ $t('common.vat') }} {{ r.rate }}%</dt>
+                <dd class="mono">CHF {{ chf(r.mwstRappen, 2) }}</dd>
+              </div>
+              <div class="t-row total">
+                <dt class="eyebrow">{{ $t('common.total') }}</dt>
+                <dd class="mono">CHF {{ chf(totals.totalRappen, 2) }}</dd>
+              </div>
+            </dl>
+          </UiCard>
+        </fieldset>
       </UForm>
 
       <div class="foot">
@@ -468,7 +474,9 @@ const sendPreview = ref(false)
         <div class="space-y-6">
           <template v-if="!sendPreview">
             <UFormField :label="$t('invoices.dueDate')">
-              <UiDatePicker v-model="header.dueDate" />
+              <fieldset class="ro-fields" :disabled="!canWrite">
+                <UiDatePicker v-model="header.dueDate" />
+              </fieldset>
             </UFormField>
 
             <div class="preview-row">
