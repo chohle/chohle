@@ -147,7 +147,7 @@ function describe(e: Entry): { area: string; what: string; link?: string } {
 <template>
   <div class="page-audit">
     <UiPageHead
-      :crumb="`${$t('nav.system')} / ${$t('nav.history')}`"
+      :crumb="`${$t('nav.admin')} / ${$t('nav.history')}`"
       :title="$t('nav.history')"
       :subtitle="$t('audit.subtitle')"
     />

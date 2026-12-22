@@ -62,7 +62,6 @@ const allSections = computed<Section[]>(() => [
       { label: t('nav.invoices'), icon: 'i-lucide-file-text', to: '/invoices' },
       { label: t('nav.articles'), icon: 'i-lucide-package', to: '/articles' },
       { label: t('nav.activity'), icon: 'i-lucide-activity', to: '/activity' },
-      { label: t('nav.history'), icon: 'i-lucide-history', to: '/audit' },
       { label: t('nav.conversations'), icon: 'i-lucide-mail', to: '/conversations' },
       {
         label: t('nav.triage'),
@@ -100,7 +99,12 @@ const allSections = computed<Section[]>(() => [
           items: [{ label: t('nav.assistant'), icon: 'i-lucide-sparkles', to: '/assistant' }]
         }
       ]
-    : [])
+    : []),
+  // Admin-only pages; the section disappears for every other role.
+  {
+    label: t('nav.admin'),
+    items: [{ label: t('nav.history'), icon: 'i-lucide-history', to: '/audit' }]
+  }
 ])
 
 // A member only sees the areas they may open (shared/permissions.ts).

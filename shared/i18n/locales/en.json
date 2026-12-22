@@ -18,6 +18,7 @@
     "workspace": "Workspace",
     "finance": "Finance",
     "system": "System",
+    "admin": "Administration",
     "triage": "Triage",
     "banking": "Bank reconciliation",
     "assistant": "Assistant",
