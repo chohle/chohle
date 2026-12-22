@@ -22,7 +22,8 @@
     "banking": "Bank reconciliation",
     "assistant": "Assistant",
     "assistantSection": "AI",
-    "taxExport": "Tax export"
+    "taxExport": "Tax export",
+    "history": "History"
   },
   "demo": {
     "notice": "Demo. Your changes stay private to your browser and reset when idle.",
@@ -804,7 +805,8 @@
     "optional": "Optional",
     "retry": "Retry",
     "loadErrorTitle": "Couldn't load",
-    "loadErrorText": "Something went wrong while loading. Please try again."
+    "loadErrorText": "Something went wrong while loading. Please try again.",
+    "createdBy": "Created by {name}"
   },
   "triage": {
     "title": "Triage",
@@ -1096,5 +1098,49 @@
     "endedOthers": "Signed out everywhere else",
     "failed": "That did not work.",
     "loadFailed": "The list of devices could not be loaded."
+  },
+  "audit": {
+    "subtitle": "Who did what, and from where. Kept for two years.",
+    "search": "Search name, action, address",
+    "everyone": "Everyone",
+    "filterUser": "Show the entries of",
+    "moreFailed": "Older entries could not be loaded",
+    "refusedOnly": "Only refused attempts",
+    "emptyTitle": "Nothing here",
+    "emptyText": "Changes, sign-ins and refused attempts will show up here.",
+    "colWhen": "When",
+    "colWho": "Who",
+    "colWhat": "What",
+    "colWhere": "Record",
+    "colFrom": "From",
+    "refused": "refused ({status})",
+    "more": "Show older entries",
+    "verb": {
+      "POST": "Added",
+      "PUT": "Changed",
+      "PATCH": "Changed",
+      "DELETE": "Deleted"
+    },
+    "area": {
+      "account": "Account",
+      "profile": "Business profile"
+    },
+    "event": {
+      "auth_login": "Signed in",
+      "auth_login_failed": "Sign-in failed: wrong name or password",
+      "auth_login_failed_code": "Sign-in failed: wrong two-factor code",
+      "logout": "Signed out",
+      "mcp_write": "Assistant wrote through MCP",
+      "cli_admin_create": "Admin created on the command line",
+      "cli_admin_reset": "Account reset on the command line",
+      "cli_backup_restore": "Backup restored on the command line",
+      "sessions_ended": "Signed out everywhere else",
+      "session_ended": "Signed out another device",
+      "password_changed": "Password changed",
+      "two_factor_on": "Two-factor sign-in switched on",
+      "two_factor_off": "Two-factor sign-in switched off",
+      "invite_accepted": "Invitation or password link used"
+    },
+    "incomplete": "did not complete ({status})"
   }
 }

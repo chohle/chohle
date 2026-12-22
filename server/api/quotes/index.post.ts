@@ -2,6 +2,8 @@
 // quotes commonly start as a one-off proposal to a customer before a
 // project even exists, so project_id is optional. Customer is required;
 // the rest is filled in by the editor.
+import { stampCreator } from '~~/server/utils/audit'
+import { requestUser } from '~~/server/utils/sessionUser'
 
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
@@ -37,12 +39,17 @@ export default defineEventHandler(async (event) => {
   // Default validity: 30 days. Editor can change it.
   const validUntil = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10)
 
-  const { lastInsertRowid } = db
-    .prepare(
-      `INSERT INTO quotes (customer_id, project_id, number, title, issue_date, valid_until)
-       VALUES (?, ?, ?, ?, ?, ?)`
-    )
-    .run(customerId, projectId, '', '', issue, validUntil)
+  const creator = requestUser(event)?.id
+  const lastInsertRowid = db.transaction(() => {
+    const { lastInsertRowid: id } = db
+      .prepare(
+        `INSERT INTO quotes (customer_id, project_id, number, title, issue_date, valid_until)
+         VALUES (?, ?, ?, ?, ?, ?)`
+      )
+      .run(customerId, projectId, '', '', issue, validUntil)
+    stampCreator(db, 'quotes', id, creator)
+    return id
+  })()
 
   return { id: lastInsertRowid }
 })

@@ -1016,6 +1016,30 @@ const migrations: Migration[] = [
         PRIMARY KEY (user_id, device_hash)
       );
     `
+  },
+  {
+    name: '0055_audit_log',
+    // The history an admin reads: one row per change, sign-in or refused
+    // attempt. user_id has no foreign key on purpose, and actor repeats the
+    // name: an entry must still say who it was after the account is removed.
+    // created_by remembers which account wrote an invoice or a quote.
+    up: `
+      CREATE TABLE audit_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        at TEXT NOT NULL DEFAULT (datetime('now')),
+        user_id INTEGER,
+        actor TEXT NOT NULL DEFAULT '',
+        action TEXT NOT NULL,
+        target TEXT NOT NULL DEFAULT '',
+        status INTEGER NOT NULL DEFAULT 200,
+        ip TEXT NOT NULL DEFAULT ''
+      );
+      CREATE INDEX idx_audit_log_at ON audit_log (at);
+      CREATE INDEX idx_audit_log_user ON audit_log (user_id);
+
+      ALTER TABLE invoices ADD COLUMN created_by INTEGER REFERENCES users(id) ON DELETE SET NULL;
+      ALTER TABLE quotes ADD COLUMN created_by INTEGER REFERENCES users(id) ON DELETE SET NULL;
+    `
   }
 ]
 

@@ -150,6 +150,26 @@ describe('mcp tools', () => {
     })
   })
 
+  it('leaves a line in the history with the address the call came from', () => {
+    handleMcpMessage(
+      db,
+      token('write'),
+      {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: { name: 'create_customer', arguments: { name: 'Muster AG' } }
+      },
+      '203.0.113.9'
+    )
+    expect(db.prepare('SELECT actor, action, target, ip FROM audit_log').get()).toEqual({
+      actor: 'mcp:write token',
+      action: 'mcp.write',
+      target: 'create_customer',
+      ip: '203.0.113.9'
+    })
+  })
+
   it('refuses a write that leaves out a required field instead of guessing it', () => {
     const t = token('write')
     call(t, 'create_customer', { name: 'Muster AG' })

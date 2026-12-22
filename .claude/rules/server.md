@@ -70,6 +70,11 @@ paths:
 
 ## A new endpoint also needs
 
+- nothing for the history: `server/middleware/03.audit.ts` records every
+  changing request. Only what happens outside a request under `/api` writes its
+  own entry with `tryRecordAudit`. Never put a secret in a route address; the
+  history keeps addresses.
+
 - a line in the demo block list (`server/middleware/00.demo.ts`) if it reaches
   an outside service or the host's files;
 - a rule in `server/utils/rateLimit.ts` if it is expensive (mail, upload, model

@@ -105,7 +105,8 @@ they work with customers and sales and do not see the company's money.
 | **Bank**              | Bank connection, statements, reconciliation            |   ✓   |        |
 | **Tax export**        | Year-end export                                        |   ✓   |        |
 | **Shared inbox**      | Triage of incoming mail                                |   ✓   |        |
-| **Activity log**      | Who changed what                                       |   ✓   |        |
+| **Activity**          | Feed of business events (paid, sent, overdue)          |   ✓   |        |
+| **History**           | Who did what, sign-ins, refused attempts               |   ✓   |        |
 | **Assistant and MCP** | In-app assistant, access tokens                        |   ✓   |        |
 | **Business profile**  | Read the sender details and signatures (for documents) |   ✓   |   ✓    |
 |                       | Change them, logo, email template, reminder texts      |   ✓   |        |

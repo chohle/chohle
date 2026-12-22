@@ -78,7 +78,8 @@
     "banking": "Rapprochement bancaire",
     "assistant": "Assistant",
     "assistantSection": "IA",
-    "taxExport": "Export fiscal"
+    "taxExport": "Export fiscal",
+    "history": "Historique"
   },
   "demo": {
     "notice": "Démo. Vos modifications restent privées dans votre navigateur et sont réinitialisées après inactivité.",
@@ -804,7 +805,8 @@
     "optional": "Facultatif",
     "retry": "Réessayer",
     "loadErrorTitle": "Échec du chargement",
-    "loadErrorText": "Une erreur s'est produite lors du chargement. Réessaie."
+    "loadErrorText": "Une erreur s'est produite lors du chargement. Réessaie.",
+    "createdBy": "Créé par {name}"
   },
   "triage": {
     "title": "Triage",
@@ -1096,5 +1098,49 @@
     "endedOthers": "Déconnecté partout ailleurs",
     "failed": "Cela n'a pas fonctionné.",
     "loadFailed": "La liste des appareils n'a pas pu être chargée."
+  },
+  "audit": {
+    "subtitle": "Qui a fait quoi, et depuis où. Conservé deux ans.",
+    "search": "Rechercher nom, action, adresse",
+    "everyone": "Tout le monde",
+    "filterUser": "Afficher les entrées de",
+    "moreFailed": "Les entrées plus anciennes n'ont pas pu être chargées",
+    "refusedOnly": "Seulement les tentatives refusées",
+    "emptyTitle": "Rien pour l'instant",
+    "emptyText": "Les modifications, connexions et tentatives refusées apparaîtront ici.",
+    "colWhen": "Quand",
+    "colWho": "Qui",
+    "colWhat": "Quoi",
+    "colWhere": "Enregistrement",
+    "colFrom": "Depuis",
+    "refused": "refusé ({status})",
+    "more": "Afficher les entrées plus anciennes",
+    "verb": {
+      "POST": "Ajouté",
+      "PUT": "Modifié",
+      "PATCH": "Modifié",
+      "DELETE": "Supprimé"
+    },
+    "area": {
+      "account": "Compte",
+      "profile": "Profil de l'entreprise"
+    },
+    "event": {
+      "auth_login": "Connexion",
+      "auth_login_failed": "Connexion échouée : nom ou mot de passe incorrect",
+      "auth_login_failed_code": "Connexion échouée : code à deux facteurs incorrect",
+      "logout": "Déconnexion",
+      "mcp_write": "L'assistant a écrit via MCP",
+      "cli_admin_create": "Admin créé en ligne de commande",
+      "cli_admin_reset": "Compte réinitialisé en ligne de commande",
+      "cli_backup_restore": "Sauvegarde restaurée en ligne de commande",
+      "sessions_ended": "Déconnecté partout ailleurs",
+      "session_ended": "Autre appareil déconnecté",
+      "password_changed": "Mot de passe modifié",
+      "two_factor_on": "Connexion à deux facteurs activée",
+      "two_factor_off": "Connexion à deux facteurs désactivée",
+      "invite_accepted": "Invitation ou lien de mot de passe utilisé"
+    },
+    "incomplete": "non terminé ({status})"
   }
 }

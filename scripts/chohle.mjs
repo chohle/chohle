@@ -13,7 +13,15 @@
 // Standalone on purpose: it runs next to the built server in the production
 // image, where there is no source tree, so it needs nothing but the database
 // driver and the same password hash the app uses.
-import { copyFileSync, cpSync, existsSync, readdirSync, renameSync, rmSync } from 'node:fs'
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { pathToFileURL } from 'node:url'
@@ -34,6 +42,20 @@ export function hashPassword(password) {
  * Create the admin, or with `reset` bring an existing account back. Returns
  * what happened, for the message.
  */
+/** Leave a line in the admin's history, where the database already has one. */
+function record(db, action, target) {
+  if (
+    !db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'audit_log'").get()
+  ) {
+    return false
+  }
+  db.prepare("INSERT INTO audit_log (actor, action, target) VALUES ('command line', ?, ?)").run(
+    action,
+    String(target).slice(0, 300)
+  )
+  return true
+}
+
 export function createAdmin(db, { username, passwordHash, reset = false }) {
   const name = String(username ?? '').trim()
   if (!name || name.length > 200 || /\s/.test(name)) {
@@ -57,6 +79,7 @@ export function createAdmin(db, { username, passwordHash, reset = false }) {
       db.prepare(
         "INSERT INTO users (username, name, password_hash, role, status) VALUES (?, ?, ?, 'admin', 'active')"
       ).run(name, name, passwordHash)
+      record(db, 'cli.admin-create', name)
       return 'created'
     }
     // Everything that could keep the owner out goes: a lost password, a
@@ -77,6 +100,7 @@ export function createAdmin(db, { username, passwordHash, reset = false }) {
     ) {
       db.prepare('DELETE FROM user_sessions WHERE user_id = ?').run(existing.id)
     }
+    record(db, 'cli.admin-reset', name)
     return 'reset'
   })()
 }
@@ -264,6 +288,20 @@ async function main(argv) {
       if (answer.trim() !== 'yes') throw new CommandError('Cancelled. Nothing was changed.')
     }
     const { replaced } = restoreBackup({ ...where, name: username })
+    // Into the restored database: its history should say it was put back.
+    const restored = new Database(where.database)
+    try {
+      // A backup from before the history has no table for it yet. The note
+      // is picked up by the app once it has migrated (recordPendingRestore).
+      if (!record(restored, 'cli.backup-restore', username)) {
+        writeFileSync(`${where.database}.restored`, username)
+      }
+    } catch (err) {
+      // The restore is done; a missing history line must not read as a failure.
+      console.warn(`The restore could not be noted in the history: ${err.message}`)
+    } finally {
+      restored.close()
+    }
     console.log(
       `Restored ${username}.` +
         (replaced ? ` The database it replaced is kept as ${replaced}.` : '') +

@@ -32,6 +32,10 @@ describe('chohle admin:create', () => {
   it('creates an active admin', () => {
     expect(createAdmin(db, { username: 'eli', passwordHash: 'h1' })).toBe('created')
     expect(row('eli')).toMatchObject({ role: 'admin', status: 'active', password_hash: 'h1' })
+    // The admin's history says where the account came from.
+    expect(db.prepare('SELECT actor, action, target FROM audit_log').all()).toEqual([
+      { actor: 'command line', action: 'cli.admin-create', target: 'eli' }
+    ])
   })
 
   it('hashes the way the app verifies at sign-in', async () => {

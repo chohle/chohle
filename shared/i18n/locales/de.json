@@ -22,7 +22,8 @@
     "banking": "Bankabgleich",
     "assistant": "Assistent",
     "assistantSection": "KI",
-    "taxExport": "Steuerexport"
+    "taxExport": "Steuerexport",
+    "history": "Verlauf"
   },
   "demo": {
     "notice": "Demo. Ihre Änderungen bleiben in Ihrem Browser privat und werden bei Inaktivität zurückgesetzt.",
@@ -804,7 +805,8 @@
     "optional": "Optional",
     "retry": "Erneut versuchen",
     "loadErrorTitle": "Konnte nicht geladen werden",
-    "loadErrorText": "Beim Laden ist ein Fehler aufgetreten. Bitte versuch es erneut."
+    "loadErrorText": "Beim Laden ist ein Fehler aufgetreten. Bitte versuch es erneut.",
+    "createdBy": "Erstellt von {name}"
   },
   "triage": {
     "title": "Triage",
@@ -1096,5 +1098,49 @@
     "endedOthers": "Überall sonst abgemeldet",
     "failed": "Das hat nicht geklappt.",
     "loadFailed": "Die Geräteliste konnte nicht geladen werden."
+  },
+  "audit": {
+    "subtitle": "Wer was getan hat, und von wo. Wird zwei Jahre aufbewahrt.",
+    "search": "Name, Aktion, Adresse suchen",
+    "everyone": "Alle",
+    "filterUser": "Einträge anzeigen von",
+    "moreFailed": "Ältere Einträge konnten nicht geladen werden",
+    "refusedOnly": "Nur abgelehnte Versuche",
+    "emptyTitle": "Noch nichts",
+    "emptyText": "Änderungen, Anmeldungen und abgelehnte Versuche erscheinen hier.",
+    "colWhen": "Wann",
+    "colWho": "Wer",
+    "colWhat": "Was",
+    "colWhere": "Eintrag",
+    "colFrom": "Von",
+    "refused": "abgelehnt ({status})",
+    "more": "Ältere Einträge anzeigen",
+    "verb": {
+      "POST": "Hinzugefügt",
+      "PUT": "Geändert",
+      "PATCH": "Geändert",
+      "DELETE": "Gelöscht"
+    },
+    "area": {
+      "account": "Konto",
+      "profile": "Firmenprofil"
+    },
+    "event": {
+      "auth_login": "Angemeldet",
+      "auth_login_failed": "Anmeldung fehlgeschlagen: Name oder Passwort falsch",
+      "auth_login_failed_code": "Anmeldung fehlgeschlagen: Zwei-Faktor-Code falsch",
+      "logout": "Abgemeldet",
+      "mcp_write": "Assistent hat über MCP geschrieben",
+      "cli_admin_create": "Admin auf der Kommandozeile erstellt",
+      "cli_admin_reset": "Konto auf der Kommandozeile zurückgesetzt",
+      "cli_backup_restore": "Backup auf der Kommandozeile wiederhergestellt",
+      "sessions_ended": "Überall sonst abgemeldet",
+      "session_ended": "Anderes Gerät abgemeldet",
+      "password_changed": "Passwort geändert",
+      "two_factor_on": "Zwei-Faktor-Anmeldung eingeschaltet",
+      "two_factor_off": "Zwei-Faktor-Anmeldung ausgeschaltet",
+      "invite_accepted": "Einladung oder Passwort-Link verwendet"
+    },
+    "incomplete": "nicht abgeschlossen ({status})"
   }
 }

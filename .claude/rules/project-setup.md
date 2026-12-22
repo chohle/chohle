@@ -40,7 +40,7 @@ app/pages/            one file per screen
 app/components/       shared UI
 server/api/           endpoints, one file per route and method (invoices/[id].put.ts)
 server/routes/        endpoints outside /api (the MCP endpoint)
-server/middleware/    rate limit, demo mode, cross-site guard, session guard; run in file-name order
+server/middleware/    rate limit, demo mode, cross-site guard, session guard, history, permissions; run in file-name order
 server/plugins/       start-up work: migrations, account check, secret rotation, backups
 server/utils/         business logic, database access, PDF, mail, bank
 server/utils/assistant/   tool registry shared by the in-app assistant and the MCP server

@@ -1,3 +1,5 @@
+import { creatorName } from '~~/server/utils/audit'
+
 interface ItemRow {
   quantity: number
   unit_price_rappen: number
@@ -46,5 +48,6 @@ export default defineEventHandler(async (event) => {
     vat
   )
 
-  return { invoice, items, totals, project }
+  const createdBy = creatorName(db, (invoice as { created_by?: unknown }).created_by)
+  return { invoice, items, totals, project, createdBy }
 })

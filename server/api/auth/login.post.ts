@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { tryRecordAudit } from '~~/server/utils/audit'
 import { clientAddress } from '~~/server/utils/clientAddress'
 import {
   clearLoginFailures,
@@ -34,6 +35,16 @@ export default defineEventHandler(async (event) => {
   }
 
   const db = useDb()
+  // The name that was tried is kept, cut short: it is what tells an admin
+  // whether someone is guessing at a real account.
+  const failed = (name: string, action = 'auth.login-failed') =>
+    tryRecordAudit(db, {
+      actor: 'not signed in',
+      action,
+      target: name.trim().slice(0, 100),
+      status: 401,
+      ip: client
+    })
   // A fresh installation: tell the person at the login page what is missing,
   // instead of "wrong password" for an account that cannot exist.
   if (!db.prepare('SELECT 1 FROM users LIMIT 1').get()) {
@@ -64,6 +75,7 @@ export default defineEventHandler(async (event) => {
   const passwordOk = await verifyPassword(user?.password_hash || (await dummy()), password)
   if (!user || !user.password_hash || !passwordOk || !maySignIn(user)) {
     recordLoginFailure(client)
+    failed(username)
     throw createError({ statusCode: 401, statusMessage: 'Invalid credentials' })
   }
 
@@ -80,6 +92,7 @@ export default defineEventHandler(async (event) => {
     }
     if (!checkTwoFactor(db, user.id, code)) {
       recordLoginFailure(client)
+      failed(username, 'auth.login-failed-code')
       throw createError({
         statusCode: 401,
         statusMessage: 'Invalid code',

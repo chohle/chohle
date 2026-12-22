@@ -15,6 +15,7 @@
 import type { Database } from 'better-sqlite3'
 import pkg from '../../package.json'
 import { commitWithAudit } from './assistant/audit'
+import { tryRecordAudit } from './audit'
 import { buildProposal, PROPOSE_TOOLS, READ_TOOLS, runReadTool } from './assistant/tools'
 import type { ApiToken } from './apiTokens'
 
@@ -155,7 +156,7 @@ function errorText(err: unknown): string {
   return e?.statusMessage || e?.message || 'error'
 }
 
-function callTool(db: Database, token: ApiToken, params: unknown) {
+function callTool(db: Database, token: ApiToken, params: unknown, ip?: string) {
   const { name, arguments: rawArgs } = (params ?? {}) as { name?: unknown; arguments?: unknown }
   const args =
     rawArgs && typeof rawArgs === 'object' && !Array.isArray(rawArgs)
@@ -178,7 +179,10 @@ function callTool(db: Database, token: ApiToken, params: unknown) {
     const invalid = schemaViolation(tool.parameters as Schema, args)
     if (invalid) return text(`Invalid arguments: ${invalid}`, true)
     const proposal = buildProposal(tool.name, args)
-    return text(commitWithAudit(db, [proposal.action], `mcp:${token.name}`))
+    const result = commitWithAudit(db, [proposal.action], `mcp:${token.name}`)
+    // Not a request under /api, so the audit middleware does not see it.
+    tryRecordAudit(db, { actor: `mcp:${token.name}`, action: 'mcp.write', target: name, ip })
+    return text(result)
   } catch (err) {
     // A tool error is an answer for the model to act on, not a protocol error.
     return text(errorText(err), true)
@@ -189,7 +193,12 @@ function callTool(db: Database, token: ApiToken, params: unknown) {
  * Answer one JSON-RPC message. Returns null for a notification, which gets no
  * answer.
  */
-export function handleMcpMessage(db: Database, token: ApiToken, message: unknown): object | null {
+export function handleMcpMessage(
+  db: Database,
+  token: ApiToken,
+  message: unknown,
+  ip?: string
+): object | null {
   const msg = (message ?? {}) as JsonRpcMessage
   if (!message || typeof message !== 'object' || msg.jsonrpc !== '2.0') {
     return failure(null, -32600, 'Invalid Request')
@@ -223,7 +232,7 @@ export function handleMcpMessage(db: Database, token: ApiToken, message: unknown
     case 'tools/list':
       return result(msg.id, { tools: mcpToolsFor(token) })
     case 'tools/call':
-      return result(msg.id, callTool(db, token, msg.params))
+      return result(msg.id, callTool(db, token, msg.params, ip))
     default:
       return failure(msg.id, -32601, `Method not found: ${msg.method}`)
   }

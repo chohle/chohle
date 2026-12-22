@@ -23,6 +23,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: 'A valid access token is required' })
   }
 
+  const ip = clientAddress(event) || ''
   let body: unknown
   try {
     body = await readBody(event)
@@ -34,10 +35,10 @@ export default defineEventHandler(async (event) => {
     if (body.length === 0 || body.length > MAX_BATCH) {
       return { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } }
     }
-    const answers = body.map((m) => handleMcpMessage(db, token, m)).filter(Boolean)
+    const answers = body.map((m) => handleMcpMessage(db, token, m, ip)).filter(Boolean)
     if (answers.length) return answers
   } else {
-    const answer = handleMcpMessage(db, token, body)
+    const answer = handleMcpMessage(db, token, body, ip)
     if (answer) return answer
   }
   // Only notifications: accepted, nothing to say.

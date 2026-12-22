@@ -2,6 +2,8 @@
 // projects/[id]/invoices.post.ts. Pulls the customer + a sensible
 // title from the project so the editor lands with something to work
 // with. Valid for 30 days by default; the editor can change it.
+import { stampCreator } from '~~/server/utils/audit'
+import { requestUser } from '~~/server/utils/sessionUser'
 
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
@@ -27,12 +29,17 @@ export default defineEventHandler(async (event) => {
   const validUntil = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10)
   const title = (project.label || project.name || '').slice(0, 200)
 
-  const { lastInsertRowid } = db
-    .prepare(
-      `INSERT INTO quotes (customer_id, project_id, number, title, issue_date, valid_until)
-       VALUES (?, ?, ?, ?, ?, ?)`
-    )
-    .run(project.customer_id, project.id, '', title, issue, validUntil)
+  const creator = requestUser(event)?.id
+  const lastInsertRowid = db.transaction(() => {
+    const { lastInsertRowid: id } = db
+      .prepare(
+        `INSERT INTO quotes (customer_id, project_id, number, title, issue_date, valid_until)
+         VALUES (?, ?, ?, ?, ?, ?)`
+      )
+      .run(project.customer_id, project.id, '', title, issue, validUntil)
+    stampCreator(db, 'quotes', id, creator)
+    return id
+  })()
 
   return { id: lastInsertRowid }
 })
