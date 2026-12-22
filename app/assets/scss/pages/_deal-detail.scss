@@ -117,10 +117,6 @@
   // .email-msg styles live in components/_email-msg.scss because they're
   // shared with the Conversations page.
 
-  &__burn {
-    margin: 0 0 22px;
-  }
-
   &__burn-bar {
     height: 6px;
     background: var(--surface-3);
