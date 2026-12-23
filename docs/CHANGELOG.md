@@ -1,5 +1,74 @@
 # Changelog
 
+## [0.1.0](https://github.com/chohle/chohle/compare/v0.0.1...v0.1.0) (2026-12-23)
+
+
+### Features
+
+* a finished letter can be sent by post through ePost ([#158](https://github.com/chohle/chohle/issues/158)) ([239b3e1](https://github.com/chohle/chohle/commit/239b3e171047ef2f3c699e9594cb5b1b43cc9b67))
+* accountant role that reads the books and the tax export and changes nothing ([#134](https://github.com/chohle/chohle/issues/134)) ([997807b](https://github.com/chohle/chohle/commit/997807b0bb33e74d5f0105fcb82a50bde80926c3))
+* **activity:** real custom date range and a stat card that follows the period ([#83](https://github.com/chohle/chohle/issues/83)) ([246b2df](https://github.com/chohle/chohle/commit/246b2dfba375e508e94c1dd1dd01f78872d766fb))
+* automatic nightly and pre-upgrade backups, with a restore command ([#131](https://github.com/chohle/chohle/issues/131)) ([4526d4d](https://github.com/chohle/chohle/commit/4526d4d13cce8916b8c44aff092fdb63dc42930c))
+* Conversations with one filter bar, a customer filter and a chat layout ([#149](https://github.com/chohle/chohle/issues/149)) ([6eb84e9](https://github.com/chohle/chohle/commit/6eb84e91030ec6f1ead33bc7ba84d7f0262a899b))
+* dashboard tiles for income, expenses, open invoices and expected salary, and figures above the bars ([#156](https://github.com/chohle/chohle/issues/156)) ([5478916](https://github.com/chohle/chohle/commit/5478916b837f56d5ef38dc6dfd325f44631e08fb))
+* dashboard with one period filter and a chart that shows each month's figures ([#144](https://github.com/chohle/chohle/issues/144)) ([f8ea710](https://github.com/chohle/chohle/commit/f8ea710ed042ebd5f9f971dd669a18d8f1bdbf6c))
+* dropdown arrows turn when open and the account menu is tidier ([#145](https://github.com/chohle/chohle/issues/145)) ([1d27f19](https://github.com/chohle/chohle/commit/1d27f19bdfeef6aa4bf75a8d28dab20817b69828))
+* history of every change, sign-in and refused attempt for admins; invoices and quotes show who created them ([#133](https://github.com/chohle/chohle/issues/133)) ([a5c6f5c](https://github.com/chohle/chohle/commit/a5c6f5c843553cb760f497bc94e137da989f4063))
+* letters to customers as a PDF for a window envelope, with templates and a history per customer ([#157](https://github.com/chohle/chohle/issues/157)) ([bd71819](https://github.com/chohle/chohle/commit/bd71819d94c809a7a7e394b573c77ee25e0a5e85))
+* MCP server so an assistant you already use can work with your books ([#123](https://github.com/chohle/chohle/issues/123)) ([b04295c](https://github.com/chohle/chohle/commit/b04295c667b4198e42fff1894c37f7ad3fdb6c3a))
+* members get a start page with the documents that wait and their own latest ones ([#135](https://github.com/chohle/chohle/issues/135)) ([2e8fc36](https://github.com/chohle/chohle/commit/2e8fc36e1eb57fcac60cecb6ab8a7bba9f925e18))
+* navigation grouped by task: Invoicing, Finance, Mail and a Catalog ([#155](https://github.com/chohle/chohle/issues/155)) ([2b36c0e](https://github.com/chohle/chohle/commit/2b36c0e44c0053e8a1a64f4a3f62688600b4bbbd))
+* phone navigation with a tab per area and a sheet of its pages ([#143](https://github.com/chohle/chohle/issues/143)) ([ca9238d](https://github.com/chohle/chohle/commit/ca9238d0e1633d30ae93b8262f2cb5bec0087de9))
+* rate-limit requests per client address ([#119](https://github.com/chohle/chohle/issues/119)) ([95e092a](https://github.com/chohle/chohle/commit/95e092abbd248ea04d7aac2f4fed484797a0b759))
+* search in Conversations, and Conversations and the pipeline board fit a phone ([#147](https://github.com/chohle/chohle/issues/147)) ([5c57585](https://github.com/chohle/chohle/commit/5c57585837a55bd5657e1a99f872fd6978c79e7a))
+* **security:** rotate CHOHLE_SECRET with CHOHLE_SECRET_PREVIOUS, existing mailboxes and bank connections keep working (see docs/MAIL_SYNC.md) ([#72](https://github.com/chohle/chohle/issues/72)) ([08db0d4](https://github.com/chohle/chohle/commit/08db0d4c7289f977ac292c586c3d096fc7e4db32))
+* set the due date on an invoice draft and save it to send later ([#146](https://github.com/chohle/chohle/issues/146)) ([8ac837c](https://github.com/chohle/chohle/commit/8ac837c79fe36730c637f6231787c26e2bd72feb))
+* sign-in with Google or Microsoft, switched on in .env ([#136](https://github.com/chohle/chohle/issues/136)) ([b477cbe](https://github.com/chohle/chohle/commit/b477cbe020d51ca05ec4fb664761468221b3a574))
+* signed-in devices with sign out everywhere, and an email on a sign-in from a new device ([#132](https://github.com/chohle/chohle/issues/132)) ([7805a3a](https://github.com/chohle/chohle/commit/7805a3a20fc63caa8f73e853257089cd5b6c3a6a))
+* **tax-export:** cleaner PDF report, chronological CSV journal, receipts per vendor ([#85](https://github.com/chohle/chohle/issues/85)) ([e401ffd](https://github.com/chohle/chohle/commit/e401ffd740c58ec692769662caa6b1f0c4697e7f))
+* **tax-export:** package card, receipt progress with waivers, category breakdown ([#84](https://github.com/chohle/chohle/issues/84)) ([ec381a2](https://github.com/chohle/chohle/commit/ec381a2385afcf1a35ca30aa5a32dbec542052bc))
+* team workspace with invited users, admin and member roles ([#127](https://github.com/chohle/chohle/issues/127)) ([b4caff3](https://github.com/chohle/chohle/commit/b4caff331f2cb8f3cf7e0aee46a6f33c3bcb17da))
+* the admin account is created with a command, and company mode is a server setting ([#130](https://github.com/chohle/chohle/issues/130)) ([3812d67](https://github.com/chohle/chohle/commit/3812d67c6f560b47f220244820d118c82b760339))
+* two-factor sign-in with an authenticator app ([#128](https://github.com/chohle/chohle/issues/128)) ([c73a584](https://github.com/chohle/chohle/commit/c73a584e25eb2cd811fc51ab6834a10910bde05d))
+
+
+### Bug Fixes
+
+* admin command refuses a piped password that spans two lines ([#139](https://github.com/chohle/chohle/issues/139)) ([a0e31ad](https://github.com/chohle/chohle/commit/a0e31ad17d51ed6116c5a8163cea505849a54f27))
+* **auth:** the session secret is now NUXT_APP_SECRET; the Docker image still accepts NUXT_SESSION_PASSWORD, everyone is signed out once (see docs/HOSTING.md) ([48b3a77](https://github.com/chohle/chohle/commit/48b3a7740d2071903af30c9c699ed6742ad7740c))
+* close demo reset path traversal, paginate invoice and quote PDFs, and other audit findings ([#120](https://github.com/chohle/chohle/issues/120)) ([647ffc7](https://github.com/chohle/chohle/commit/647ffc7544d973a199cb5088747492e967b9a24e))
+* **deps:** update nodemailer, nuxt, @tiptap/core and vitest to releases with security fixes ([#71](https://github.com/chohle/chohle/issues/71)) ([e5c5fee](https://github.com/chohle/chohle/commit/e5c5feed2f69b45a6909abcb77d7751596123865))
+* **deps:** update nuxt, vite, vue-i18n, fast-xml-parser, nodemailer, undici, node-forge and tar to releases with security fixes ([48b3a77](https://github.com/chohle/chohle/commit/48b3a7740d2071903af30c9c699ed6742ad7740c))
+* harden demo mode, email handling and the Docker image; close remaining audit findings ([#121](https://github.com/chohle/chohle/issues/121)) ([6ff0b1a](https://github.com/chohle/chohle/commit/6ff0b1ae63095b1245e2a89432323996bf40dda3))
+* History and signed-in devices show times in the viewer's time zone from the first paint ([#142](https://github.com/chohle/chohle/issues/142)) ([d73b549](https://github.com/chohle/chohle/commit/d73b5495918d837fcf205f3adc466a0898495a5c))
+* History sits in its own Administration section of the sidebar ([#138](https://github.com/chohle/chohle/issues/138)) ([6257cbd](https://github.com/chohle/chohle/commit/6257cbd065711fc731761d55c15f6e256035bbed))
+* invoice and quote PDFs print the currency once on the total lines ([#140](https://github.com/chohle/chohle/issues/140)) ([57b666b](https://github.com/chohle/chohle/commit/57b666b0c5dc29fc17eff9d83b71286f6eaea606))
+* invoice lines stay on one row, and incoming messages are solid grey ([#148](https://github.com/chohle/chohle/issues/148)) ([2490ab3](https://github.com/chohle/chohle/commit/2490ab302523660bcdba821a456608d28685bead))
+* **invoices:** keep the QR-bill SVG out of the print page's SSR payload ([#82](https://github.com/chohle/chohle/issues/82)) ([23422b6](https://github.com/chohle/chohle/commit/23422b60791787f5f98c60717ab62070ae58e319))
+* MWST and totals are exact to the Rappen instead of rounded to 5 Rappen ([#141](https://github.com/chohle/chohle/issues/141)) ([92d1439](https://github.com/chohle/chohle/commit/92d14395ca61342aa65cb820f06639fd1f45fe34))
+* report invoice and quote totals to assistants, drop the blame-ignore file ([#124](https://github.com/chohle/chohle/issues/124)) ([6323d4e](https://github.com/chohle/chohle/commit/6323d4ef05fe0cfc30e5c6051535ca13253e8598))
+* restore invoice and quote PDFs after the Nuxt update, harden auth, sessions and email rendering ([#116](https://github.com/chohle/chohle/issues/116)) ([d62a85d](https://github.com/chohle/chohle/commit/d62a85d305847bb887a08e1d917a6ada6d4b70c1))
+* say why an email could not be sent, and show not-found for missing records ([#126](https://github.com/chohle/chohle/issues/126)) ([4b86ac9](https://github.com/chohle/chohle/commit/4b86ac917d8ffccbd0bd1621cfec69d98fb6c0b5))
+* switches fill their box on phones, and the phone navigation is grey and square ([#152](https://github.com/chohle/chohle/issues/152)) ([663fc93](https://github.com/chohle/chohle/commit/663fc9399f9acfc2fffbf21dddce5ea2582649e3))
+* the pipeline board shows stage names in full, fits wider phones and drags more steadily ([#150](https://github.com/chohle/chohle/issues/150)) ([8e6484f](https://github.com/chohle/chohle/commit/8e6484f0baf284e2becf1d42b3b3f9eeec562c3d))
+
+
+### Refactoring
+
+* audit cleanup, dead code removal, and config fixes ([#50](https://github.com/chohle/chohle/issues/50)) ([a091cdb](https://github.com/chohle/chohle/commit/a091cdb5ca144ae540154a6e5f91efc5a82e7338))
+* settings tabs, editor and stage lists each live in one place; unused styles removed ([#129](https://github.com/chohle/chohle/issues/129)) ([228e500](https://github.com/chohle/chohle/commit/228e500aecdf589b20100f6f0f29fa9ea09ab56c))
+
+
+### Documentation
+
+* README and docs describe chohle for one person or a company ([#151](https://github.com/chohle/chohle/issues/151)) ([86c04b0](https://github.com/chohle/chohle/commit/86c04b0debf9d29e931445ce0b2924c5c87ccde5))
+
+
+### Build
+
+* **deps:** update better-sqlite3 to v13 and isomorphic-dompurify to v4, Node.js 22.22+ or 24.15+ is now required outside Docker ([#71](https://github.com/chohle/chohle/issues/71)) ([e5c5fee](https://github.com/chohle/chohle/commit/e5c5feed2f69b45a6909abcb77d7751596123865))
+* **docker:** the image and CI now run on Node.js 26 ([88c54c7](https://github.com/chohle/chohle/commit/88c54c7099f10c34b9d6256b858b14c7c40ee464))
+
 ## 0.0.1 (2026-06-25)
 
 
