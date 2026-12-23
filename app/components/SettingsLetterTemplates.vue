@@ -14,7 +14,11 @@ const { t } = useI18n()
 const toast = useToast()
 const confirm = useConfirm()
 
-const { data: templates, refresh } = await useFetch<Template[]>('/api/letter-templates', {
+const {
+  data: templates,
+  refresh,
+  error
+} = await useFetch<Template[]>('/api/letter-templates', {
   default: () => []
 })
 
@@ -25,16 +29,33 @@ const form = reactive<{
   body: string
   closing: string
 }>({ id: null, name: '', subject: '', body: '', closing: '' })
-function edit(tpl?: Template) {
+const baseline = ref('')
+const dirty = computed(() => JSON.stringify(form) !== baseline.value)
+function show(tpl?: Template) {
   form.id = tpl?.id ?? null
   form.name = tpl?.name ?? ''
   form.subject = tpl?.subject ?? ''
   form.body = tpl?.body ?? ''
   form.closing = tpl?.closing ?? ''
+  baseline.value = JSON.stringify(form)
 }
-if (templates.value[0]) edit(templates.value[0])
+show(templates.value[0])
 
 const saving = ref(false)
+// Another template, or a new one: asks first when the open one has edits.
+async function edit(tpl?: Template) {
+  if (saving.value) return
+  if (
+    dirty.value &&
+    !(await confirm({
+      title: t('common.leaveDirtyTitle'),
+      description: t('common.leaveDirty'),
+      confirmLabel: t('common.leaveAnyway')
+    }))
+  )
+    return
+  show(tpl)
+}
 async function save() {
   if (!form.name.trim()) {
     toast.add({ title: t('letters.templateNameRequired'), color: 'error' })
@@ -49,6 +70,8 @@ async function save() {
       const { id } = await $fetch<{ id: number }>('/api/letter-templates', { method: 'POST', body })
       form.id = id
     }
+    // What was sent is what is saved; an edit made meanwhile stays unsaved.
+    baseline.value = JSON.stringify({ id: form.id, ...body })
     await refresh()
     toast.add({ title: t('letters.templateSaved'), color: 'success' })
   } catch {
@@ -58,9 +81,14 @@ async function save() {
   }
 }
 async function remove(id: number) {
-  if (!(await confirm())) return
-  await $fetch(`/api/letter-templates/${id}`, { method: 'DELETE' })
-  if (form.id === id) edit()
+  if (saving.value || !(await confirm())) return
+  try {
+    await $fetch(`/api/letter-templates/${id}`, { method: 'DELETE' })
+  } catch {
+    toast.add({ title: t('letters.failed'), color: 'error' })
+    return
+  }
+  if (form.id === id) show()
   await refresh()
 }
 // Written here: a closing brace inside the template would end the interpolation.
@@ -70,7 +98,8 @@ const braced = (name: string) => '{' + name + '}'
 <template>
   <div class="pane settings-letter-templates">
     <p class="note">{{ $t('letters.templatesIntro') }}</p>
-    <UiCard :flush="true">
+    <FetchError v-if="error" @retry="refresh()" />
+    <UiCard v-else :flush="true">
       <ul class="settings-letter-templates__list">
         <li
           v-for="tpl in templates"
@@ -78,13 +107,19 @@ const braced = (name: string) => '{' + name + '}'
           class="settings-letter-templates__row"
           :class="{ 'settings-letter-templates__row--active': form.id === tpl.id }"
         >
-          <button class="settings-letter-templates__name" type="button" @click="edit(tpl)">
+          <button
+            class="settings-letter-templates__name"
+            type="button"
+            :disabled="saving"
+            @click="edit(tpl)"
+          >
             {{ tpl.name }}
           </button>
           <button
             class="ed-btn-ghost ed-btn-sm"
             type="button"
             :aria-label="`${$t('common.delete')}: ${tpl.name}`"
+            :disabled="saving"
             @click="remove(tpl.id)"
           >
             <UIcon name="i-lucide-trash-2" class="size-3" />
@@ -95,7 +130,7 @@ const braced = (name: string) => '{' + name + '}'
         </li>
       </ul>
       <div class="settings-letter-templates__foot">
-        <button class="ed-btn ed-btn-sm" type="button" @click="edit()">
+        <button class="ed-btn ed-btn-sm" type="button" :disabled="saving" @click="edit()">
           <UIcon name="i-lucide-plus" class="size-3" />
           {{ $t('letters.templateNew') }}
         </button>
@@ -129,5 +164,7 @@ const braced = (name: string) => '{' + name + '}'
         </div>
       </div>
     </UiCard>
+
+    <UnsavedChangesGuard :dirty="dirty" />
   </div>
 </template>

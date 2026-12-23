@@ -152,7 +152,7 @@ const themes = computed(
 
         <SettingsEmailTemplate v-if="isAdmin" v-show="tab === 'email'" />
 
-        <SettingsLetterTemplates v-if="isAdmin && tab === 'letters'" />
+        <SettingsLetterTemplates v-if="isAdmin" v-show="tab === 'letters'" />
 
         <SettingsMcp v-if="tab === 'mcp'" />
 

@@ -1235,6 +1235,7 @@
     "templatesIntro": "Texts a letter can start from. In the letter editor, choose one under Template; the placeholders are filled in and the text stays editable.",
     "templateNew": "New template",
     "templateNameRequired": "Give the template a name",
+    "templatesFailed": "The templates could not be loaded. Reload the page before applying one.",
     "post": {
       "send": "Send by post",
       "confirm": "Send and pay",

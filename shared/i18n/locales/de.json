@@ -1235,6 +1235,7 @@
     "templatesIntro": "Texte, mit denen ein Brief beginnen kann. Im Brief-Editor unter Vorlage wählen; die Platzhalter werden ausgefüllt und der Text bleibt bearbeitbar.",
     "templateNew": "Neue Vorlage",
     "templateNameRequired": "Geben Sie der Vorlage einen Namen",
+    "templatesFailed": "Die Vorlagen konnten nicht geladen werden. Laden Sie die Seite neu, bevor Sie eine anwenden.",
     "post": {
       "send": "Per Post senden",
       "confirm": "Senden und bezahlen",
