@@ -1234,6 +1234,27 @@
     "failed": "Non ha funzionato. Riprova.",
     "templatesIntro": "Testi da cui può partire una lettera. Nell'editor della lettera scegline uno sotto Modello; i segnaposto vengono compilati e il testo resta modificabile.",
     "templateNew": "Nuovo modello",
-    "templateNameRequired": "Dai un nome al modello"
+    "templateNameRequired": "Dai un nome al modello",
+    "post": {
+      "send": "Invia per posta",
+      "confirm": "Invia e paga",
+      "costs": "ePost, il servizio lettere della Posta Svizzera, stampa questa lettera, la imbusta e la spedisce. ePost addebita la lettera al tuo conto ePost. L'operazione non può essere annullata.",
+      "postage": "Affrancatura",
+      "A_POST": "Posta A",
+      "B_POST": "Posta B",
+      "REGISTERED": "Raccomandata",
+      "sent": "Consegnata a ePost",
+      "failed": "ePost non ha accettato la lettera",
+      "sentOn": "Inviata per posta il {date}",
+      "refresh": "Controlla lo stato",
+      "status": {
+        "SENDING": "In consegna a ePost",
+        "CREATED": "Ricevuta da ePost",
+        "PROCESSING": "In stampa",
+        "DELIVERED": "Spedita",
+        "DELIVERED_WITH_ERROR": "Spedita con un errore",
+        "ERROR": "Non inviata"
+      }
+    }
   }
 }

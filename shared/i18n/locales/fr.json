@@ -1234,6 +1234,27 @@
     "failed": "Cela n'a pas fonctionné. Réessayez.",
     "templatesIntro": "Des textes qui servent de point de départ à une lettre. Dans l'éditeur de lettre, choisissez-en un sous Modèle ; les variables sont remplies et le texte reste modifiable.",
     "templateNew": "Nouveau modèle",
-    "templateNameRequired": "Donnez un nom au modèle"
+    "templateNameRequired": "Donnez un nom au modèle",
+    "post": {
+      "send": "Envoyer par la poste",
+      "confirm": "Envoyer et payer",
+      "costs": "ePost, le service de courrier de la Poste Suisse, imprime cette lettre, la met sous enveloppe et la poste. ePost facture la lettre à votre compte ePost. Cette action est irréversible.",
+      "postage": "Affranchissement",
+      "A_POST": "Courrier A",
+      "B_POST": "Courrier B",
+      "REGISTERED": "Recommandé",
+      "sent": "Remise à ePost",
+      "failed": "ePost n'a pas accepté la lettre",
+      "sentOn": "Envoyée par la poste le {date}",
+      "refresh": "Vérifier le statut",
+      "status": {
+        "SENDING": "En cours de remise à ePost",
+        "CREATED": "Reçue par ePost",
+        "PROCESSING": "En cours d'impression",
+        "DELIVERED": "Postée",
+        "DELIVERED_WITH_ERROR": "Postée avec une erreur",
+        "ERROR": "Non envoyée"
+      }
+    }
   }
 }

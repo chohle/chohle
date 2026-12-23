@@ -1,4 +1,5 @@
 import { creatorName } from '~~/server/utils/audit'
+import { epostConfig } from '~~/server/utils/epost'
 import { requireLetter } from '~~/server/utils/letter'
 
 export default defineEventHandler(async (event) => {
@@ -15,6 +16,8 @@ export default defineEventHandler(async (event) => {
     ...letter,
     customer_name: customer?.name ?? null,
     customer_contact: customer?.contact_person ?? null,
-    created_by_name: creatorName(db, created_by)
+    created_by_name: creatorName(db, created_by),
+    // Sending by post costs money: offered to an admin, and only when set up.
+    post_available: requestUser(event)?.role === 'admin' && !!epostConfig()
   }
 })

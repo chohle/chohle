@@ -47,6 +47,8 @@ function reachesExternalService(path: string, method: string): boolean {
     // The assistant drives an external LLM; never let a public demo visitor
     // reach it (and it could create records).
     path.startsWith('/api/assistant/') ||
+    // Letters by post go to ePost and cost money.
+    /^\/api\/letters\/[^/]+\/post(\/|$)/.test(path) ||
     // Any id spelling the handler accepts (1, 1.0, 0x1), not only digits.
     /^\/api\/mailboxes\/[^/]+\/sync$/.test(path)
   )

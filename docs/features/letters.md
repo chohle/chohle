@@ -4,7 +4,9 @@ A letter to a customer, written in chohle and printed by you: the address sits
 where the window of a Swiss envelope is, your logo, address and contact
 details are at the top of the sheet, and the letter is kept with the customer.
 
-chohle does not send the letter. You download the PDF, print it and post it.
+You download the PDF, print it and post it. Or, with an ePost account, chohle
+hands the letter to ePost, which prints and posts it for you (see
+[Sending by post](#sending-by-post)).
 
 ## Where to find it
 
@@ -42,6 +44,37 @@ at that moment. A finished letter cannot be changed or deleted any more: it is
 the record of what went out, also after the logo, your address or the customer
 change. **Download PDF** always returns that stored file.
 
+## Sending by post
+
+ePost (ePost Service AG, the letter service of Swiss Post) prints a letter,
+puts it in an envelope and posts it. **ePost bills every letter** to your
+ePost account; chohle shows no price.
+
+Set it up once:
+
+1. Open a company account at [app.epost.ch](https://app.epost.ch) and add
+   **SmartSend**. ePost confirms your address by post first.
+2. Under **User -> Public API key management**, create a key with the role
+   **SmartSend**.
+3. Set `NUXT_EPOST_API_KEY` to that key and restart chohle.
+
+A finished letter then shows **Send by post** to an admin. You choose A Mail,
+B Mail or Registered and confirm. chohle sends the stored PDF, the recipient's
+address, the envelope size and the window side to ePost, on paper only. The
+letter then shows when it was sent and its status; **Check status** asks ePost
+again. A letter goes out once; one that ePost refused can be sent again.
+
+Before the first real letter:
+
+- Send one to yourself. ePost prints nothing on its test system
+  (`NUXT_EPOST_BASE_URL=https://api-test.klara-epost.tech`, with a key from an
+  account there), so only a real letter shows how it arrives.
+- ePost asks for PDF/A files. chohle's letters are ordinary PDFs with the
+  standard Helvetica font, which was not tested against ePost. If ePost
+  refuses the file, the letter shows the reason and can be sent again.
+
+Members and the accountant do not see the button. A public demo cannot send.
+
 ## Templates
 
 A template holds a subject, a text and a closing under a name. Write one under
@@ -78,3 +111,6 @@ and open the PDF. See [team](team.md).
 - `server/utils/letterPdf.ts` draws the sheet, `server/utils/letter.ts` checks
   the input, `shared/utils/letter.ts` builds the address and fills templates.
 - Endpoints under `/api/letters` and `/api/letter-templates`.
+- `server/utils/epost.ts` talks to ePost: `POST /epost/v2/deliveries` with the
+  PDF and a metadata part, `GET /epost/v2/deliveries/{id}/status` for the
+  status. Migration `0061_letters_by_post` adds the `post_*` columns.

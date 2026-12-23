@@ -107,6 +107,12 @@ export default defineNuxtConfig({
       model: process.env.NUXT_LLM_MODEL || 'qwen2.5:7b',
       apiKey: process.env.NUXT_LLM_API_KEY || ''
     },
+    // Optional: hand finished letters to ePost (Swiss Post), which prints and
+    // posts them and bills each one. Off until NUXT_EPOST_API_KEY is set.
+    epost: {
+      apiKey: '',
+      baseUrl: 'https://api.epost.ch'
+    },
     public: {
       demo: process.env.CHOHLE_DEMO === 'true',
       // Company mode: more than one user. Decided by whoever runs the server.

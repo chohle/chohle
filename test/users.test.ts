@@ -352,6 +352,12 @@ describe('what a member may reach', () => {
     expect(mayCallApi('member', 'GET', '/api/expenses')).toBe(false)
     expect(mayCallApi('accountant', 'GET', '/api/expenses')).toBe(true)
     expect(mayCallApi('accountant', 'POST', '/api/invoices')).toBe(false)
+    // Letters: members write them, only an admin pays for the post.
+    expect(mayCallApi('member', 'PUT', '/api/letters/3')).toBe(true)
+    expect(mayCallApi('member', 'POST', '/api/letters/3/post')).toBe(false)
+    expect(mayCallApi('member', 'POST', '/api/letters/3/post/refresh')).toBe(false)
+    expect(mayCallApi('accountant', 'GET', '/api/letters/3/pdf')).toBe(true)
+    expect(mayCallApi('accountant', 'POST', '/api/letters/3/post')).toBe(false)
     expect(mayWrite('accountant')).toBe(false)
     expect(mayWrite('member')).toBe(true)
     expect(mayWrite(undefined)).toBe(true)

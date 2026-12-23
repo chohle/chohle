@@ -102,10 +102,14 @@ interface LetterRow {
   finalized_at: string | null
   created_by: number | null
   created_at: string
+  post_status: string | null
+  post_postage: string | null
+  post_sent_at: string | null
+  post_error: string | null
 }
 
 const COLUMNS =
-  'id, customer_id, recipient, language, format, window_side, letter_date, subject, body, closing, status, finalized_at, created_by, created_at'
+  'id, customer_id, recipient, language, format, window_side, letter_date, subject, body, closing, status, finalized_at, created_by, created_at, post_status, post_postage, post_sent_at, post_error'
 
 /** A letter without its stored PDF, or a 404. */
 export function requireLetter(db: Database, id: number): LetterRow {

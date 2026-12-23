@@ -1234,6 +1234,27 @@
     "failed": "Das hat nicht geklappt. Versuchen Sie es erneut.",
     "templatesIntro": "Texte, mit denen ein Brief beginnen kann. Im Brief-Editor unter Vorlage wählen; die Platzhalter werden ausgefüllt und der Text bleibt bearbeitbar.",
     "templateNew": "Neue Vorlage",
-    "templateNameRequired": "Geben Sie der Vorlage einen Namen"
+    "templateNameRequired": "Geben Sie der Vorlage einen Namen",
+    "post": {
+      "send": "Per Post senden",
+      "confirm": "Senden und bezahlen",
+      "costs": "ePost, der Briefdienst der Schweizerischen Post, druckt diesen Brief, kuvertiert ihn und gibt ihn auf. ePost verrechnet den Brief Ihrem ePost-Konto. Das lässt sich nicht rückgängig machen.",
+      "postage": "Versandart",
+      "A_POST": "A-Post",
+      "B_POST": "B-Post",
+      "REGISTERED": "Einschreiben",
+      "sent": "An ePost übergeben",
+      "failed": "ePost hat den Brief nicht angenommen",
+      "sentOn": "Per Post gesendet am {date}",
+      "refresh": "Status prüfen",
+      "status": {
+        "SENDING": "Wird an ePost übergeben",
+        "CREATED": "Bei ePost eingegangen",
+        "PROCESSING": "Wird gedruckt",
+        "DELIVERED": "Aufgegeben",
+        "DELIVERED_WITH_ERROR": "Aufgegeben mit Fehler",
+        "ERROR": "Nicht gesendet"
+      }
+    }
   }
 }
