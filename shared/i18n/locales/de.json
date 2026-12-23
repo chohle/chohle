@@ -1254,7 +1254,10 @@
         "DELIVERED": "Aufgegeben",
         "DELIVERED_WITH_ERROR": "Aufgegeben mit Fehler",
         "ERROR": "Nicht gesendet"
-      }
+      },
+      "price": "ePost nennt für diesen Brief CHF {amount}.",
+      "priceLoading": "Preis wird bei ePost angefragt …",
+      "priceUnknown": "ePost hat für diesen Brief keinen Preis genannt. Er wird zu den Tarifen von ePost verrechnet."
     }
   }
 }

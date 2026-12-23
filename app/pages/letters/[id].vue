@@ -133,6 +133,25 @@ const canPost = computed(
     letter.value?.post_available &&
     (!letter.value.post_status || letter.value.post_status === 'ERROR')
 )
+// ePost's own quote for this letter with the chosen postage. Undefined while
+// it is being asked for, null when ePost names no price.
+const price = ref<number | null>()
+let priceRun = 0
+async function loadPrice() {
+  const run = ++priceRun
+  price.value = undefined
+  try {
+    const res = await $fetch<{ price: number | null }>(`/api/letters/${id}/post/price`, {
+      method: 'POST',
+      body: { postage: postage.value }
+    })
+    if (run === priceRun) price.value = res.price
+  } catch {
+    if (run === priceRun) price.value = null
+  }
+}
+watch([postOpen, postage], ([open]) => open && loadPrice())
+
 const posting = ref(false)
 async function sendByPost() {
   posting.value = true
@@ -433,6 +452,11 @@ const frameSrc = computed(() =>
         <UFormField :label="$t('letters.post.postage')">
           <USelect v-model="postage" :items="postages" value-key="value" class="w-full" />
         </UFormField>
+        <p class="page-letter-detail__price">
+          <template v-if="price === undefined">{{ $t('letters.post.priceLoading') }}</template>
+          <template v-else-if="price === null">{{ $t('letters.post.priceUnknown') }}</template>
+          <template v-else>{{ $t('letters.post.price', { amount: price.toFixed(2) }) }}</template>
+        </p>
         <div class="page-letter-detail__modal-foot">
           <button class="ed-btn-ghost" type="button" @click="postOpen = false">
             {{ $t('common.cancel') }}

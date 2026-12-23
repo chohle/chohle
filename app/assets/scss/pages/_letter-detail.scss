@@ -15,6 +15,12 @@
     }
   }
 
+  &__price {
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: var(--ink);
+  }
+
   &__note {
     margin: 0 0 14px;
     font-size: 13px;

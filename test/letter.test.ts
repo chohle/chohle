@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { fillLetterPlaceholders, letterRecipient } from '../shared/utils/letter'
 import { letterDate, renderLetterPdf } from '../server/utils/letterPdf'
@@ -89,12 +90,24 @@ describe('letter PDF', () => {
     email: 'hello@example.ch',
     website: ''
   }
-  const base = { ...valid, format: 'c5', windowSide: 'right', sender } as const
+  const fonts = {
+    regular: readFileSync('server/assets/fonts/Geist-Regular.ttf'),
+    bold: readFileSync('server/assets/fonts/Geist-Bold.ttf')
+  }
+  const base = { ...valid, format: 'c5', windowSide: 'right', sender, fonts } as const
 
   it('renders one page for a short letter', async () => {
     const pdf = await renderLetterPdf(base)
     expect(pdf.subarray(0, 5).toString()).toBe('%PDF-')
     expect(pdf.toString('latin1').match(/\/Type \/Page\b/g)).toHaveLength(1)
+  })
+
+  it('is a PDF/A-2b with its fonts embedded', async () => {
+    const text = (await renderLetterPdf(base)).toString('latin1')
+    expect(text).toContain('<pdfaid:part>2</pdfaid:part>')
+    expect(text).toContain('<pdfaid:conformance>B</pdfaid:conformance>')
+    expect(text).toContain('/FontFile2')
+    expect(text).not.toContain('/Helvetica')
   })
 
   it('continues a long letter on a second page', async () => {

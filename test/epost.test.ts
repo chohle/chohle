@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { epostAddress, epostMetadata, epostStatus, submitToEpost } from '../server/utils/epost'
+import {
+  epostAddress,
+  epostMetadata,
+  epostPrice,
+  epostStatus,
+  submitToEpost
+} from '../server/utils/epost'
 
 const config = { apiKey: 'key-123', baseUrl: 'https://epost.test/' }
 const letter = {
@@ -116,5 +122,63 @@ describe('epostStatus', () => {
         })
       )
     ).toEqual({ status: 'DELIVERED', error: '', tracking: '98.00.1' })
+  })
+})
+
+describe('epostPrice', () => {
+  const answers = (...bodies: unknown[]) => {
+    const calls: string[] = []
+    const impl = (async (url: string) => {
+      calls.push(url)
+      return new Response(JSON.stringify(bodies[Math.min(calls.length - 1, bodies.length - 1)]), {
+        status: 200
+      })
+    }) as unknown as typeof fetch
+    return { impl, calls }
+  }
+  const noWait = async () => {}
+
+  it('asks for a preview, waits for it and returns the price on paper', async () => {
+    const { impl, calls } = answers(
+      { id: 'prev-1' },
+      { status: 'PROCESSING' },
+      {
+        status: 'FINISHED',
+        pricePreview: [
+          {
+            potentialPrices: [
+              { channel: 'DIGITAL', price: 0.4 },
+              { channel: 'PHYSICAL', price: 1.75 }
+            ]
+          }
+        ]
+      }
+    )
+    expect(await epostPrice(config, letter, impl, noWait)).toBe(1.75)
+    expect(calls).toEqual([
+      'https://epost.test/epost/preview/delivery-prices',
+      'https://epost.test/epost/preview/delivery-prices/prev-1/status',
+      'https://epost.test/epost/preview/delivery-prices/prev-1/status'
+    ])
+  })
+
+  it('gives no price when the preview fails or names none', async () => {
+    expect(
+      await epostPrice(config, letter, answers({ id: 'p' }, { status: 'ERROR' }).impl, noWait)
+    ).toBeNull()
+    expect(
+      await epostPrice(
+        config,
+        letter,
+        answers({ id: 'p' }, { status: 'FINISHED', pricePreview: [{ potentialPrices: [] }] }).impl,
+        noWait
+      )
+    ).toBeNull()
+  })
+
+  it('stops asking after a while', async () => {
+    const { impl, calls } = answers({ id: 'p' }, { status: 'PROCESSING' })
+    expect(await epostPrice(config, letter, impl, noWait)).toBeNull()
+    expect(calls).toHaveLength(9)
   })
 })

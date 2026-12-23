@@ -66,6 +66,21 @@ export function parseLetterTemplate(body: Record<string, unknown>): TemplateInpu
   }
 }
 
+let fonts: Promise<{ regular: Buffer; bold: Buffer }> | undefined
+
+// Geist, the typeface of the app (server/assets/fonts, SIL Open Font License).
+function letterFonts() {
+  const read = async (name: string) => {
+    const data = await useStorage('assets:server').getItemRaw(`fonts/${name}`)
+    if (!data) throw new Error(`Font ${name} is missing from the build`)
+    return Buffer.from(data as Uint8Array)
+  }
+  fonts ??= Promise.all([read('Geist-Regular.ttf'), read('Geist-Bold.ttf')]).then(
+    ([regular, bold]) => ({ regular: regular!, bold: bold! })
+  )
+  return fonts
+}
+
 /** The PDF of a letter with the sender and logo as they are now. */
 export async function letterPdf(db: Database, letter: LetterInput): Promise<Buffer> {
   const sender = (db.prepare('SELECT * FROM sender WHERE id = 1').get() ?? {}) as Record<
@@ -83,7 +98,8 @@ export async function letterPdf(db: Database, letter: LetterInput): Promise<Buff
       email: sender.email ?? '',
       website: sender.website ?? ''
     },
-    logo: await readImageUpload(sender.logo_path)
+    logo: await readImageUpload(sender.logo_path),
+    fonts: await letterFonts()
   })
 }
 

@@ -1254,7 +1254,10 @@
         "DELIVERED": "Postée",
         "DELIVERED_WITH_ERROR": "Postée avec une erreur",
         "ERROR": "Non envoyée"
-      }
+      },
+      "price": "ePost indique CHF {amount} pour cette lettre.",
+      "priceLoading": "Demande du prix à ePost …",
+      "priceUnknown": "ePost n'a indiqué aucun prix pour cette lettre. Elle est facturée aux tarifs d'ePost."
     }
   }
 }

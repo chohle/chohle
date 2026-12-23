@@ -48,7 +48,8 @@ change. **Download PDF** always returns that stored file.
 
 ePost (ePost Service AG, the letter service of Swiss Post) prints a letter,
 puts it in an envelope and posts it. **ePost bills every letter** to your
-ePost account; chohle shows no price.
+ePost account. Before you confirm, the dialog shows the price ePost quotes for
+this letter and postage.
 
 Set it up once:
 
@@ -69,9 +70,8 @@ Before the first real letter:
 - Send one to yourself. ePost prints nothing on its test system
   (`NUXT_EPOST_BASE_URL=https://api-test.klara-epost.tech`, with a key from an
   account there), so only a real letter shows how it arrives.
-- ePost asks for PDF/A files. chohle's letters are ordinary PDFs with the
-  standard Helvetica font, which was not tested against ePost. If ePost
-  refuses the file, the letter shows the reason and can be sent again.
+- If ePost refuses a letter, the letter shows ePost's reason and can be sent
+  again.
 
 Members and the accountant do not see the button. A public demo cannot send.
 
@@ -108,9 +108,11 @@ and open the PDF. See [team](team.md).
 
 - Tables `letters` and `letter_templates` (migration `0060_letters`). The PDF
   of a finished letter is stored in the `pdf` column.
+- The PDF is a PDF/A-2b with the Geist typeface embedded
+  (`server/assets/fonts`, SIL Open Font License), which is what ePost asks for.
 - `server/utils/letterPdf.ts` draws the sheet, `server/utils/letter.ts` checks
   the input, `shared/utils/letter.ts` builds the address and fills templates.
 - Endpoints under `/api/letters` and `/api/letter-templates`.
 - `server/utils/epost.ts` talks to ePost: `POST /epost/v2/deliveries` with the
   PDF and a metadata part, `GET /epost/v2/deliveries/{id}/status` for the
-  status. Migration `0061_letters_by_post` adds the `post_*` columns.
+  status, `POST /epost/preview/delivery-prices` for the quote. Migration `0061_letters_by_post` adds the `post_*` columns.

@@ -131,6 +131,57 @@ export async function submitToEpost(
   return String(id)
 }
 
+/**
+ * What ePost would charge for the letter on paper, in francs, or null when it
+ * gives no price. Nothing is sent: this is ePost's preview, which answers a
+ * moment later, so the result is asked for a few times.
+ */
+export async function epostPrice(
+  config: EpostConfig,
+  letter: EpostLetter,
+  fetchImpl: Fetch = fetch,
+  wait: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))
+): Promise<number | null> {
+  const base = config.baseUrl.replace(/\/+$/, '')
+  const headers = { 'X-API-KEY': config.apiKey, Accept: 'application/json' }
+  const form = new FormData()
+  form.append(
+    'files',
+    new Blob([new Uint8Array(letter.pdf)], { type: 'application/pdf' }),
+    letter.fileName
+  )
+  form.append('metadata', JSON.stringify(epostMetadata(letter)))
+  const created = await fetchImpl(`${base}/epost/preview/delivery-prices`, {
+    method: 'POST',
+    headers,
+    body: form,
+    signal: AbortSignal.timeout(60_000)
+  })
+  if (!created.ok) throw await failure(created)
+  const { id } = (await created.json()) as { id?: string }
+  if (!id) return null
+
+  for (let attempt = 0; attempt < 8; attempt++) {
+    await wait(attempt === 0 ? 300 : 1000)
+    const res = await fetchImpl(
+      `${base}/epost/preview/delivery-prices/${encodeURIComponent(id)}/status`,
+      { headers, signal: AbortSignal.timeout(30_000) }
+    )
+    if (!res.ok) throw await failure(res)
+    const body = (await res.json()) as {
+      status?: string
+      pricePreview?: Array<{
+        potentialPrices?: Array<{ channel?: string; price?: number; errorMessage?: string }>
+      }>
+    }
+    if (body.status === 'PROCESSING') continue
+    if (body.status !== 'FINISHED') return null
+    const paper = body.pricePreview?.[0]?.potentialPrices?.find((p) => p.channel === 'PHYSICAL')
+    return typeof paper?.price === 'number' && Number.isFinite(paper.price) ? paper.price : null
+  }
+  return null
+}
+
 export interface EpostStatus {
   status: string
   error: string
