@@ -4,7 +4,6 @@
     ".": {
       "release-type": "node",
       "package-name": "chohle",
-      "release-as": "0.1.0",
       "changelog-path": "docs/CHANGELOG.md",
       "include-component-in-tag": false,
       "bootstrap-sha": "cb0f302a5bb237fabd009831b622d4fbc09fe88b",
