@@ -52,7 +52,7 @@ The VAT field only appears when the sender is **VAT-registered**
 `vat_rate` stays `0`. When set, the [tax export](tax-export.md) computes
 the input VAT contained in the gross amount as
 `gross × rate / (100 + rate)` (i.e. the Vorsteuer you can
-reclaim), rounded to the Rappen. Expenses booked before 0.0.2 keep the
+reclaim), rounded to the Rappen. Expenses booked before 0.1.0 keep the
 5-Rappen rounding they were exported with (`legacy_round5`).
 
 ## Receipts (attachments)

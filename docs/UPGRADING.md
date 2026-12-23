@@ -5,7 +5,7 @@ What to do when moving an existing installation to a newer version. The
 what needs your attention.
 
 The database is migrated on the first start of a new version, and an older
-version cannot read it afterwards. From 0.0.2 on, chohle copies the database and
+version cannot read it afterwards. From 0.1.0 on, chohle copies the database and
 the uploads by itself before it migrates ([Backups](features/backups.md)).
 That copy sits on the same disk as the data, so for the step away from 0.0.1,
 which changes a lot, also back up the data volume yourself first.
@@ -21,7 +21,7 @@ which changes a lot, also back up the data volume yourself first.
 | `NUXT_ADMIN_USERNAME`, `NUXT_ADMIN_PASSWORD` | No longer read. Delete both lines. Your account and its password stay as they are in the database.                                                                  |
 | `CHOHLE_TEAM`                                | New and optional. `true` if several people should work in the instance. See [Accounts, company mode and roles](features/team.md).                                   |
 | `NUXT_RATE_LIMIT_TRUSTED_PROXY_HOPS`         | Only if you run your own reverse proxy instead of the bundled Caddy: set it to `1`. Otherwise all visitors count as one client and share one rate limit.            |
-| `CHOHLE_TAG`                                 | New and optional. Pins the image version, for example `CHOHLE_TAG=0.0.2`.                                                                                           |
+| `CHOHLE_TAG`                                 | New and optional. Pins the image version, for example `CHOHLE_TAG=0.1.0`.                                                                                           |
 
 Changing `CHOHLE_SECRET` on an instance with connected mailboxes or a bank
 connection needs the rotation steps in

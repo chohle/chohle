@@ -73,7 +73,7 @@ divided by 100 for display (`de-CH` formatting).
 - **Exact Rappen**: each per-rate MWST amount is rounded to the Rappen
   and the total is the sum of net and MWST. There is no 5-Rappen rounding:
   invoices are paid by QR-bill and bank transfer, not in coins.
-- **Documents from before 0.0.2**: invoices and quotes that were already
+- **Documents from before 0.1.0**: invoices and quotes that were already
   sent when the rounding was removed carry `legacy_round5 = 1` and keep
   the old rounding (MWST per rate and total to 0.05), so their amounts
   stay what the customer received. A quote with the flag passes it on to
