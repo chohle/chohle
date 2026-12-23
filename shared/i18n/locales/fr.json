@@ -1254,11 +1254,17 @@
         "PROCESSING": "En cours d'impression",
         "DELIVERED": "Postée",
         "DELIVERED_WITH_ERROR": "Postée avec une erreur",
-        "ERROR": "Non envoyée"
+        "ERROR": "Non envoyée",
+        "UNKNOWN": "Réception par ePost incertaine"
       },
       "price": "ePost indique CHF {amount} pour cette lettre.",
       "priceLoading": "Demande du prix à ePost …",
-      "priceUnknown": "ePost n'a indiqué aucun prix pour cette lettre. Elle est facturée aux tarifs d'ePost."
+      "priceUnknown": "ePost n'a indiqué aucun prix pour cette lettre. Elle est facturée aux tarifs d'ePost.",
+      "priceFailed": "Le prix n'a pas pu être demandé à ePost. La lettre est facturée aux tarifs d'ePost.",
+      "unclear": "On ignore si ePost a reçu cette lettre. Vérifiez dans votre compte ePost. Si elle n'y est pas, libérez la lettre pour l'envoyer à nouveau.",
+      "release": "Pas chez ePost : libérer",
+      "releaseTitle": "Libérer cette lettre ?",
+      "releaseText": "Ne le faites qu'après avoir vérifié votre compte ePost. Si ePost a bien reçu la lettre et que vous l'envoyez à nouveau, elle est postée et facturée deux fois."
     }
   }
 }

@@ -124,10 +124,20 @@ interface LetterRow {
   post_postage: string | null
   post_sent_at: string | null
   post_error: string | null
+  post_unclear: number
 }
 
-const COLUMNS =
-  'id, customer_id, recipient, language, format, window_side, letter_date, subject, body, closing, status, finalized_at, created_by, created_at, post_status, post_postage, post_sent_at, post_error'
+/**
+ * SQL for "nobody knows whether ePost has this letter": the handover ended
+ * without an answer, or it was started and never finished (the server stopped
+ * in between). A handover still running is given five minutes first.
+ */
+export const POST_UNCLEAR = `post_delivery_id IS NULL AND (
+  post_status = 'UNKNOWN'
+  OR (post_status = 'SENDING' AND post_sent_at < datetime('now', '-5 minutes'))
+)`
+
+const COLUMNS = `id, customer_id, recipient, language, format, window_side, letter_date, subject, body, closing, status, finalized_at, created_by, created_at, post_status, post_postage, post_sent_at, post_error, (${POST_UNCLEAR}) AS post_unclear`
 
 /** A letter without its stored PDF, or a 404. */
 export function requireLetter(db: Database, id: number): LetterRow {

@@ -95,6 +95,13 @@ export function epostMetadata(letter: EpostLetter) {
   }
 }
 
+/**
+ * ePost looked at the request and said no (a 4xx answer): nothing was accepted,
+ * so nothing is billed and the letter may be sent again. Every other failure
+ * (no answer, a timeout, a server error) leaves open whether ePost has it.
+ */
+export class EpostRefused extends Error {}
+
 async function failure(res: Response): Promise<Error> {
   let detail = ''
   try {
@@ -103,7 +110,8 @@ async function failure(res: Response): Promise<Error> {
   } catch {
     /* no readable body */
   }
-  return new Error(`ePost answered ${res.status}${detail ? ` (${detail.slice(0, 300)})` : ''}`)
+  const message = `ePost answered ${res.status}${detail ? ` (${detail.slice(0, 300)})` : ''}`
+  return res.status >= 400 && res.status < 500 ? new EpostRefused(message) : new Error(message)
 }
 
 /** Submits the letter and returns ePost's delivery id. */

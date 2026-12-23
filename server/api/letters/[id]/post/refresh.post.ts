@@ -26,11 +26,10 @@ export default defineEventHandler(async (event) => {
     })
   }
   if (result.status) {
-    db.prepare('UPDATE letters SET post_status = ?, post_error = ? WHERE id = ?').run(
-      result.status,
-      result.error || null,
-      id
-    )
+    // Only for the delivery that was asked about: a newer attempt keeps its own state.
+    db.prepare(
+      'UPDATE letters SET post_status = ?, post_error = ? WHERE id = ? AND post_delivery_id = ?'
+    ).run(result.status, result.error || null, id, row.post_delivery_id)
   }
   return result
 })

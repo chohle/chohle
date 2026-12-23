@@ -1254,11 +1254,17 @@
         "PROCESSING": "Wird gedruckt",
         "DELIVERED": "Aufgegeben",
         "DELIVERED_WITH_ERROR": "Aufgegeben mit Fehler",
-        "ERROR": "Nicht gesendet"
+        "ERROR": "Nicht gesendet",
+        "UNKNOWN": "Unklar, ob ePost ihn hat"
       },
       "price": "ePost nennt für diesen Brief CHF {amount}.",
       "priceLoading": "Preis wird bei ePost angefragt …",
-      "priceUnknown": "ePost hat für diesen Brief keinen Preis genannt. Er wird zu den Tarifen von ePost verrechnet."
+      "priceUnknown": "ePost hat für diesen Brief keinen Preis genannt. Er wird zu den Tarifen von ePost verrechnet.",
+      "priceFailed": "Der Preis konnte bei ePost nicht angefragt werden. Der Brief wird zu den Tarifen von ePost verrechnet.",
+      "unclear": "Es ist nicht bekannt, ob ePost diesen Brief erhalten hat. Schauen Sie in Ihrem ePost-Konto nach. Ist er nicht dort, geben Sie den Brief frei, um ihn erneut zu senden.",
+      "release": "Nicht bei ePost: freigeben",
+      "releaseTitle": "Diesen Brief freigeben?",
+      "releaseText": "Tun Sie das erst, nachdem Sie Ihr ePost-Konto geprüft haben. Hat ePost den Brief doch erhalten und Sie senden ihn erneut, wird er zweimal versendet und verrechnet."
     }
   }
 }

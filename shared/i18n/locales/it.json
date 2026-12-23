@@ -1254,11 +1254,17 @@
         "PROCESSING": "In stampa",
         "DELIVERED": "Spedita",
         "DELIVERED_WITH_ERROR": "Spedita con un errore",
-        "ERROR": "Non inviata"
+        "ERROR": "Non inviata",
+        "UNKNOWN": "Non è chiaro se ePost l'abbia"
       },
       "price": "ePost indica CHF {amount} per questa lettera.",
       "priceLoading": "Richiesta del prezzo a ePost …",
-      "priceUnknown": "ePost non ha indicato alcun prezzo per questa lettera. Viene addebitata alle tariffe di ePost."
+      "priceUnknown": "ePost non ha indicato alcun prezzo per questa lettera. Viene addebitata alle tariffe di ePost.",
+      "priceFailed": "Non è stato possibile chiedere il prezzo a ePost. La lettera viene addebitata alle tariffe di ePost.",
+      "unclear": "Non si sa se ePost abbia ricevuto questa lettera. Controlla nel tuo conto ePost. Se non c'è, sblocca la lettera per inviarla di nuovo.",
+      "release": "Non è da ePost: sblocca",
+      "releaseTitle": "Sbloccare questa lettera?",
+      "releaseText": "Fallo solo dopo aver controllato il tuo conto ePost. Se ePost ha ricevuto la lettera e la invii di nuovo, viene spedita e addebitata due volte."
     }
   }
 }

@@ -70,6 +70,8 @@ describe('rate limit rules', () => {
     expect(rateLimitRuleFor('POST', '/api/assistant/chat')).toBe(RATE_LIMIT_RULES.assistant)
     expect(rateLimitRuleFor('POST', '/api/invoices/12/send')).toBe(RATE_LIMIT_RULES.mail)
     expect(rateLimitRuleFor('POST', '/api/quotes/3/send')).toBe(RATE_LIMIT_RULES.mail)
+    expect(rateLimitRuleFor('POST', '/api/letters/7/post')).toBe(RATE_LIMIT_RULES.mail)
+    expect(rateLimitRuleFor('POST', '/api/letters/7/post/price')).toBe(RATE_LIMIT_RULES.heavy)
     expect(rateLimitRuleFor('POST', '/api/bank/import')).toBe(RATE_LIMIT_RULES.heavy)
     expect(rateLimitRuleFor('POST', '/api/expenses/4/attachments')).toBe(RATE_LIMIT_RULES.heavy)
     expect(rateLimitRuleFor('POST', '/api/quotes/4/documents/upload')).toBe(RATE_LIMIT_RULES.heavy)

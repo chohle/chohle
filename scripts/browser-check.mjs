@@ -288,6 +288,19 @@ try {
     data: { name: 'Not allowed' }
   })
   check(refused.status() === 403, 'the server refuses an accountant who tries anyway')
+  // Sending a letter by post is billed: an admin's alone.
+  for (const [role, who] of [
+    ['member', member],
+    ['accountant', accountant]
+  ]) {
+    for (const action of ['post', 'post/price', 'post/release']) {
+      const res = await who.context.request.post(`${url}/api/letters/1/${action}`, {
+        headers: { origin: url },
+        data: { postage: 'A_POST' }
+      })
+      check(res.status() === 403, `${role} may not call letters/1/${action}`)
+    }
+  }
   check(
     accountant.problems.length === 0,
     'accountant: nothing failed in the browser',

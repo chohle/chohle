@@ -1254,11 +1254,17 @@
         "PROCESSING": "Being printed",
         "DELIVERED": "Posted",
         "DELIVERED_WITH_ERROR": "Posted with an error",
-        "ERROR": "Not sent"
+        "ERROR": "Not sent",
+        "UNKNOWN": "Unclear whether ePost has it"
       },
       "price": "ePost quotes CHF {amount} for this letter.",
       "priceLoading": "Asking ePost for the price …",
-      "priceUnknown": "ePost named no price for this letter. It is billed at ePost's rates."
+      "priceUnknown": "ePost named no price for this letter. It is billed at ePost's rates.",
+      "priceFailed": "The price could not be asked from ePost. The letter is billed at ePost's rates.",
+      "unclear": "It is not known whether ePost received this letter. Look in your ePost account. If it is not there, release the letter to send it again.",
+      "release": "Not at ePost: release",
+      "releaseTitle": "Release this letter?",
+      "releaseText": "Do this only after checking your ePost account. If ePost did receive the letter and you send it again, it is posted and billed twice."
     }
   }
 }

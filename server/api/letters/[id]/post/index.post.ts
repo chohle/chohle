@@ -1,4 +1,10 @@
-import { POSTAGES, epostConfig, submitToEpost, type Postage } from '~~/server/utils/epost'
+import {
+  EpostRefused,
+  POSTAGES,
+  epostConfig,
+  submitToEpost,
+  type Postage
+} from '~~/server/utils/epost'
 import { requireLetter } from '~~/server/utils/letter'
 
 // Hands a finished letter to ePost, which prints and posts it. ePost bills the
@@ -26,7 +32,8 @@ export default defineEventHandler(async (event) => {
   // (and pay for) the same letter twice. A letter ePost refused can be sent again.
   const claimed = db
     .prepare(
-      `UPDATE letters SET post_status = 'SENDING', post_postage = ?, post_error = NULL
+      `UPDATE letters SET post_status = 'SENDING', post_postage = ?, post_error = NULL,
+              post_delivery_id = NULL, post_sent_at = datetime('now')
        WHERE id = ? AND status = 'final' AND (post_status IS NULL OR post_status = 'ERROR')`
     )
     .run(postage, id)
@@ -55,7 +62,12 @@ export default defineEventHandler(async (event) => {
     return { ok: true, status: 'CREATED' }
   } catch (error) {
     const message = error instanceof Error ? error.message : 'ePost could not be reached'
-    db.prepare("UPDATE letters SET post_status = 'ERROR', post_error = ? WHERE id = ?").run(
+    // Only a clear "no" from ePost frees the letter for another try. After a
+    // timeout or a broken answer ePost may have it: it stays blocked until an
+    // admin has looked in the ePost account (post/release).
+    const status = error instanceof EpostRefused ? 'ERROR' : 'UNKNOWN'
+    db.prepare('UPDATE letters SET post_status = ?, post_error = ? WHERE id = ?').run(
+      status,
       message,
       id
     )

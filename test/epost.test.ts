@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  EpostRefused,
   epostAddress,
   epostMetadata,
   epostPrice,
@@ -88,6 +89,19 @@ describe('submitToEpost', () => {
     const error = await submitToEpost(config, letter, refuse).catch((e: Error) => e)
     expect((error as Error).message).toBe('ePost answered 400 (INVALID: Data invalid)')
     expect((error as Error).message).not.toContain('key-123')
+    expect(error).toBeInstanceOf(EpostRefused)
+  })
+
+  it('does not call a server error or a lost connection a refusal', async () => {
+    const down = (async () => new Response('', { status: 503 })) as unknown as typeof fetch
+    const lost = (async () => {
+      throw new TypeError('fetch failed')
+    }) as unknown as typeof fetch
+    for (const impl of [down, lost]) {
+      const error = await submitToEpost(config, letter, impl).catch((e: Error) => e)
+      expect(error).toBeInstanceOf(Error)
+      expect(error).not.toBeInstanceOf(EpostRefused)
+    }
   })
 
   it('does not take an answer without an id for a sent letter', async () => {

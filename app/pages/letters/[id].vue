@@ -22,6 +22,7 @@ interface Letter {
   post_sent_at: string | null
   post_error: string | null
   post_available: boolean
+  post_unclear: boolean
 }
 interface Template {
   id: number
@@ -161,8 +162,9 @@ const canPost = computed(
     (!letter.value.post_status || letter.value.post_status === 'ERROR')
 )
 // ePost's own quote for this letter with the chosen postage. Undefined while
-// it is being asked for, null when ePost names no price.
-const price = ref<number | null>()
+// it is being asked for, null when ePost names no price, 'failed' when the
+// question itself did not get through.
+const price = ref<number | null | 'failed'>()
 let priceRun = 0
 async function loadPrice() {
   const run = ++priceRun
@@ -174,7 +176,7 @@ async function loadPrice() {
     })
     if (run === priceRun) price.value = res.price
   } catch {
-    if (run === priceRun) price.value = null
+    if (run === priceRun) price.value = 'failed'
   }
 }
 watch([postOpen, postage], ([open]) => open && loadPrice())
@@ -192,6 +194,29 @@ async function sendByPost() {
       description: (error as { statusMessage?: string })?.statusMessage,
       color: 'error'
     })
+  } finally {
+    await refresh()
+    posting.value = false
+  }
+}
+// Handed over, as far as ePost has confirmed.
+const posted = computed(
+  () => !['SENDING', 'UNKNOWN', 'ERROR'].includes(letter.value?.post_status ?? '')
+)
+async function releasePost() {
+  if (
+    !(await confirm({
+      title: t('letters.post.releaseTitle'),
+      description: t('letters.post.releaseText'),
+      confirmLabel: t('letters.post.release')
+    }))
+  )
+    return
+  posting.value = true
+  try {
+    await $fetch(`/api/letters/${id}/post/release`, { method: 'POST' })
+  } catch {
+    toast.add({ title: t('letters.failed'), color: 'error' })
   } finally {
     await refresh()
     posting.value = false
@@ -361,20 +386,32 @@ const frameSrc = computed(() =>
     </p>
 
     <p v-if="letter.post_status" class="page-letter-detail__note">
-      <template v-if="letter.post_sent_at">
+      <template v-if="posted && letter.post_sent_at">
         {{ $t('letters.post.sentOn', { date: dateCh(letter.post_sent_at.slice(0, 10)) }) }}
         · {{ $t(`letters.post.${letter.post_postage}`) }} ·
       </template>
       {{ $t(`letters.post.status.${letter.post_status}`) }}
       <span v-if="letter.post_error"> · {{ letter.post_error }}</span>
       <button
-        v-if="letter.post_available && letter.post_sent_at"
+        v-if="letter.post_available && posted && letter.post_sent_at"
         class="ed-btn-ghost ed-btn-sm"
         type="button"
         :disabled="posting"
         @click="refreshPost"
       >
         <UIcon name="i-lucide-refresh-cw" class="size-3" /> {{ $t('letters.post.refresh') }}
+      </button>
+    </p>
+    <p v-if="letter.post_unclear" class="page-letter-detail__note" role="alert">
+      {{ $t('letters.post.unclear') }}
+      <button
+        v-if="letter.post_available"
+        class="ed-btn-ghost ed-btn-sm"
+        type="button"
+        :disabled="posting"
+        @click="releasePost"
+      >
+        {{ $t('letters.post.release') }}
       </button>
     </p>
 
@@ -502,13 +539,19 @@ const frameSrc = computed(() =>
         <p class="page-letter-detail__price">
           <template v-if="price === undefined">{{ $t('letters.post.priceLoading') }}</template>
           <template v-else-if="price === null">{{ $t('letters.post.priceUnknown') }}</template>
+          <template v-else-if="price === 'failed'">{{ $t('letters.post.priceFailed') }}</template>
           <template v-else>{{ $t('letters.post.price', { amount: price.toFixed(2) }) }}</template>
         </p>
         <div class="page-letter-detail__modal-foot">
           <button class="ed-btn-ghost" type="button" @click="postOpen = false">
             {{ $t('common.cancel') }}
           </button>
-          <button class="ed-btn-primary" type="button" :disabled="posting" @click="sendByPost">
+          <button
+            class="ed-btn-primary"
+            type="button"
+            :disabled="posting || price === undefined"
+            @click="sendByPost"
+          >
             {{ $t('letters.post.confirm') }}
           </button>
         </div>

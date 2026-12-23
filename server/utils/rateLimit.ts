@@ -60,6 +60,8 @@ const HEAVY = [
   /^\/api\/sender\/logo$/,
   /^\/api\/customers\/[^/]+\/logo$/,
   /^\/api\/bank\/import$/,
+  // Uploads the letter to ePost for a quote.
+  /^\/api\/letters\/[^/]+\/post\/price$/,
   /^\/api\/bank\/connection\/sync$/,
   /^\/api\/mailboxes\/[^/]+\/sync$/,
   /^\/api\/demo\/reset$/

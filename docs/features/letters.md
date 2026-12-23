@@ -46,6 +46,11 @@ change. **Download PDF** always returns that stored file.
 
 ## Sending by post
 
+> **Work in progress.** This is built against ePost's published API and was
+> tried against a stand-in server only. No letter has gone through ePost yet,
+> on its test system or the real one. If you have an ePost company account,
+> try it on the test system first and report what you see.
+
 ePost (ePost Service AG, the letter service of Swiss Post) prints a letter,
 puts it in an envelope and posts it. **ePost bills every letter** to your
 ePost account. Before you confirm, the dialog shows the price ePost quotes for
@@ -64,6 +69,11 @@ B Mail or Registered and confirm. chohle sends the stored PDF, the recipient's
 address, the envelope size and the window side to ePost, on paper only. The
 letter then shows when it was sent and its status; **Check status** asks ePost
 again. A letter goes out once; one that ePost refused can be sent again.
+
+If the handover ends without an answer (a timeout, or the server stopped in
+between), chohle cannot know whether ePost has the letter. It then stays
+blocked and says so. Look in your ePost account: if the letter is not there,
+**Not at ePost: release** frees it to be sent again.
 
 Before the first real letter:
 
