@@ -1220,7 +1220,6 @@
     "templateName": "Nome del modello",
     "templateSaved": "Modello salvato",
     "templates": "Modelli di lettera",
-    "templatesHint": "Salva una lettera come modello dal suo editor. Applicando un modello vengono compilati:",
     "noTemplates": "Ancora nessun modello.",
     "body": "Testo",
     "closing": "Formula di saluto",
@@ -1232,6 +1231,9 @@
     "finishedOn": "Conclusa il {date}",
     "download": "Scarica PDF",
     "saved": "Salvato",
-    "failed": "Non ha funzionato. Riprova."
+    "failed": "Non ha funzionato. Riprova.",
+    "templatesIntro": "Testi da cui può partire una lettera. Nell'editor della lettera scegline uno sotto Modello; i segnaposto vengono compilati e il testo resta modificabile.",
+    "templateNew": "Nuovo modello",
+    "templateNameRequired": "Dai un nome al modello"
   }
 }

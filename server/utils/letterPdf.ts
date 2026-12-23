@@ -17,7 +17,6 @@ const ADDRESS = {
 }
 const TEXT_LEFT = 22 * MM
 const TEXT_WIDTH = PAGE.width - TEXT_LEFT - 20 * MM
-const FOOTER_TOP = PAGE.height - 15 * MM
 
 export interface LetterPdfInput {
   recipient: string
@@ -55,21 +54,22 @@ export function renderLetterPdf(letter: LetterPdfInput): Promise<Buffer> {
   const { sender } = letter
   const pdf = new PDFDocument({
     size: 'A4',
-    // Kept until the end, so the footer can be put on every page.
-    bufferPages: true,
     margins: { top: 25 * MM, bottom: 22 * MM, left: TEXT_LEFT, right: 20 * MM }
   })
   const chunks: Buffer[] = []
   pdf.on('data', (c: Buffer) => chunks.push(c))
   const done = new Promise<Buffer>((resolve) => pdf.on('end', () => resolve(Buffer.concat(chunks))))
 
-  // Letterhead: the logo, else the sender's name. On the side the window is not.
+  // Letterhead, on the side the window is not: the logo or the name, then the
+  // sender's address and how to reach them.
   const headX = letter.windowSide === 'left' ? ADDRESS.x.right : TEXT_LEFT
+  let headY = 15 * MM
   let drewLogo = false
   if (letter.logo) {
     try {
-      pdf.image(letter.logo, headX, 15 * MM, { fit: [170, 40] })
+      pdf.image(letter.logo, headX, headY, { fit: [170, 40] })
       drewLogo = true
+      headY += 46
     } catch {
       /* fall back to the name */
     }
@@ -77,9 +77,24 @@ export function renderLetterPdf(letter: LetterPdfInput): Promise<Buffer> {
   if (!drewLogo && sender.name) {
     pdf
       .font('Helvetica-Bold')
-      .fontSize(15)
+      .fontSize(13)
       .fillColor('#111')
-      .text(sender.name, headX, 17 * MM, { width: 80 * MM, lineBreak: false })
+      .text(sender.name, headX, headY, { width: ADDRESS.width, lineBreak: false, ellipsis: true })
+    headY += 19
+  }
+  const details = [
+    // Beside a logo the name is written out; under the name it would repeat.
+    drewLogo ? sender.name : '',
+    sender.street,
+    [sender.zip, sender.city].filter(Boolean).join(' '),
+    sender.phone,
+    sender.email,
+    sender.website
+  ].filter(Boolean)
+  pdf.font('Helvetica').fontSize(8).fillColor('#444')
+  for (const line of details) {
+    pdf.text(line, headX, headY, { width: ADDRESS.width, lineBreak: false, ellipsis: true })
+    headY += 10.5
   }
 
   // The window: a small return line, then the recipient.
@@ -161,29 +176,6 @@ export function renderLetterPdf(letter: LetterPdfInput): Promise<Buffer> {
   if (letter.closing) pdf.text(letter.closing, TEXT_LEFT, pdf.y, { width: TEXT_WIDTH })
   pdf.moveDown(3.2)
   if (sender.name) pdf.text(sender.name, TEXT_LEFT, pdf.y, { width: TEXT_WIDTH })
-
-  // The sender's contact details at the foot of every page.
-  const footer = [
-    [sender.name, sender.street, [sender.zip, sender.city].filter(Boolean).join(' ')]
-      .filter(Boolean)
-      .join(', '),
-    sender.phone,
-    sender.email,
-    sender.website
-  ]
-    .filter(Boolean)
-    .join('   ·   ')
-  const pages = pdf.bufferedPageRange()
-  for (let i = pages.start; footer && i < pages.start + pages.count; i++) {
-    pdf.switchToPage(i)
-    // Below the bottom margin, where text would otherwise start a new page.
-    pdf.page.margins.bottom = 0
-    pdf
-      .font('Helvetica')
-      .fontSize(7.5)
-      .fillColor('#777')
-      .text(footer, TEXT_LEFT, FOOTER_TOP, { width: TEXT_WIDTH, align: 'center', lineBreak: false })
-  }
 
   pdf.end()
   return done

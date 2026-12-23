@@ -1220,7 +1220,6 @@
     "templateName": "Name of the template",
     "templateSaved": "Template saved",
     "templates": "Letter templates",
-    "templatesHint": "Save a letter as a template from its editor. These are filled in when a template is applied:",
     "noTemplates": "No templates yet.",
     "body": "Text",
     "closing": "Closing",
@@ -1232,6 +1231,9 @@
     "finishedOn": "Finished on {date}",
     "download": "Download PDF",
     "saved": "Saved",
-    "failed": "That did not work. Try again."
+    "failed": "That did not work. Try again.",
+    "templatesIntro": "Texts a letter can start from. In the letter editor, choose one under Template; the placeholders are filled in and the text stays editable.",
+    "templateNew": "New template",
+    "templateNameRequired": "Give the template a name"
   }
 }

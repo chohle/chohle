@@ -38,7 +38,16 @@ function cancelChange() {
   confirmOpen.value = false
 }
 
-type Tab = 'appearance' | 'general' | 'mail' | 'reminders' | 'email' | 'signatures' | 'mcp' | 'team'
+type Tab =
+  | 'appearance'
+  | 'general'
+  | 'mail'
+  | 'reminders'
+  | 'email'
+  | 'letters'
+  | 'signatures'
+  | 'mcp'
+  | 'team'
 // Hash-driven so the OAuth callback's `#mail-sync` redirect lands on the
 // right tab without a separate state ping pong.
 const tab = ref<Tab>(route.hash === '#mail-sync' ? 'mail' : 'appearance')
@@ -52,6 +61,7 @@ const tabs = computed(() => [
         { value: 'mail', label: t('settings.mailSync.tab') },
         { value: 'reminders', label: t('settings.reminderTemplates.tab') },
         { value: 'email', label: t('settings.emailTemplate') },
+        { value: 'letters', label: t('letters.templates') },
         { value: 'signatures', label: t('settings.signatures.tab') },
         ...(isDemo ? [] : [{ value: 'mcp', label: t('settings.mcp.tab') }]),
         // Users exist in company mode only (CHOHLE_TEAM).
@@ -141,6 +151,8 @@ const themes = computed(
         <SettingsReminders v-if="isAdmin" v-show="tab === 'reminders'" />
 
         <SettingsEmailTemplate v-if="isAdmin" v-show="tab === 'email'" />
+
+        <SettingsLetterTemplates v-if="isAdmin && tab === 'letters'" />
 
         <SettingsMcp v-if="tab === 'mcp'" />
 

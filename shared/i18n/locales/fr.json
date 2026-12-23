@@ -1220,7 +1220,6 @@
     "templateName": "Nom du modèle",
     "templateSaved": "Modèle enregistré",
     "templates": "Modèles de lettre",
-    "templatesHint": "Enregistrez une lettre comme modèle depuis son éditeur. Sont remplis lors de l'application d'un modèle :",
     "noTemplates": "Pas encore de modèles.",
     "body": "Texte",
     "closing": "Formule de politesse",
@@ -1232,6 +1231,9 @@
     "finishedOn": "Terminée le {date}",
     "download": "Télécharger le PDF",
     "saved": "Enregistré",
-    "failed": "Cela n'a pas fonctionné. Réessayez."
+    "failed": "Cela n'a pas fonctionné. Réessayez.",
+    "templatesIntro": "Des textes qui servent de point de départ à une lettre. Dans l'éditeur de lettre, choisissez-en un sous Modèle ; les variables sont remplies et le texte reste modifiable.",
+    "templateNew": "Nouveau modèle",
+    "templateNameRequired": "Donnez un nom au modèle"
   }
 }

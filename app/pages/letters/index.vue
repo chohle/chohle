@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { LETTER_PLACEHOLDERS } from '~~/shared/utils/letter'
-
 interface LetterRow {
   id: number
   customer_id: number | null
@@ -11,22 +9,13 @@ interface LetterRow {
   status: 'draft' | 'final'
   created_by_name: string
 }
-interface Template {
-  id: number
-  name: string
-}
 
 const { t } = useI18n()
 const toast = useToast()
-const confirm = useConfirm()
 
 const { data: letters, error } = await useFetch<LetterRow[]>('/api/letters', {
   default: () => []
 })
-const { data: templates, refresh: refreshTemplates } = await useFetch<Template[]>(
-  '/api/letter-templates',
-  { default: () => [] }
-)
 
 // A letter starts from a customer: the address and the language come from there.
 const pickerOpen = ref(false)
@@ -53,17 +42,9 @@ async function create() {
   }
 }
 
-async function removeTemplate(id: number) {
-  if (!(await confirm())) return
-  await $fetch(`/api/letter-templates/${id}`, { method: 'DELETE' })
-  await refreshTemplates()
-}
-
 // The first line of the address stands in when the customer is gone.
 const who = (l: LetterRow) => l.customer_name || l.recipient.split('\n')[0] || '—'
 const open = (id: number) => navigateTo(`/letters/${id}`)
-// Written here: a closing brace inside the template would end the interpolation.
-const braced = (name: string) => '{' + name + '}'
 </script>
 
 <template>
@@ -124,29 +105,6 @@ const braced = (name: string) => '{' + name + '}'
           </tbody>
         </table>
       </div>
-    </UiCard>
-
-    <UiSectionLabel>{{ $t('letters.templates') }}</UiSectionLabel>
-    <UiCard>
-      <p class="page-letters__hint">
-        {{ $t('letters.templatesHint') }}
-        <code v-for="p in LETTER_PLACEHOLDERS" :key="p" class="mono">{{ braced(p) }}</code>
-      </p>
-      <p v-if="!templates.length" class="page-letters__muted">{{ $t('letters.noTemplates') }}</p>
-      <ul v-else class="page-letters__templates">
-        <li v-for="tpl in templates" :key="tpl.id">
-          <span>{{ tpl.name }}</span>
-          <button
-            data-write
-            type="button"
-            class="ed-btn-ghost"
-            :aria-label="`${$t('common.delete')}: ${tpl.name}`"
-            @click="removeTemplate(tpl.id)"
-          >
-            <UIcon name="i-lucide-trash-2" class="size-3.5" /> {{ $t('common.delete') }}
-          </button>
-        </li>
-      </ul>
     </UiCard>
 
     <UModal v-model:open="pickerOpen" :title="$t('letters.new')">

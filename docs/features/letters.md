@@ -1,15 +1,17 @@
 # Letters (postal mail)
 
 A letter to a customer, written in chohle and printed by you: the address sits
-where the window of a Swiss envelope is, your logo and sender details are on
-the sheet, and the letter is kept with the customer.
+where the window of a Swiss envelope is, your logo, address and contact
+details are at the top of the sheet, and the letter is kept with the customer.
 
 chohle does not send the letter. You download the PDF, print it and post it.
 
 ## Where to find it
 
 - **Sidebar -> Mail -> Letters** (route `/letters`): every letter, newest
-  first, and the list of templates.
+  first.
+- **Settings -> Letter templates** (admins): write, change and delete
+  templates.
 - **Customer -> Letters**: the letters to that customer, and **New letter**.
 
 ## Writing a letter
@@ -42,8 +44,9 @@ change. **Download PDF** always returns that stored file.
 
 ## Templates
 
-**Save as template** in the editor keeps the subject, text and closing under a
-name. Applying a template to a draft fills these in and replaces:
+A template holds a subject, a text and a closing under a name. Write one under
+**Settings -> Letter templates**, or use **Save as template** in the letter
+editor. Applying a template to a draft fills these in and replaces:
 
 | Placeholder  | Becomes                                      |
 | ------------ | -------------------------------------------- |
@@ -52,7 +55,8 @@ name. Applying a template to a draft fills these in and replaces:
 | `{date}`     | The letter's date                            |
 | `{sender}`   | Your name or company                         |
 
-The text stays editable afterwards. Templates are deleted on the Letters page.
+The text stays editable afterwards. Templates are written, changed and deleted
+under **Settings -> Letter templates**.
 
 ## The window position
 
