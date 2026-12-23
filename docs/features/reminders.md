@@ -56,8 +56,8 @@ Filled in at send time:
 | `{customer}`     | Customer name from the invoice.                     |
 | `{number}`       | Invoice number.                                     |
 | `{amount}`       | Invoice total in CHF, Swiss formatted (`1'250.00`). |
-| `{issued}`       | Invoice issue date (`YYYY-MM-DD`).                  |
-| `{due}`          | Invoice due date (`YYYY-MM-DD`).                    |
+| `{issued}`       | Invoice issue date (`31.01.2026`).                  |
+| `{due}`          | Invoice due date (`31.01.2026`).                    |
 | `{days_overdue}` | Whole calendar days since the due date.             |
 | `{sender}`       | Your sender name from the Billing page.             |
 

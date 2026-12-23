@@ -62,6 +62,11 @@ export interface ReminderContext {
   senderName: string
 }
 
+function dateFmt(iso: string): string {
+  const [y, m, d] = iso.split('-')
+  return d ? `${d}.${m}.${y}` : iso
+}
+
 // Fills the placeholder slots in a reminder template. Same placeholder
 // set as the existing email_template ({customer}, {number}, {sender})
 // plus the reminder-specific ones ({amount}, {issued}, {due},
@@ -87,8 +92,8 @@ export function renderTemplate(
     .replaceAll('{customer}', () => v(ctx.customerName))
     .replaceAll('{number}', () => v(ctx.invoiceNumber))
     .replaceAll('{amount}', () => v(ctx.amountChf))
-    .replaceAll('{issued}', () => v(ctx.issuedDate))
-    .replaceAll('{due}', () => v(ctx.dueDate))
+    .replaceAll('{issued}', () => v(dateFmt(ctx.issuedDate)))
+    .replaceAll('{due}', () => v(dateFmt(ctx.dueDate)))
     .replaceAll('{days_overdue}', () => String(ctx.daysOverdue))
     .replaceAll('{sender}', () => v(ctx.senderName))
 }

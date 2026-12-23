@@ -105,8 +105,8 @@ describe('renderTemplate', () => {
       'Hallo {customer}, Rechnung {number} über CHF {amount} (Datum {issued}, ' +
       'fällig {due}, {days_overdue} Tage). {sender}'
     expect(renderTemplate(tpl, ctx)).toBe(
-      "Hallo ACME AG, Rechnung R-2026-001 über CHF 1'250.00 (Datum 2026-04-01, " +
-        'fällig 2026-05-01, 30 Tage). Studio Müller'
+      "Hallo ACME AG, Rechnung R-2026-001 über CHF 1'250.00 (Datum 01.04.2026, " +
+        'fällig 01.05.2026, 30 Tage). Studio Müller'
     )
   })
 
