@@ -1235,6 +1235,36 @@
     "templatesIntro": "Texte, mit denen ein Brief beginnen kann. Im Brief-Editor unter Vorlage wählen; die Platzhalter werden ausgefüllt und der Text bleibt bearbeitbar.",
     "templateNew": "Neue Vorlage",
     "templateNameRequired": "Geben Sie der Vorlage einen Namen",
-    "templatesFailed": "Die Vorlagen konnten nicht geladen werden. Laden Sie die Seite neu, bevor Sie eine anwenden."
+    "templatesFailed": "Die Vorlagen konnten nicht geladen werden. Laden Sie die Seite neu, bevor Sie eine anwenden.",
+    "post": {
+      "send": "Per Post senden",
+      "confirm": "Senden und bezahlen",
+      "costs": "ePost, der Briefdienst der Schweizerischen Post, druckt diesen Brief, kuvertiert ihn und gibt ihn auf. ePost verrechnet den Brief Ihrem ePost-Konto. Das lässt sich nicht rückgängig machen.",
+      "postage": "Versandart",
+      "A_POST": "A-Post",
+      "B_POST": "B-Post",
+      "REGISTERED": "Einschreiben",
+      "sent": "An ePost übergeben",
+      "failed": "ePost hat den Brief nicht angenommen",
+      "sentOn": "Per Post gesendet am {date}",
+      "refresh": "Status prüfen",
+      "status": {
+        "SENDING": "Wird an ePost übergeben",
+        "CREATED": "Bei ePost eingegangen",
+        "PROCESSING": "Wird gedruckt",
+        "DELIVERED": "Aufgegeben",
+        "DELIVERED_WITH_ERROR": "Aufgegeben mit Fehler",
+        "ERROR": "Nicht gesendet",
+        "UNKNOWN": "Unklar, ob ePost ihn hat"
+      },
+      "price": "ePost nennt für diesen Brief CHF {amount}.",
+      "priceLoading": "Preis wird bei ePost angefragt …",
+      "priceUnknown": "ePost hat für diesen Brief keinen Preis genannt. Er wird zu den Tarifen von ePost verrechnet.",
+      "priceFailed": "Der Preis konnte bei ePost nicht angefragt werden. Der Brief wird zu den Tarifen von ePost verrechnet.",
+      "unclear": "Es ist nicht bekannt, ob ePost diesen Brief erhalten hat. Schauen Sie in Ihrem ePost-Konto nach. Ist er nicht dort, geben Sie den Brief frei, um ihn erneut zu senden.",
+      "release": "Nicht bei ePost: freigeben",
+      "releaseTitle": "Diesen Brief freigeben?",
+      "releaseText": "Tun Sie das erst, nachdem Sie Ihr ePost-Konto geprüft haben. Hat ePost den Brief doch erhalten und Sie senden ihn erneut, wird er zweimal versendet und verrechnet."
+    }
   }
 }

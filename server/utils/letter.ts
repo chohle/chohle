@@ -68,6 +68,21 @@ export function parseLetterTemplate(body: Record<string, unknown>): TemplateInpu
   }
 }
 
+let fonts: Promise<{ regular: Buffer; bold: Buffer }> | undefined
+
+// Geist, the typeface of the app (server/assets/fonts, SIL Open Font License).
+function letterFonts() {
+  const read = async (name: string) => {
+    const data = await useStorage('assets:server').getItemRaw(`fonts/${name}`)
+    if (!data) throw new Error(`Font ${name} is missing from the build`)
+    return Buffer.from(data as Uint8Array)
+  }
+  fonts ??= Promise.all([read('Geist-Regular.ttf'), read('Geist-Bold.ttf')]).then(
+    ([regular, bold]) => ({ regular: regular!, bold: bold! })
+  )
+  return fonts
+}
+
 /** The PDF of a letter with the sender and logo as they are now. */
 export async function letterPdf(db: Database, letter: LetterInput): Promise<Buffer> {
   const sender = (db.prepare('SELECT * FROM sender WHERE id = 1').get() ?? {}) as Record<
@@ -85,7 +100,8 @@ export async function letterPdf(db: Database, letter: LetterInput): Promise<Buff
       email: sender.email ?? '',
       website: sender.website ?? ''
     },
-    logo: await readImageUpload(sender.logo_path)
+    logo: await readImageUpload(sender.logo_path),
+    fonts: await letterFonts()
   })
 }
 
@@ -104,10 +120,24 @@ interface LetterRow {
   finalized_at: string | null
   created_by: number | null
   created_at: string
+  post_status: string | null
+  post_postage: string | null
+  post_sent_at: string | null
+  post_error: string | null
+  post_unclear: number
 }
 
-const COLUMNS =
-  'id, customer_id, recipient, language, format, window_side, letter_date, subject, body, closing, status, finalized_at, created_by, created_at'
+/**
+ * SQL for "nobody knows whether ePost has this letter": the handover ended
+ * without an answer, or it was started and never finished (the server stopped
+ * in between). A handover still running is given five minutes first.
+ */
+export const POST_UNCLEAR = `post_delivery_id IS NULL AND (
+  post_status = 'UNKNOWN'
+  OR (post_status = 'SENDING' AND post_sent_at < datetime('now', '-5 minutes'))
+)`
+
+const COLUMNS = `id, customer_id, recipient, language, format, window_side, letter_date, subject, body, closing, status, finalized_at, created_by, created_at, post_status, post_postage, post_sent_at, post_error, (${POST_UNCLEAR}) AS post_unclear`
 
 /** A letter without its stored PDF, or a 404. */
 export function requireLetter(db: Database, id: number): LetterRow {

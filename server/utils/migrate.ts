@@ -1156,6 +1156,18 @@ const migrations: Migration[] = [
         created_at TEXT NOT NULL DEFAULT (datetime('now'))
       );
     `
+  },
+  {
+    name: '0061_letters_by_post',
+    // A finished letter can be handed to ePost to be printed and posted. The
+    // delivery id is what ePost knows it by; the status is the last one read.
+    up: `
+      ALTER TABLE letters ADD COLUMN post_delivery_id TEXT;
+      ALTER TABLE letters ADD COLUMN post_status TEXT;
+      ALTER TABLE letters ADD COLUMN post_postage TEXT;
+      ALTER TABLE letters ADD COLUMN post_sent_at TEXT;
+      ALTER TABLE letters ADD COLUMN post_error TEXT;
+    `
   }
 ]
 

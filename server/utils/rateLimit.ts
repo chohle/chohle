@@ -60,6 +60,8 @@ const HEAVY = [
   /^\/api\/sender\/logo$/,
   /^\/api\/customers\/[^/]+\/logo$/,
   /^\/api\/bank\/import$/,
+  // Uploads the letter to ePost for a quote.
+  /^\/api\/letters\/[^/]+\/post\/price$/,
   /^\/api\/bank\/connection\/sync$/,
   /^\/api\/mailboxes\/[^/]+\/sync$/,
   /^\/api\/demo\/reset$/
@@ -70,7 +72,8 @@ const MAIL = [
   /^\/api\/projects\/[^/]+\/emails$/,
   /^\/api\/team\/users$/,
   /^\/api\/team\/users\/[^/]+\/invite$/,
-  /^\/api\/_dev\/test-mail$/
+  /^\/api\/_dev\/test-mail$/,
+  /^\/api\/letters\/[^/]+\/post$/
 ]
 
 /** The rule a request falls under, or null for static build assets. */

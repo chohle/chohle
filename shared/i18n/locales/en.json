@@ -1235,6 +1235,36 @@
     "templatesIntro": "Texts a letter can start from. In the letter editor, choose one under Template; the placeholders are filled in and the text stays editable.",
     "templateNew": "New template",
     "templateNameRequired": "Give the template a name",
-    "templatesFailed": "The templates could not be loaded. Reload the page before applying one."
+    "templatesFailed": "The templates could not be loaded. Reload the page before applying one.",
+    "post": {
+      "send": "Send by post",
+      "confirm": "Send and pay",
+      "costs": "ePost, the letter service of Swiss Post, prints this letter, puts it in an envelope and posts it. ePost bills the letter to your ePost account. This cannot be undone.",
+      "postage": "Postage",
+      "A_POST": "A Mail",
+      "B_POST": "B Mail",
+      "REGISTERED": "Registered",
+      "sent": "Handed to ePost",
+      "failed": "ePost did not take the letter",
+      "sentOn": "Sent by post on {date}",
+      "refresh": "Check status",
+      "status": {
+        "SENDING": "Being handed to ePost",
+        "CREATED": "Received by ePost",
+        "PROCESSING": "Being printed",
+        "DELIVERED": "Posted",
+        "DELIVERED_WITH_ERROR": "Posted with an error",
+        "ERROR": "Not sent",
+        "UNKNOWN": "Unclear whether ePost has it"
+      },
+      "price": "ePost quotes CHF {amount} for this letter.",
+      "priceLoading": "Asking ePost for the price …",
+      "priceUnknown": "ePost named no price for this letter. It is billed at ePost's rates.",
+      "priceFailed": "The price could not be asked from ePost. The letter is billed at ePost's rates.",
+      "unclear": "It is not known whether ePost received this letter. Look in your ePost account. If it is not there, release the letter to send it again.",
+      "release": "Not at ePost: release",
+      "releaseTitle": "Release this letter?",
+      "releaseText": "Do this only after checking your ePost account. If ePost did receive the letter and you send it again, it is posted and billed twice."
+    }
   }
 }

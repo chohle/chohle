@@ -39,6 +39,8 @@ export interface LetterPdfInput {
     website: string
   }
   logo?: Buffer | null
+  /** The typeface, embedded in the file. */
+  fonts: { regular: Buffer; bold: Buffer }
 }
 
 /** "23. Dezember 2026" in the letter's language. */
@@ -53,10 +55,17 @@ export function letterDate(date: string, language: string): string {
 
 export function renderLetterPdf(letter: LetterPdfInput): Promise<Buffer> {
   const { sender } = letter
+  // PDF/A-2b: every font is embedded and the colours are declared, so a print
+  // service (ePost asks for PDF/A) reproduces the sheet exactly.
   const pdf = new PDFDocument({
     size: 'A4',
+    pdfVersion: '1.7',
+    subset: 'PDF/A-2b',
+    info: { Title: letter.subject || 'Letter', Author: sender.name },
     margins: { top: 25 * MM, bottom: 22 * MM, left: TEXT_LEFT, right: 20 * MM }
   })
+  pdf.registerFont('Regular', letter.fonts.regular)
+  pdf.registerFont('Bold', letter.fonts.bold)
   const chunks: Buffer[] = []
   pdf.on('data', (c: Buffer) => chunks.push(c))
   const done = new Promise<Buffer>((resolve) => pdf.on('end', () => resolve(Buffer.concat(chunks))))
@@ -77,7 +86,7 @@ export function renderLetterPdf(letter: LetterPdfInput): Promise<Buffer> {
   }
   if (!drewLogo && sender.name) {
     pdf
-      .font('Helvetica-Bold')
+      .font('Bold')
       .fontSize(13)
       .fillColor('#111')
       .text(sender.name, headX, headY, { width: ADDRESS.width, lineBreak: false, ellipsis: true })
@@ -92,7 +101,7 @@ export function renderLetterPdf(letter: LetterPdfInput): Promise<Buffer> {
     sender.email,
     sender.website
   ].filter(Boolean)
-  pdf.font('Helvetica').fontSize(8).fillColor('#444')
+  pdf.font('Regular').fontSize(8).fillColor('#444')
   for (const line of details) {
     pdf.text(line, headX, headY, { width: ADDRESS.width, lineBreak: false, ellipsis: true })
     headY += 10.5
@@ -102,7 +111,7 @@ export function renderLetterPdf(letter: LetterPdfInput): Promise<Buffer> {
   const x = ADDRESS.x[letter.windowSide]
   // A long address is set smaller rather than pushed out of the window.
   const lines = letter.recipient.split('\n').filter((l) => l.trim())
-  pdf.font('Helvetica')
+  pdf.font('Regular')
   let size = 11
   while (
     size > 7 &&
@@ -130,7 +139,7 @@ export function renderLetterPdf(letter: LetterPdfInput): Promise<Buffer> {
 
   const place = [sender.city, letterDate(letter.date, letter.language)].filter(Boolean).join(', ')
   pdf
-    .font('Helvetica')
+    .font('Regular')
     .fontSize(11)
     .fillColor('#111')
     .text(place, TEXT_LEFT, 98 * MM, {
@@ -139,12 +148,12 @@ export function renderLetterPdf(letter: LetterPdfInput): Promise<Buffer> {
 
   pdf.y = 112 * MM
   if (letter.subject) {
-    pdf.font('Helvetica-Bold').fontSize(11).text(letter.subject, TEXT_LEFT, pdf.y, {
+    pdf.font('Bold').fontSize(11).text(letter.subject, TEXT_LEFT, pdf.y, {
       width: TEXT_WIDTH
     })
     pdf.moveDown(1.2)
   }
-  pdf.font('Helvetica').fontSize(11).fillColor('#111')
+  pdf.font('Regular').fontSize(11).fillColor('#111')
   for (const paragraph of letter.body.split(/\n{2,}/)) {
     if (!paragraph.trim()) continue
     pdf.text(paragraph, TEXT_LEFT, pdf.y, { width: TEXT_WIDTH, lineGap: 2.5 })

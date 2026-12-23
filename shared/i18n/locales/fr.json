@@ -1235,6 +1235,36 @@
     "templatesIntro": "Des textes qui servent de point de départ à une lettre. Dans l'éditeur de lettre, choisissez-en un sous Modèle ; les variables sont remplies et le texte reste modifiable.",
     "templateNew": "Nouveau modèle",
     "templateNameRequired": "Donnez un nom au modèle",
-    "templatesFailed": "Les modèles n'ont pas pu être chargés. Rechargez la page avant d'en appliquer un."
+    "templatesFailed": "Les modèles n'ont pas pu être chargés. Rechargez la page avant d'en appliquer un.",
+    "post": {
+      "send": "Envoyer par la poste",
+      "confirm": "Envoyer et payer",
+      "costs": "ePost, le service de courrier de la Poste Suisse, imprime cette lettre, la met sous enveloppe et la poste. ePost facture la lettre à votre compte ePost. Cette action est irréversible.",
+      "postage": "Affranchissement",
+      "A_POST": "Courrier A",
+      "B_POST": "Courrier B",
+      "REGISTERED": "Recommandé",
+      "sent": "Remise à ePost",
+      "failed": "ePost n'a pas accepté la lettre",
+      "sentOn": "Envoyée par la poste le {date}",
+      "refresh": "Vérifier le statut",
+      "status": {
+        "SENDING": "En cours de remise à ePost",
+        "CREATED": "Reçue par ePost",
+        "PROCESSING": "En cours d'impression",
+        "DELIVERED": "Postée",
+        "DELIVERED_WITH_ERROR": "Postée avec une erreur",
+        "ERROR": "Non envoyée",
+        "UNKNOWN": "Réception par ePost incertaine"
+      },
+      "price": "ePost indique CHF {amount} pour cette lettre.",
+      "priceLoading": "Demande du prix à ePost …",
+      "priceUnknown": "ePost n'a indiqué aucun prix pour cette lettre. Elle est facturée aux tarifs d'ePost.",
+      "priceFailed": "Le prix n'a pas pu être demandé à ePost. La lettre est facturée aux tarifs d'ePost.",
+      "unclear": "On ignore si ePost a reçu cette lettre. Vérifiez dans votre compte ePost. Si elle n'y est pas, libérez la lettre pour l'envoyer à nouveau.",
+      "release": "Pas chez ePost : libérer",
+      "releaseTitle": "Libérer cette lettre ?",
+      "releaseText": "Ne le faites qu'après avoir vérifié votre compte ePost. Si ePost a bien reçu la lettre et que vous l'envoyez à nouveau, elle est postée et facturée deux fois."
+    }
   }
 }

@@ -17,6 +17,12 @@ interface Letter {
   status: 'draft' | 'final'
   finalized_at: string | null
   created_by_name: string
+  post_status: string | null
+  post_postage: string | null
+  post_sent_at: string | null
+  post_error: string | null
+  post_available: boolean
+  post_unclear: boolean
 }
 interface Template {
   id: number
@@ -140,6 +146,94 @@ async function remove() {
   await navigateTo('/letters')
 }
 
+// --- By post: ePost prints and posts the finished letter, and bills it. ---
+const postOpen = ref(false)
+const postage = ref<'A_POST' | 'B_POST' | 'REGISTERED'>('A_POST')
+const postages = computed(() => [
+  { value: 'A_POST', label: t('letters.post.A_POST') },
+  { value: 'B_POST', label: t('letters.post.B_POST') },
+  { value: 'REGISTERED', label: t('letters.post.REGISTERED') }
+])
+// Not yet sent, or refused by ePost: it can go out.
+const canPost = computed(
+  () =>
+    isFinal.value &&
+    letter.value?.post_available &&
+    (!letter.value.post_status || letter.value.post_status === 'ERROR')
+)
+// ePost's own quote for this letter with the chosen postage. Undefined while
+// it is being asked for, null when ePost names no price, 'failed' when the
+// question itself did not get through.
+const price = ref<number | null | 'failed'>()
+let priceRun = 0
+async function loadPrice() {
+  const run = ++priceRun
+  price.value = undefined
+  try {
+    const res = await $fetch<{ price: number | null }>(`/api/letters/${id}/post/price`, {
+      method: 'POST',
+      body: { postage: postage.value }
+    })
+    if (run === priceRun) price.value = res.price
+  } catch {
+    if (run === priceRun) price.value = 'failed'
+  }
+}
+watch([postOpen, postage], ([open]) => open && loadPrice())
+
+const posting = ref(false)
+async function sendByPost() {
+  posting.value = true
+  try {
+    await $fetch(`/api/letters/${id}/post`, { method: 'POST', body: { postage: postage.value } })
+    postOpen.value = false
+    toast.add({ title: t('letters.post.sent'), color: 'success' })
+  } catch (error) {
+    toast.add({
+      title: t('letters.post.failed'),
+      description: (error as { statusMessage?: string })?.statusMessage,
+      color: 'error'
+    })
+  } finally {
+    await refresh()
+    posting.value = false
+  }
+}
+// Handed over, as far as ePost has confirmed.
+const posted = computed(
+  () => !['SENDING', 'UNKNOWN', 'ERROR'].includes(letter.value?.post_status ?? '')
+)
+async function releasePost() {
+  if (
+    !(await confirm({
+      title: t('letters.post.releaseTitle'),
+      description: t('letters.post.releaseText'),
+      confirmLabel: t('letters.post.release')
+    }))
+  )
+    return
+  posting.value = true
+  try {
+    await $fetch(`/api/letters/${id}/post/release`, { method: 'POST' })
+  } catch {
+    toast.add({ title: t('letters.failed'), color: 'error' })
+  } finally {
+    await refresh()
+    posting.value = false
+  }
+}
+async function refreshPost() {
+  posting.value = true
+  try {
+    await $fetch(`/api/letters/${id}/post/refresh`, { method: 'POST' })
+    await refresh()
+  } catch {
+    toast.add({ title: t('letters.failed'), color: 'error' })
+  } finally {
+    posting.value = false
+  }
+}
+
 // --- Templates: applied into the fields, which stay editable. ---
 const {
   data: templates,
@@ -259,6 +353,15 @@ const frameSrc = computed(() =>
         <UiOutlinedChip :status="isFinal ? 'paid' : 'draft'">{{
           isFinal ? $t('letters.statusFinal') : $t('status.draft')
         }}</UiOutlinedChip>
+        <button
+          v-if="canPost"
+          data-write
+          class="ed-btn-primary"
+          type="button"
+          @click="postOpen = true"
+        >
+          <UIcon name="i-lucide-send" class="size-3.5" /> {{ $t('letters.post.send') }}
+        </button>
         <a v-if="isFinal" class="ed-btn" :href="`${pdfUrl}?download=1`">
           <UIcon name="i-lucide-download" class="size-3.5" /> {{ $t('letters.download') }}
         </a>
@@ -280,6 +383,36 @@ const frameSrc = computed(() =>
       <span v-if="letter.created_by_name">
         · {{ $t('common.createdBy', { name: letter.created_by_name }) }}</span
       >
+    </p>
+
+    <p v-if="letter.post_status" class="page-letter-detail__note">
+      <template v-if="posted && letter.post_sent_at">
+        {{ $t('letters.post.sentOn', { date: dateCh(letter.post_sent_at.slice(0, 10)) }) }}
+        · {{ $t(`letters.post.${letter.post_postage}`) }} ·
+      </template>
+      {{ $t(`letters.post.status.${letter.post_status}`) }}
+      <span v-if="letter.post_error"> · {{ letter.post_error }}</span>
+      <button
+        v-if="letter.post_available && posted && letter.post_sent_at"
+        class="ed-btn-ghost ed-btn-sm"
+        type="button"
+        :disabled="posting"
+        @click="refreshPost"
+      >
+        <UIcon name="i-lucide-refresh-cw" class="size-3" /> {{ $t('letters.post.refresh') }}
+      </button>
+    </p>
+    <p v-if="letter.post_unclear" class="page-letter-detail__note" role="alert">
+      {{ $t('letters.post.unclear') }}
+      <button
+        v-if="letter.post_available"
+        class="ed-btn-ghost ed-btn-sm"
+        type="button"
+        :disabled="posting"
+        @click="releasePost"
+      >
+        {{ $t('letters.post.release') }}
+      </button>
     </p>
 
     <div class="page-letter-detail__grid">
@@ -392,6 +525,34 @@ const frameSrc = computed(() =>
             @click="saveTemplate"
           >
             {{ $t('common.save') }}
+          </button>
+        </div>
+      </template>
+    </UModal>
+
+    <UModal v-model:open="postOpen" :title="$t('letters.post.send')">
+      <template #body>
+        <p class="page-letter-detail__note">{{ $t('letters.post.costs') }}</p>
+        <UFormField :label="$t('letters.post.postage')">
+          <USelect v-model="postage" :items="postages" value-key="value" class="w-full" />
+        </UFormField>
+        <p class="page-letter-detail__price">
+          <template v-if="price === undefined">{{ $t('letters.post.priceLoading') }}</template>
+          <template v-else-if="price === null">{{ $t('letters.post.priceUnknown') }}</template>
+          <template v-else-if="price === 'failed'">{{ $t('letters.post.priceFailed') }}</template>
+          <template v-else>{{ $t('letters.post.price', { amount: price.toFixed(2) }) }}</template>
+        </p>
+        <div class="page-letter-detail__modal-foot">
+          <button class="ed-btn-ghost" type="button" @click="postOpen = false">
+            {{ $t('common.cancel') }}
+          </button>
+          <button
+            class="ed-btn-primary"
+            type="button"
+            :disabled="posting || price === undefined"
+            @click="sendByPost"
+          >
+            {{ $t('letters.post.confirm') }}
           </button>
         </div>
       </template>
