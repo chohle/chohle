@@ -21,14 +21,14 @@ docker pull ghcr.io/chohle/chohle:0.1.0
 - **Company mode.** With `CHOHLE_TEAM=true` an admin invites users by email and each sets their own password. Without it, chohle stays a tool for one person. ([docs](features/team.md))
 - **Three roles.** Admins do everything. Members work with customers, quotes, invoices, sales projects and letters, and do not see the books. Accountants read the books and the tax export and change nothing.
 - **A start page for members** with the documents that wait and their own latest ones.
-- **History.** Admins see every change, sign-in and refused attempt, kept for two years. Invoices and quotes show who created them. ([docs](features/history.md))
+- **History.** Admins see what users changed, every sign-in and every refused attempt, kept for two years. Changes chohle makes by itself, such as a scheduled bank sync, are not listed. Invoices and quotes show who created them. ([docs](features/history.md))
 
 ### Signing in
 
 - The admin account is created with a command on the server: `chohle admin:create <username>`. The same command with `--reset` is the way back in after a lost password.
 - **Two-factor sign-in** with an authenticator app. In company mode an admin can require it for everyone. ([docs](features/two-factor.md))
 - **Sign-in with Google or Microsoft**, switched on in `.env`. ([docs](features/sso.md))
-- **Signed-in devices** under Profile, with sign out everywhere else. A sign-in from a new device sends an email. ([docs](features/sessions.md))
+- **Signed-in devices** under Profile, with sign out everywhere else. A sign-in from a browser the account has not used before sends an email. ([docs](features/sessions.md))
 
 ### New features
 
@@ -36,7 +36,7 @@ docker pull ghcr.io/chohle/chohle:0.1.0
 - **Letters by post through ePost** (work in progress). With an ePost API key an admin can hand a finished letter to ePost to be printed and posted. It is built against ePost's published API and has not yet run against ePost itself; try it on ePost's test system first.
 - **MCP server.** Connect an assistant you already use to your books with an access token. ([docs](features/mcp.md))
 - **Invoices.** Set the due date on a draft and save it to send later.
-- **Backups.** A backup every night and before every upgrade, with a restore command. ([docs](features/backups.md))
+- **Backups.** A backup every night and before an upgrade that changes the database, with a restore command. ([docs](features/backups.md))
 - **Tax export.** A cleaner PDF report, a chronological CSV journal, receipts per vendor, and a receipt progress view where a missing receipt can be marked as not needed.
 - **Activity.** A real custom date range.
 
