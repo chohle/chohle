@@ -97,28 +97,8 @@ export function renderLetterPdf(letter: LetterPdfInput): Promise<Buffer> {
     headY += 10.5
   }
 
-  // The window: a small return line, then the recipient.
+  // The window: the recipient alone. The sender is in the letterhead.
   const x = ADDRESS.x[letter.windowSide]
-  const returnLine = [
-    sender.name,
-    sender.street,
-    [sender.zip, sender.city].filter(Boolean).join(' ')
-  ]
-    .filter(Boolean)
-    .join(', ')
-  if (returnLine) {
-    pdf
-      .font('Helvetica')
-      .fontSize(7)
-      .fillColor('#000')
-      .text(returnLine, x, ADDRESS.top - 5 * MM, {
-        width: ADDRESS.width,
-        height: 9,
-        lineBreak: false,
-        ellipsis: true,
-        underline: true
-      })
-  }
   // A long address is set smaller rather than pushed out of the window.
   const lines = letter.recipient.split('\n').filter((l) => l.trim())
   pdf.font('Helvetica')
