@@ -60,10 +60,11 @@ under **Settings -> Letter templates**.
 
 ## The window position
 
-The recipient starts 50 mm from the top, 22 mm from the left edge for a left
-window and 118 mm for a right one, in a block of 80 × 32 mm. An address that
-does not fit is set in smaller type. Envelopes differ: print one letter and
-hold it against your envelope before sending a batch.
+The recipient is printed inside the address field that ePost, the letter
+service of Swiss Post, documents for A4 letters: 64 × 30 mm, 52 mm from the
+top, 20 mm from the left edge for a left window and 117 mm for a right one. An
+address that does not fit is set in smaller type. Envelopes differ: print one
+letter and hold it against your envelope before sending a batch.
 
 ## Who may do what
 

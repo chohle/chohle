@@ -5,15 +5,16 @@ import PDFDocument from 'pdfkit'
 const MM = 72 / 25.4
 const PAGE = { width: 595.28, height: 841.89 }
 
-// Where the recipient stands so it shows in the envelope's window. The same
+// Where the recipient stands so it shows in the envelope's window: inside the
+// address field ePost documents for A4 letters (64 × 30 mm, 52 mm from the
+// top, 20 mm from the left edge or 117 mm for a window on the right). The same
 // for C5 (the sheet folded once) and C4 (unfolded): both show the top of the
-// sheet. Taken from common Swiss letter layouts; print one and hold it against
-// your envelopes before relying on it.
+// sheet.
 const ADDRESS = {
-  top: 50 * MM,
-  width: 80 * MM,
-  height: 32 * MM,
-  x: { left: 22 * MM, right: 118 * MM }
+  top: 53 * MM,
+  width: 62 * MM,
+  height: 28 * MM,
+  x: { left: 21 * MM, right: 118 * MM }
 }
 const TEXT_LEFT = 22 * MM
 const TEXT_WIDTH = PAGE.width - TEXT_LEFT - 20 * MM
