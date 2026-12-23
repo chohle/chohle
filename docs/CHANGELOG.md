@@ -2,8 +2,79 @@
 
 ## [0.1.0](https://github.com/chohle/chohle/compare/v0.0.1...v0.1.0) (2026-12-23)
 
+chohle 0.1.0 is the first release that works for a company as well as for one person. It adds users with roles, safer sign-in, letters, an MCP server, automatic backups and a reworked interface.
 
-### Features
+### Before you upgrade from 0.0.1
+
+This release changes how the admin account is created and renames settings in `.env`. Back up your data volume, then follow **[Upgrading](UPGRADING.md)** step by step. In short:
+
+- `NUXT_SESSION_PASSWORD` is now `NUXT_APP_SECRET`. The app refuses to start with placeholder secrets or the password `change-me`.
+- `NUXT_ADMIN_USERNAME` and `NUXT_ADMIN_PASSWORD` are no longer read. Your account and its password stay as they are in the database.
+- Copy `docker-compose.prod.yml` and `Caddyfile` again, then `pull` and `up -d`. The first start backs up the data, then migrates the database. Everyone is signed out once.
+
+```sh
+docker pull ghcr.io/chohle/chohle:0.1.0
+```
+
+### For companies
+
+- **Company mode.** With `CHOHLE_TEAM=true` an admin invites users by email and each sets their own password. Without it, chohle stays a tool for one person. ([docs](features/team.md))
+- **Three roles.** Admins do everything. Members work with customers, quotes, invoices, sales projects and letters, and do not see the books. Accountants read the books and the tax export and change nothing.
+- **A start page for members** with the documents that wait and their own latest ones.
+- **History.** Admins see what users changed, every sign-in and every refused attempt, kept for two years. Changes chohle makes by itself, such as a scheduled bank sync, are not listed. Invoices and quotes show who created them. ([docs](features/history.md))
+
+### Signing in
+
+- The admin account is created with a command on the server: `chohle admin:create <username>`. The same command with `--reset` is the way back in after a lost password.
+- **Two-factor sign-in** with an authenticator app. In company mode an admin can require it for everyone. ([docs](features/two-factor.md))
+- **Sign-in with Google or Microsoft**, switched on in `.env`. ([docs](features/sso.md))
+- **Signed-in devices** under Profile, with sign out everywhere else. A sign-in from a browser the account has not used before sends an email. ([docs](features/sessions.md))
+
+### New features
+
+- **Letters.** Write a letter to a customer as a PDF for a C5 or C4 window envelope, with templates and a history per customer. ([docs](features/letters.md))
+- **Letters by post through ePost** (work in progress). With an ePost API key an admin can hand a finished letter to ePost to be printed and posted. It is built against ePost's published API and has not yet run against ePost itself; try it on ePost's test system first.
+- **MCP server.** Connect an assistant you already use to your books with an access token. ([docs](features/mcp.md))
+- **Invoices.** Set the due date on a draft and save it to send later.
+- **Backups.** A backup every night and before an upgrade that changes the database, with a restore command. ([docs](features/backups.md))
+- **Tax export.** A cleaner PDF report, a chronological CSV journal, receipts per vendor, and a receipt progress view where a missing receipt can be marked as not needed.
+- **Activity.** A real custom date range.
+
+### Interface
+
+- Navigation grouped by task: Invoicing, Finance, Mail and Catalog, with History in its own Administration section.
+- On a phone: a tab bar with one tab per area, and Conversations and the pipeline board fit the screen.
+- Dashboard with one period filter, tiles for income, expenses, open invoices and expected salary, and the figures above the bars.
+- Conversations with one filter bar, a customer filter, search and a chat layout.
+- The pipeline board shows stage names in full and drags more steadily.
+
+### Changed
+
+- **MWST and totals are exact to the Rappen** instead of rounded to 5 Rappen. Invoices and quotes that were already sent keep their amounts, and so do expenses booked before the upgrade.
+- Customers with issued invoices can no longer be deleted.
+- Bank matching leaves payments in a foreign currency unmatched instead of marking a CHF invoice as paid.
+- Emails you receive show remote images only after you choose to load them.
+- The container no longer runs as root. A folder you mounted yourself must be readable and writable by uid 1000.
+- A failed email now says why it could not be sent.
+- Outside Docker, Node.js 22.22+ or 24.15+ is required. The image runs on Node.js 26.
+
+### Security
+
+- Requests are rate-limited per client address, and repeated wrong passwords are slowed down.
+- `CHOHLE_SECRET` can be rotated with `CHOHLE_SECRET_PREVIOUS`; connected mailboxes and bank connections keep working.
+- Fixes from a security review of sign-in, sessions, demo mode, uploads and the rendering of incoming email, including a path traversal in the demo reset.
+- Dependencies updated to releases with security fixes (Nuxt, Vite, nodemailer, undici and others).
+
+### Fixed
+
+- Invoice and quote PDFs run over several pages when they need to, and print the currency once on the total lines.
+- History and signed-in devices show times in your own time zone.
+- Missing records show a not-found page instead of an empty one.
+
+<details>
+<summary>Every change, commit by commit</summary>
+
+#### Features
 
 * a finished letter can be sent by post through ePost ([#158](https://github.com/chohle/chohle/issues/158)) ([239b3e1](https://github.com/chohle/chohle/commit/239b3e171047ef2f3c699e9594cb5b1b43cc9b67))
 * accountant role that reads the books and the tax export and changes nothing ([#134](https://github.com/chohle/chohle/issues/134)) ([997807b](https://github.com/chohle/chohle/commit/997807b0bb33e74d5f0105fcb82a50bde80926c3))
@@ -32,7 +103,7 @@
 * two-factor sign-in with an authenticator app ([#128](https://github.com/chohle/chohle/issues/128)) ([c73a584](https://github.com/chohle/chohle/commit/c73a584e25eb2cd811fc51ab6834a10910bde05d))
 
 
-### Bug Fixes
+#### Bug Fixes
 
 * admin command refuses a piped password that spans two lines ([#139](https://github.com/chohle/chohle/issues/139)) ([a0e31ad](https://github.com/chohle/chohle/commit/a0e31ad17d51ed6116c5a8163cea505849a54f27))
 * **auth:** the session secret is now NUXT_APP_SECRET; the Docker image still accepts NUXT_SESSION_PASSWORD, everyone is signed out once (see docs/HOSTING.md) ([48b3a77](https://github.com/chohle/chohle/commit/48b3a7740d2071903af30c9c699ed6742ad7740c))
@@ -53,21 +124,23 @@
 * the pipeline board shows stage names in full, fits wider phones and drags more steadily ([#150](https://github.com/chohle/chohle/issues/150)) ([8e6484f](https://github.com/chohle/chohle/commit/8e6484f0baf284e2becf1d42b3b3f9eeec562c3d))
 
 
-### Refactoring
+#### Refactoring
 
 * audit cleanup, dead code removal, and config fixes ([#50](https://github.com/chohle/chohle/issues/50)) ([a091cdb](https://github.com/chohle/chohle/commit/a091cdb5ca144ae540154a6e5f91efc5a82e7338))
 * settings tabs, editor and stage lists each live in one place; unused styles removed ([#129](https://github.com/chohle/chohle/issues/129)) ([228e500](https://github.com/chohle/chohle/commit/228e500aecdf589b20100f6f0f29fa9ea09ab56c))
 
 
-### Documentation
+#### Documentation
 
 * README and docs describe chohle for one person or a company ([#151](https://github.com/chohle/chohle/issues/151)) ([86c04b0](https://github.com/chohle/chohle/commit/86c04b0debf9d29e931445ce0b2924c5c87ccde5))
 
 
-### Build
+#### Build
 
 * **deps:** update better-sqlite3 to v13 and isomorphic-dompurify to v4, Node.js 22.22+ or 24.15+ is now required outside Docker ([#71](https://github.com/chohle/chohle/issues/71)) ([e5c5fee](https://github.com/chohle/chohle/commit/e5c5feed2f69b45a6909abcb77d7751596123865))
 * **docker:** the image and CI now run on Node.js 26 ([88c54c7](https://github.com/chohle/chohle/commit/88c54c7099f10c34b9d6256b858b14c7c40ee464))
+
+</details>
 
 ## 0.0.1 (2026-06-25)
 
