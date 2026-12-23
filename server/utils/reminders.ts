@@ -3,6 +3,7 @@
 // (GET /api/reminders).
 
 import type { Database } from 'better-sqlite3'
+import { computeInvoiceTotals } from '../../shared/utils/invoice'
 
 export type ReminderLevel = 1 | 2 | 3
 
@@ -141,4 +142,38 @@ export function reminderState(
     )
     .get(invoiceId) as { n: number; last: string | null }
   return { count: row.n, lastSentAt: row.last }
+}
+
+/**
+ * What an invoice comes to. total_rappen is only filled once it is paid
+ * (/send.post.ts sets it to NULL on send); until then its lines are added up.
+ */
+export function invoiceTotalRappen(
+  db: Database,
+  invoiceId: number,
+  invoice: { total_rappen: number | null; legacy_round5: number },
+  vatRegistered: boolean
+): number {
+  if (invoice.total_rappen != null) return invoice.total_rappen
+  const lines = db
+    .prepare(
+      `SELECT quantity, unit_price_rappen, discount_percent, mwst_percent
+       FROM invoice_items WHERE invoice_id = ?`
+    )
+    .all(invoiceId) as Array<{
+    quantity: number
+    unit_price_rappen: number
+    discount_percent: number
+    mwst_percent: number
+  }>
+  return computeInvoiceTotals(
+    lines.map((l) => ({
+      quantity: l.quantity,
+      unitPriceRappen: l.unit_price_rappen,
+      discountPercent: l.discount_percent,
+      mwstPercent: l.mwst_percent
+    })),
+    vatRegistered,
+    !!invoice.legacy_round5
+  ).totalRappen
 }

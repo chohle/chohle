@@ -6,6 +6,7 @@ import {
   type ReminderLevel,
   type SenderReminderConfig,
   daysBetween,
+  invoiceTotalRappen,
   isLevelDue,
   nextLevel
 } from '~~/server/utils/reminders'
@@ -36,20 +37,20 @@ export default defineEventHandler(async (event) => {
 
   const cfg = db
     .prepare(
-      `SELECT reminder1_wait_days, reminder1_subject, reminder1_body,
+      `SELECT vat_registered, reminder1_wait_days, reminder1_subject, reminder1_body,
               reminder2_wait_days, reminder2_subject, reminder2_body,
               reminder3_wait_days, reminder3_subject, reminder3_body
        FROM sender WHERE id = 1`
     )
-    .get() as SenderReminderConfig | undefined
+    .get() as (SenderReminderConfig & { vat_registered: number }) | undefined
   if (!cfg) return [] as ReminderListRow[]
 
   // Sent invoices past their due date. LEFT JOIN aggregates so we get
   // sent_count + last_reminder_at in one trip without N+1.
-  const rows = db
+  const overdue = db
     .prepare(
       `SELECT i.id AS invoice_id, i.number, i.issue_date, i.due_date,
-              i.total_rappen, c.id AS customer_id, c.name AS customer_name,
+              i.total_rappen, i.legacy_round5, c.id AS customer_id, c.name AS customer_name,
               c.email AS customer_email,
               COUNT(r.id) AS sent_count, MAX(r.sent_at) AS last_reminder_at
        FROM invoices i
@@ -66,13 +67,24 @@ export default defineEventHandler(async (event) => {
     number: string
     issue_date: string
     due_date: string
-    total_rappen: number
+    total_rappen: number | null
+    legacy_round5: number
     customer_id: number
     customer_name: string
     customer_email: string | null
     sent_count: number
     last_reminder_at: string | null
   }>
+
+  const rows = overdue.map(({ legacy_round5, ...r }) => ({
+    ...r,
+    total_rappen: invoiceTotalRappen(
+      db,
+      r.invoice_id,
+      { total_rappen: r.total_rappen, legacy_round5 },
+      !!cfg.vat_registered
+    )
+  }))
 
   const out: ReminderListRow[] = []
   for (const r of rows) {
