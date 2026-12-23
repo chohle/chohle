@@ -9,6 +9,11 @@
     font-size: 11px;
     color: var(--ink-2);
   }
+  .row-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
   .preview-row {
     display: flex;
     align-items: baseline;

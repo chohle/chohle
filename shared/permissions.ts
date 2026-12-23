@@ -15,7 +15,7 @@ export const ROLES: Role[] = ['admin', 'member', 'accountant']
 
 // Carved out of the areas below: a reminder is dunning, which is the admin's.
 const MEMBER_DENIED = [
-  /^\/api\/invoices\/[^/]+\/remind$/,
+  /^\/api\/invoices\/[^/]+\/remind(\/|$)/,
   // Sending a letter by post is billed per letter.
   /^\/api\/letters\/[^/]+\/post(\/|$)/
 ]

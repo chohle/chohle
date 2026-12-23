@@ -15,7 +15,8 @@ template you can edit per workspace.
 - The page splits overdue invoices into two groups:
   - **Ready to send**: the next reminder level's wait window has
     elapsed; clicking **Preview** shows what the customer will see,
-    and **Send reminder** in the modal fires it.
+    and **Send reminder** in the modal fires it. **By letter** starts the
+    same reminder on paper (see [By letter](#by-letter)).
   - **Waiting**: still inside the wait window or all three levels
     already sent. Each row shows when it becomes ready, or marks it
     as exhausted if there's no level left.
@@ -67,7 +68,7 @@ useful.
 
 ## What gets sent
 
-Each reminder is one email:
+A reminder sent by email is one message:
 
 - **From**: your sender name + email (or `no-reply@chohle.local` if
   the sender has no email set).
@@ -81,6 +82,29 @@ IBAN and a complete street / zip / city. That's the same gate as
 the regular invoice send because the PDF needs them for the QR
 slip.
 
+## By letter
+
+For a customer without an email address, or one who should get paper,
+**By letter** opens the next reminder as a draft [letter](letters.md):
+address, language and date come from the customer, subject and text from
+the same level template. A sign-off at the end of the template becomes
+the letter's closing, so your name is not printed twice. Everything can
+be changed before it goes out.
+
+The PDF holds the letter and, on the pages after it, the invoice with
+the QR-bill.
+
+- **Finish letter** stores the PDF and logs the reminder as sent today;
+  the waiting time of the next level starts there. Print and post it the
+  same day, or hand it to ePost.
+- A draft does not count. Choosing **By letter** again opens the same
+  draft, with the text as it was when it was started.
+- Finishing is refused when the invoice was paid or deleted in the
+  meantime, or when the level already went out. Delete the draft then.
+
+Reminders are the admin's: a member can read a reminder letter but not
+start, change, finish or delete one.
+
 ## History
 
 Every sent reminder is logged in the `invoice_reminders` table with
@@ -90,7 +114,7 @@ existing reminders also drives the auto picked next level.
 
 ## Manual override
 
-The default workflow is: open the Mahnungen page, find a Ready row,
+The default workflow for email is: open the Mahnungen page, find a Ready row,
 click Preview, click Send. The Send endpoint auto picks the next
 level based on history.
 

@@ -70,7 +70,9 @@
     "loadingPreview": "Loading preview…",
     "previewFailed": "Could not load preview",
     "sendFailed": "Could not send the reminder",
-    "sentLevel": "Sent level {level} reminder for {number}"
+    "sentLevel": "Sent level {level} reminder for {number}",
+    "byLetter": "By letter",
+    "letterFailed": "Could not start the letter"
   },
   "quotes": {
     "allSubtitle": "Proposals you've made. Convert accepted ones into invoices with one click.",
@@ -1236,6 +1238,11 @@
     "templateNew": "New template",
     "templateNameRequired": "Give the template a name",
     "templatesFailed": "The templates could not be loaded. Reload the page before applying one.",
+    "reminder": {
+      "finishText": "A finished letter can no longer be changed. The reminder counts as sent today, so print and post the letter now.",
+      "attached": "The invoice with the QR-bill follows the letter in the PDF.",
+      "invoiceGone": "The invoice was deleted. This reminder can no longer be finished."
+    },
     "post": {
       "send": "Send by post",
       "confirm": "Send and pay",

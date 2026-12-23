@@ -255,6 +255,7 @@ describe('what a member may reach', () => {
   it('keeps reminders with the admin although invoices are open', () => {
     expect(memberMayCallApi('POST', '/api/invoices/7/remind')).toBe(false)
     expect(memberMayCallApi('POST', '/api/invoices/7/remind/?preview=1')).toBe(false)
+    expect(memberMayCallApi('POST', '/api/invoices/7/remind/letter')).toBe(false)
   })
 
   it('lets a member manage their own two-factor sign-in', () => {

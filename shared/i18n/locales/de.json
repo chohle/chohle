@@ -70,7 +70,9 @@
     "loadingPreview": "Vorschau wird geladen…",
     "previewFailed": "Vorschau konnte nicht geladen werden",
     "sendFailed": "Mahnung konnte nicht versendet werden",
-    "sentLevel": "Mahnung Stufe {level} für {number} versendet"
+    "sentLevel": "Mahnung Stufe {level} für {number} versendet",
+    "byLetter": "Per Brief",
+    "letterFailed": "Brief konnte nicht erstellt werden"
   },
   "quotes": {
     "allSubtitle": "Deine Offerten. Angenommene mit einem Klick in eine Rechnung umwandeln.",
@@ -1236,6 +1238,11 @@
     "templateNew": "Neue Vorlage",
     "templateNameRequired": "Geben Sie der Vorlage einen Namen",
     "templatesFailed": "Die Vorlagen konnten nicht geladen werden. Laden Sie die Seite neu, bevor Sie eine anwenden.",
+    "reminder": {
+      "finishText": "Ein abgeschlossener Brief kann nicht mehr geändert werden. Die Mahnung gilt ab heute als versendet: Brief jetzt drucken und aufgeben.",
+      "attached": "Die Rechnung mit QR-Zahlteil folgt im PDF nach dem Brief.",
+      "invoiceGone": "Die Rechnung wurde gelöscht. Diese Mahnung kann nicht mehr abgeschlossen werden."
+    },
     "post": {
       "send": "Per Post senden",
       "confirm": "Senden und bezahlen",

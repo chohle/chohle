@@ -44,6 +44,13 @@ at that moment. A finished letter cannot be changed or deleted any more: it is
 the record of what went out, also after the logo, your address or the customer
 change. **Download PDF** always returns that stored file.
 
+## Payment reminders
+
+**Invoicing -> Reminders -> By letter** starts a letter from the reminder
+template. The invoice with its QR-bill follows the letter in the same PDF, and
+finishing the letter records the reminder. See
+[Reminders](reminders.md#by-letter).
+
 ## Sending by post
 
 > **Work in progress.** This is built against ePost's published API and was
@@ -123,6 +130,10 @@ and open the PDF. See [team](team.md).
 - `server/utils/letterPdf.ts` draws the sheet, `server/utils/letter.ts` checks
   the input, `shared/utils/letter.ts` builds the address and fills templates.
 - Endpoints under `/api/letters` and `/api/letter-templates`.
+- A reminder letter carries `invoice_id` and `reminder_level` (migration
+  `0062_reminder_letters`). Its invoice pages are set in Liberation Sans, one of
+  the typefaces the QR-bill standard allows, because a PDF/A needs its fonts
+  embedded.
 - `server/utils/epost.ts` talks to ePost: `POST /epost/v2/deliveries` with the
   PDF and a metadata part, `GET /epost/v2/deliveries/{id}/status` for the
   status, `POST /epost/preview/delivery-prices` for the quote. Migration `0061_letters_by_post` adds the `post_*` columns.

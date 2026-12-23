@@ -132,7 +132,9 @@
     "loadingPreview": "Caricamento anteprima…",
     "previewFailed": "Anteprima non disponibile",
     "sendFailed": "Impossibile inviare il sollecito",
-    "sentLevel": "Sollecito livello {level} inviato per {number}"
+    "sentLevel": "Sollecito livello {level} inviato per {number}",
+    "byLetter": "Per lettera",
+    "letterFailed": "Impossibile creare la lettera"
   },
   "quotes": {
     "allSubtitle": "Le tue offerte. Converti quelle accettate in fattura con un clic.",
@@ -1236,6 +1238,11 @@
     "templateNew": "Nuovo modello",
     "templateNameRequired": "Dai un nome al modello",
     "templatesFailed": "Impossibile caricare i modelli. Ricarica la pagina prima di applicarne uno.",
+    "reminder": {
+      "finishText": "Una lettera conclusa non può più essere modificata. Il sollecito vale come inviato da oggi: stampa e spedisci subito la lettera.",
+      "attached": "La fattura con la QR-fattura segue la lettera nel PDF.",
+      "invoiceGone": "La fattura è stata eliminata. Questo sollecito non può più essere concluso."
+    },
     "post": {
       "send": "Invia per posta",
       "confirm": "Invia e paga",

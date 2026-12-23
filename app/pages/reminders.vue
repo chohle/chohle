@@ -107,6 +107,24 @@ async function confirmSend() {
   }
 }
 
+// The same reminder on paper: opens it as a letter, where it can be changed,
+// printed and finished.
+const startingLetter = ref(false)
+async function writeLetter(row: ReminderRow) {
+  startingLetter.value = true
+  try {
+    const { id } = await $fetch<{ id: number }>(`/api/invoices/${row.invoice_id}/remind/letter`, {
+      method: 'POST'
+    })
+    await navigateTo(`/letters/${id}`)
+  } catch (err) {
+    const msg = (err as { statusMessage?: string }).statusMessage ?? t('reminders.letterFailed')
+    toast.add({ title: msg, color: 'error' })
+  } finally {
+    startingLetter.value = false
+  }
+}
+
 function levelLabel(level: 1 | 2 | 3 | null) {
   if (level === 1) return t('reminders.level1')
   if (level === 2) return t('reminders.level2')
@@ -171,10 +189,28 @@ function levelLabel(level: 1 | 2 | 3 | null) {
                 <span class="level-pill mono">{{ levelLabel(r.next_level) }}</span>
               </td>
               <td class="right">
-                <button data-write class="ed-btn-primary" type="button" @click="openPreview(r)">
-                  <UIcon name="i-lucide-send" class="size-3.5" />
-                  {{ $t('reminders.preview') }}
-                </button>
+                <div class="row-actions">
+                  <button
+                    data-write
+                    :class="r.customer_email ? 'ed-btn-ghost' : 'ed-btn-primary'"
+                    type="button"
+                    :disabled="startingLetter"
+                    @click="writeLetter(r)"
+                  >
+                    <UIcon name="i-lucide-mail" class="size-3.5" />
+                    {{ $t('reminders.byLetter') }}
+                  </button>
+                  <button
+                    v-if="r.customer_email"
+                    data-write
+                    class="ed-btn-primary"
+                    type="button"
+                    @click="openPreview(r)"
+                  >
+                    <UIcon name="i-lucide-send" class="size-3.5" />
+                    {{ $t('reminders.preview') }}
+                  </button>
+                </div>
               </td>
             </tr>
           </tbody>

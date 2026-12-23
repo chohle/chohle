@@ -23,6 +23,10 @@ interface Letter {
   post_error: string | null
   post_available: boolean
   post_unclear: boolean
+  invoice_id: number | null
+  invoice_number: string | null
+  reminder_level: 1 | 2 | 3 | null
+  admin_only: boolean
 }
 interface Template {
   id: number
@@ -56,7 +60,7 @@ const saved = ref(JSON.stringify(form))
 const dirty = computed(() => JSON.stringify(form) !== saved.value)
 const isFinal = computed(() => letter.value?.status === 'final')
 // Only a draft can be edited, and only by someone who may write.
-const editable = computed(() => !isFinal.value && canWrite.value)
+const editable = computed(() => !isFinal.value && canWrite.value && !letter.value?.admin_only)
 
 const languages = [
   { value: 'de', label: 'Deutsch' },
@@ -103,7 +107,9 @@ async function finish() {
   if (
     !(await confirm({
       title: t('letters.finishTitle'),
-      description: t('letters.finishText'),
+      description: letter.value?.reminder_level
+        ? t('letters.reminder.finishText')
+        : t('letters.finishText'),
       confirmLabel: t('letters.finish')
     }))
   )
@@ -127,8 +133,13 @@ async function finish() {
       })
       saved.value = JSON.stringify(form)
     }
-  } catch {
-    toast.add({ title: t('letters.failed'), color: 'error' })
+  } catch (error) {
+    toast.add({
+      title: t('letters.failed'),
+      // For a reminder: paid in the meantime, or already sent.
+      description: (error as { statusMessage?: string })?.statusMessage,
+      color: 'error'
+    })
   } finally {
     busy.value = false
   }
@@ -306,7 +317,7 @@ async function renderPreview() {
   try {
     const blob = await $fetch<Blob>('/api/letters/preview', {
       method: 'POST',
-      body: form,
+      body: { ...form, letterId: Number(id) },
       responseType: 'blob'
     })
     if (run !== previewRun) return
@@ -366,7 +377,7 @@ const frameSrc = computed(() =>
           <UIcon name="i-lucide-download" class="size-3.5" /> {{ $t('letters.download') }}
         </a>
         <button
-          v-if="!isFinal"
+          v-if="!isFinal && !letter.admin_only"
           data-write
           class="ed-btn-ghost"
           type="button"
@@ -377,6 +388,16 @@ const frameSrc = computed(() =>
         </button>
       </template>
     </UiPageHead>
+
+    <p v-if="letter.reminder_level" class="page-letter-detail__note">
+      {{ $t(`reminders.level${letter.reminder_level}`) }}
+      <template v-if="letter.invoice_id">
+        ·
+        <NuxtLink :to="`/invoices/${letter.invoice_id}`">{{ letter.invoice_number }}</NuxtLink>
+        · {{ $t('letters.reminder.attached') }}
+      </template>
+      <template v-else-if="!isFinal"> · {{ $t('letters.reminder.invoiceGone') }}</template>
+    </p>
 
     <p v-if="isFinal && letter.finalized_at" class="page-letter-detail__note">
       {{ $t('letters.finishedOn', { date: dateCh(letter.finalized_at.slice(0, 10)) }) }}
@@ -468,7 +489,7 @@ const frameSrc = computed(() =>
           </UFormField>
         </fieldset>
 
-        <div v-if="!isFinal" class="page-letter-detail__foot">
+        <div v-if="!isFinal && !letter.admin_only" class="page-letter-detail__foot">
           <button data-write class="ed-btn-ghost" type="button" :disabled="busy" @click="saveNow">
             {{ $t('common.save') }}
           </button>

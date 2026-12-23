@@ -6,7 +6,8 @@ export default defineEventHandler(async (event) => {
   const id = requireIdParam(event)
   const l = parseLetter(await readObjectBody(event))
   const db = useDb()
-  requireDraft(db, id)
+  // A reminder is dunning, which is the admin's.
+  if (requireDraft(db, id).reminder_level) await requireAdmin(event)
   db.prepare(
     `UPDATE letters SET recipient = ?, language = ?, format = ?, window_side = ?, letter_date = ?,
             subject = ?, body = ?, closing = ?

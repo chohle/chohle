@@ -132,7 +132,8 @@ is `NULL` while unpaid. Existing paid invoices were backfilled by the
 1-3), only for a `sent`, past-due invoice, using the same email + fresh
 PDF pipeline, the level-specific template from `sender`, and a same-day
 per-level dedupe (409). It logs to `invoice_reminders` so history and
-eligibility can be derived (`GET .../reminders`). See
+eligibility can be derived (`GET .../reminders`).
+`POST /api/invoices/:id/remind/letter` starts the same reminder as a letter. See
 [Reminders](reminders.md) for the escalation rules.
 
 ## Backed by

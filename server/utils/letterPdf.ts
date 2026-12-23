@@ -53,7 +53,14 @@ export function letterDate(date: string, language: string): string {
   })
 }
 
-export function renderLetterPdf(letter: LetterPdfInput): Promise<Buffer> {
+/**
+ * `attach` draws what goes in the same envelope, on pages of its own after the
+ * letter.
+ */
+export function renderLetterPdf(
+  letter: LetterPdfInput,
+  attach?: (pdf: PDFKit.PDFDocument) => void
+): Promise<Buffer> {
   const { sender } = letter
   // PDF/A-2b: every font is embedded and the colours are declared, so a print
   // service (ePost asks for PDF/A) reproduces the sheet exactly.
@@ -61,6 +68,7 @@ export function renderLetterPdf(letter: LetterPdfInput): Promise<Buffer> {
     size: 'A4',
     pdfVersion: '1.7',
     subset: 'PDF/A-2b',
+    bufferPages: !!attach,
     info: { Title: letter.subject || 'Letter', Author: sender.name },
     margins: { top: 25 * MM, bottom: 22 * MM, left: TEXT_LEFT, right: 20 * MM }
   })
@@ -167,6 +175,7 @@ export function renderLetterPdf(letter: LetterPdfInput): Promise<Buffer> {
   pdf.moveDown(3.2)
   if (sender.name) pdf.text(sender.name, TEXT_LEFT, pdf.y, { width: TEXT_WIDTH })
 
+  attach?.(pdf)
   pdf.end()
   return done
 }

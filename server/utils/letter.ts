@@ -1,6 +1,8 @@
 import type { Database } from 'better-sqlite3'
+import type { ReminderLevel } from './reminders'
 import { readImageUpload } from './uploads'
 import { renderLetterPdf } from './letterPdf'
+import { appendInvoice, loadInvoiceForPdf } from './invoicePdf'
 
 export interface LetterInput {
   recipient: string
@@ -14,6 +16,18 @@ export interface LetterInput {
 }
 
 const LANGUAGES = ['de', 'fr', 'it', 'en']
+
+const CLOSING: Record<string, string> = {
+  de: 'Freundliche Grüsse',
+  fr: 'Meilleures salutations',
+  it: 'Cordiali saluti',
+  en: 'Kind regards'
+}
+
+/** The usual closing in the customer's language; it can be changed in the editor. */
+export function letterClosing(language: string): string {
+  return CLOSING[language] ?? CLOSING.de!
+}
 
 function text(value: unknown, max: number, what: string): string {
   if (value != null && typeof value !== 'string') {
@@ -68,28 +82,40 @@ export function parseLetterTemplate(body: Record<string, unknown>): TemplateInpu
   }
 }
 
-let fonts: Promise<{ regular: Buffer; bold: Buffer }> | undefined
-
-// Geist, the typeface of the app (server/assets/fonts, SIL Open Font License).
-function letterFonts() {
+// Fonts in server/assets/fonts, all under the SIL Open Font License.
+const fonts = new Map<string, Promise<{ regular: Buffer; bold: Buffer }>>()
+function embeddedFont(family: string) {
   const read = async (name: string) => {
     const data = await useStorage('assets:server').getItemRaw(`fonts/${name}`)
     if (!data) throw new Error(`Font ${name} is missing from the build`)
     return Buffer.from(data as Uint8Array)
   }
-  fonts ??= Promise.all([read('Geist-Regular.ttf'), read('Geist-Bold.ttf')]).then(
-    ([regular, bold]) => ({ regular: regular!, bold: bold! })
-  )
-  return fonts
+  let font = fonts.get(family)
+  if (!font) {
+    font = Promise.all([read(`${family}-Regular.ttf`), read(`${family}-Bold.ttf`)]).then(
+      ([regular, bold]) => ({ regular: regular!, bold: bold! })
+    )
+    fonts.set(family, font)
+  }
+  return font
 }
 
-/** The PDF of a letter with the sender and logo as they are now. */
-export async function letterPdf(db: Database, letter: LetterInput): Promise<Buffer> {
+/**
+ * The PDF of a letter with the sender and logo as they are now. A reminder
+ * carries the invoice with its QR-bill behind the letter.
+ */
+export async function letterPdf(
+  db: Database,
+  letter: LetterInput,
+  invoiceId?: number | null
+): Promise<Buffer> {
   const sender = (db.prepare('SELECT * FROM sender WHERE id = 1').get() ?? {}) as Record<
     string,
     string | null
   >
-  return renderLetterPdf({
+  const invoice = invoiceId ? await loadInvoiceForPdf(db, invoiceId) : null
+  const invoiceFont = invoice ? await embeddedFont('LiberationSans') : null
+  const input = {
     ...letter,
     sender: {
       name: sender.name ?? '',
@@ -101,7 +127,14 @@ export async function letterPdf(db: Database, letter: LetterInput): Promise<Buff
       website: sender.website ?? ''
     },
     logo: await readImageUpload(sender.logo_path),
-    fonts: await letterFonts()
+    // The typeface of the app.
+    fonts: await embeddedFont('Geist')
+  }
+  if (!invoice || !invoiceFont) return renderLetterPdf(input)
+  return renderLetterPdf(input, (pdf) => {
+    pdf.registerFont('Liberation Sans', invoiceFont.regular)
+    pdf.registerFont('Liberation Sans-Bold', invoiceFont.bold)
+    appendInvoice(pdf, invoice, 'Liberation Sans')
   })
 }
 
@@ -125,6 +158,8 @@ interface LetterRow {
   post_sent_at: string | null
   post_error: string | null
   post_unclear: number
+  invoice_id: number | null
+  reminder_level: ReminderLevel | null
 }
 
 /**
@@ -137,7 +172,7 @@ export const POST_UNCLEAR = `post_delivery_id IS NULL AND (
   OR (post_status = 'SENDING' AND post_sent_at < datetime('now', '-5 minutes'))
 )`
 
-const COLUMNS = `id, customer_id, recipient, language, format, window_side, letter_date, subject, body, closing, status, finalized_at, created_by, created_at, post_status, post_postage, post_sent_at, post_error, (${POST_UNCLEAR}) AS post_unclear`
+const COLUMNS = `id, customer_id, recipient, language, format, window_side, letter_date, subject, body, closing, status, finalized_at, created_by, created_at, post_status, post_postage, post_sent_at, post_error, invoice_id, reminder_level, (${POST_UNCLEAR}) AS post_unclear`
 
 /** A letter without its stored PDF, or a 404. */
 export function requireLetter(db: Database, id: number): LetterRow {

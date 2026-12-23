@@ -1,13 +1,6 @@
 import { businessDay } from '~~/server/utils/businessDay'
+import { letterClosing } from '~~/server/utils/letter'
 import { letterRecipient } from '~~/shared/utils/letter'
-
-// The usual closing in the customer's language; it can be changed in the editor.
-const CLOSING: Record<string, string> = {
-  de: 'Freundliche Grüsse',
-  fr: 'Meilleures salutations',
-  it: 'Cordiali saluti',
-  en: 'Kind regards'
-}
 
 // Starts a draft for a customer: the address and the language come from the
 // customer, the rest is written in the editor.
@@ -38,7 +31,7 @@ export default defineEventHandler(async (event) => {
       letterRecipient(customer),
       language,
       businessDay(),
-      CLOSING[language] ?? CLOSING.de,
+      letterClosing(language),
       requestUser(event)?.id ?? null
     )
   return { id: lastInsertRowid }
