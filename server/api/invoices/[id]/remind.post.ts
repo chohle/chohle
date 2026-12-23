@@ -77,7 +77,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 422, statusMessage: 'Invoice has no due date' })
   }
 
-  const today = new Date().toISOString().slice(0, 10)
+  const today = businessDay()
   const daysOverdue = daysBetween(invoice.due_date, today)
   if (daysOverdue <= 0) {
     throw createError({ statusCode: 422, statusMessage: 'Invoice is not yet overdue' })
