@@ -31,6 +31,7 @@ public holidays, and the QR-bill are first-class, not afterthoughts.
 | ------------------------------------- | -------------------------------------------------------------- |
 | [Projects & pipeline](projects.md)    | Track sales (Vertrieb) and procurement (Einkauf) across stages |
 | [Email](email.md)                     | Per-project conversations + a triage queue for inbound mail    |
+| [Letters](letters.md)                 | Postal letters to customers as a PDF for a window envelope     |
 | [Email signatures](signatures.md)     | Reusable rich-HTML signatures with embedded images             |
 | [Dashboard & overviews](dashboard.md) | Net, income and expenses per period; activity and payments     |
 

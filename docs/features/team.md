@@ -107,6 +107,8 @@ and download the tax export, and cannot change anything.
 | **Invoices**          | See, PDF with QR-bill                                     |   ✓   |   ✓    |     ✓      |
 |                       | Write, change, send by email                              |   ✓   |   ✓    |            |
 |                       | Send payment reminders                                    |   ✓   |        |            |
+| **Letters**           | See, PDF                                                  |   ✓   |   ✓    |     ✓      |
+|                       | Write, finish, delete drafts, save templates              |   ✓   |   ✓    |            |
 | **Sales pipeline**    | See projects, stages, notes                               |   ✓   |   ✓    |     ✓      |
 |                       | Read the email conversations of a project                 |   ✓   |   ✓    |            |
 |                       | Change them                                               |   ✓   |   ✓    |            |

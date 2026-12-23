@@ -124,4 +124,10 @@
     color: var(--ink-3);
     font-size: 11px;
   }
+
+  &__letters-head {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+  }
 }

@@ -94,7 +94,8 @@ export function useAppNav() {
           icon: 'i-lucide-inbox',
           to: '/triage',
           count: triageCount.value > 0 ? triageCount.value : undefined
-        }
+        },
+        { label: t('letters.title'), icon: 'i-lucide-mailbox', to: '/letters' }
       ]
     },
     {

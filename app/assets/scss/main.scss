@@ -41,6 +41,7 @@
 @use "components/email-preview";
 @use "components/settings-team";
 @use "components/settings-mcp";
+@use "components/settings-letter-templates";
 @use "components/inbound-html";
 @use "components/profile-two-factor";
 @use "components/profile-sessions";
@@ -56,6 +57,8 @@
 @use "pages/customer-detail";
 @use "pages/invoices";
 @use "pages/invoice-detail";
+@use "pages/letters";
+@use "pages/letter-detail";
 @use "pages/invoice-print";
 @use "pages/quotes";
 @use "pages/quote-detail";

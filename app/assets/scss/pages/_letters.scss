@@ -1,0 +1,12 @@
+.page-letters {
+  &__muted {
+    color: var(--ink-3);
+  }
+
+  &__modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+}
