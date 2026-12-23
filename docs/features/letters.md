@@ -1,0 +1,75 @@
+# Letters (postal mail)
+
+A letter to a customer, written in chohle and printed by you: the address sits
+where the window of a Swiss envelope is, your logo and sender details are on
+the sheet, and the letter is kept with the customer.
+
+chohle does not send the letter. You download the PDF, print it and post it.
+
+## Where to find it
+
+- **Sidebar -> Mail -> Letters** (route `/letters`): every letter, newest
+  first, and the list of templates.
+- **Customer -> Letters**: the letters to that customer, and **New letter**.
+
+## Writing a letter
+
+**New letter** asks for the customer and opens the editor with a draft:
+
+| Field     | Comes from                                                       |
+| --------- | ---------------------------------------------------------------- |
+| Recipient | The customer's name, contact person and address. Editable.       |
+| Language  | The customer's language. It decides how the date is written.     |
+| Date      | Today.                                                           |
+| Closing   | The usual closing in that language ("Freundliche Grüsse").       |
+| Envelope  | C5 (the sheet folded once; a fold mark is printed) or C4 (flat). |
+| Window    | Left or right. The letterhead moves to the other side.           |
+
+The recipient is copied onto the letter. Changing it there does not change the
+customer, and changing the customer later does not change the letter.
+
+The preview beside the form is the real PDF and follows what you type.
+
+Below the closing the PDF leaves room for a signature by hand, then prints the
+name from your [business profile](business-profile.md).
+
+## Draft and finished
+
+A draft can be changed and deleted. **Finish letter** stores the PDF as it is
+at that moment. A finished letter cannot be changed or deleted any more: it is
+the record of what went out, also after the logo, your address or the customer
+change. **Download PDF** always returns that stored file.
+
+## Templates
+
+**Save as template** in the editor keeps the subject, text and closing under a
+name. Applying a template to a draft fills these in and replaces:
+
+| Placeholder  | Becomes                                      |
+| ------------ | -------------------------------------------- |
+| `{customer}` | The customer's name                          |
+| `{contact}`  | The contact person, else the customer's name |
+| `{date}`     | The letter's date                            |
+| `{sender}`   | Your name or company                         |
+
+The text stays editable afterwards. Templates are deleted on the Letters page.
+
+## The window position
+
+The recipient starts 50 mm from the top, 22 mm from the left edge for a left
+window and 118 mm for a right one, in a block of 80 × 32 mm. An address that
+does not fit is set in smaller type. Envelopes differ: print one letter and
+hold it against your envelope before sending a batch.
+
+## Who may do what
+
+In company mode admins and members write letters; the accountant can read them
+and open the PDF. See [team](team.md).
+
+## How it is built
+
+- Tables `letters` and `letter_templates` (migration `0060_letters`). The PDF
+  of a finished letter is stored in the `pdf` column.
+- `server/utils/letterPdf.ts` draws the sheet, `server/utils/letter.ts` checks
+  the input, `shared/utils/letter.ts` builds the address and fills templates.
+- Endpoints under `/api/letters` and `/api/letter-templates`.

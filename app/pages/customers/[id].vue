@@ -88,12 +88,34 @@ const stats = computed(() => {
   }
 })
 
-const tab = ref<'details' | 'articles' | 'projects'>('details')
+const tab = ref<'details' | 'articles' | 'projects' | 'letters'>('details')
 const tabOptions = computed(() => [
   { value: 'details', label: t('customers.details') },
   { value: 'articles', label: t('nav.articles') },
-  { value: 'projects', label: t('customers.projectsTab') }
+  { value: 'projects', label: t('customers.projectsTab') },
+  { value: 'letters', label: t('letters.title') }
 ])
+
+// Postal letters to this customer, loaded when their tab is first opened.
+interface LetterRow {
+  id: number
+  subject: string
+  letter_date: string
+  status: 'draft' | 'final'
+}
+const { data: letters, execute: loadLetters } = useFetch<LetterRow[]>('/api/letters', {
+  query: { customer: id },
+  default: () => [],
+  immediate: false
+})
+watch(tab, (now) => now === 'letters' && loadLetters())
+async function newLetter() {
+  const { id: letterId } = await $fetch<{ id: number }>('/api/letters', {
+    method: 'POST',
+    body: { customerId: Number(id) }
+  })
+  await navigateTo(`/letters/${letterId}`)
+}
 
 // Invoice creation always goes through a project now. The picker either
 // reuses an existing project for this customer or creates a new one with
@@ -287,6 +309,51 @@ const details = computed(() => {
         :list-url="`/api/customers/${id}/articles`"
         :create-url="`/api/customers/${id}/articles`"
       />
+    </UiCard>
+
+    <UiCard v-else-if="tab === 'letters'">
+      <div class="page-customer-detail__letters-head">
+        <button data-write class="ed-btn" type="button" @click="newLetter">
+          <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('letters.new') }}
+        </button>
+      </div>
+      <EmptyState
+        v-if="!letters.length"
+        :bordered="false"
+        icon="i-lucide-mailbox"
+        :title="$t('letters.emptyTitle')"
+        :description="$t('letters.emptyText')"
+      />
+      <div v-else class="ed-scroll">
+        <table class="ed-table">
+          <thead>
+            <tr>
+              <th>{{ $t('common.date') }}</th>
+              <th>{{ $t('letters.subject') }}</th>
+              <th>{{ $t('invoices.statusLabel') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="l in letters"
+              :key="l.id"
+              class="row"
+              tabindex="0"
+              role="button"
+              @click="navigateTo(`/letters/${l.id}`)"
+              @keyup.enter="navigateTo(`/letters/${l.id}`)"
+            >
+              <td class="mono">{{ dateCh(l.letter_date) }}</td>
+              <td>{{ l.subject || $t('letters.noSubject') }}</td>
+              <td>
+                <UiOutlinedChip :status="l.status === 'final' ? 'paid' : 'draft'">{{
+                  l.status === 'final' ? $t('letters.statusFinal') : $t('status.draft')
+                }}</UiOutlinedChip>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </UiCard>
 
     <UModal v-model:open="pickerOpen" :title="$t('customers.newInvoice')">

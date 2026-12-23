@@ -44,6 +44,8 @@ const MEMBER_API: ApiRule[] = [
   { path: /^\/api\/invoices(\/|$)/ },
   { path: /^\/api\/projects(\/|$)/ },
   { path: /^\/api\/conversations(\/|$)/ },
+  { path: /^\/api\/letters(\/|$)/ },
+  { path: /^\/api\/letter-templates(\/|$)/ },
   { path: /^\/api\/email-asset(\/|$)/ },
   // The preview in the send dialogs.
   { path: /^\/api\/email\/preview$/ },
@@ -74,6 +76,9 @@ const ACCOUNTANT_READ = [
   /^\/api\/categories(\/|$)/,
   /^\/api\/payments$/,
   /^\/api\/reminders(\/|$)/,
+  // Letters that went out by post are part of the record.
+  /^\/api\/letters(\/|$)/,
+  /^\/api\/letter-templates$/,
   /^\/api\/summary(\/|$)/,
   /^\/api\/activity$/,
   /^\/api\/tax-export(\/|$)/,
@@ -99,6 +104,7 @@ const ACCOUNTANT_PAGES = [
   'payments',
   'banking',
   'reminders',
+  'letters',
   'categories',
   'tax-export',
   'activity',
@@ -115,6 +121,7 @@ const MEMBER_PAGES = [
   'invoices',
   'articles',
   'conversations',
+  'letters',
   // The sales pipeline only: closing a procurement project books an expense.
   'sales',
   'profile',

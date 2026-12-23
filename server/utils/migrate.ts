@@ -1122,6 +1122,40 @@ const migrations: Migration[] = [
       ALTER TABLE expenses ADD COLUMN legacy_round5 INTEGER NOT NULL DEFAULT 0 CHECK (legacy_round5 IN (0, 1));
       UPDATE expenses SET legacy_round5 = 1;
     `
+  },
+  {
+    name: '0060_letters',
+    // Postal letters to customers. The recipient is copied onto the letter, and
+    // a finished letter keeps its PDF, so neither a later address change nor a
+    // deleted customer alters what was sent.
+    up: `
+      CREATE TABLE letters (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        customer_id INTEGER REFERENCES customers(id) ON DELETE SET NULL,
+        recipient TEXT NOT NULL DEFAULT '',
+        language TEXT NOT NULL DEFAULT 'de',
+        format TEXT NOT NULL DEFAULT 'c5' CHECK (format IN ('c5', 'c4')),
+        window_side TEXT NOT NULL DEFAULT 'right' CHECK (window_side IN ('left', 'right')),
+        letter_date TEXT NOT NULL,
+        subject TEXT NOT NULL DEFAULT '',
+        body TEXT NOT NULL DEFAULT '',
+        closing TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'final')),
+        finalized_at TEXT,
+        pdf BLOB,
+        created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX letters_customer ON letters(customer_id);
+      CREATE TABLE letter_templates (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        subject TEXT NOT NULL DEFAULT '',
+        body TEXT NOT NULL DEFAULT '',
+        closing TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+    `
   }
 ]
 

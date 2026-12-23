@@ -85,6 +85,8 @@ const AREA: Record<string, string> = {
   articles: 'nav.articles',
   projects: 'nav.pipeline',
   conversations: 'nav.conversations',
+  letters: 'letters.title',
+  'letter-templates': 'letters.templates',
   triage: 'nav.triage',
   expenses: 'nav.expenses',
   income: 'nav.income',

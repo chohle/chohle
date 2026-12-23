@@ -150,7 +150,15 @@ async function invite(admin, name, email, role) {
   return res.ok() && accepted.ok()
 }
 
-const BOOKS = ['/customers', '/customers/1', '/invoices', '/invoices/1', '/quotes', '/quotes/1']
+const BOOKS = [
+  '/customers',
+  '/customers/1',
+  '/invoices',
+  '/invoices/1',
+  '/quotes',
+  '/quotes/1',
+  '/letters'
+]
 const MONEY = [
   '/income',
   '/expenses',
