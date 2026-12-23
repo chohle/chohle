@@ -68,11 +68,16 @@ const sides = computed(() => [
 ])
 
 const busy = ref(false)
+// While a save or the finishing runs, the fields are locked: what is on screen
+// is then what the server has.
+const locked = computed(() => !editable.value || busy.value)
 async function save() {
   if (!dirty.value) return true
+  // What is sent is what counts as saved, not what the form holds afterwards.
+  const sent = JSON.stringify(form)
   try {
-    await $fetch(`/api/letters/${id}`, { method: 'PUT', body: form })
-    saved.value = JSON.stringify(form)
+    await $fetch(`/api/letters/${id}`, { method: 'PUT', body: JSON.parse(sent) })
+    saved.value = sent
     return true
   } catch {
     toast.add({ title: t('letters.failed'), color: 'error' })
@@ -81,8 +86,11 @@ async function save() {
 }
 async function saveNow() {
   busy.value = true
-  if (await save()) toast.add({ title: t('letters.saved'), color: 'success' })
-  busy.value = false
+  try {
+    if (await save()) toast.add({ title: t('letters.saved'), color: 'success' })
+  } finally {
+    busy.value = false
+  }
 }
 
 async function finish() {
@@ -99,6 +107,20 @@ async function finish() {
     if (!(await save())) return
     await $fetch(`/api/letters/${id}/finalize`, { method: 'POST' })
     await refresh()
+    // Show the letter as it was finished.
+    if (letter.value) {
+      Object.assign(form, {
+        recipient: letter.value.recipient,
+        language: letter.value.language,
+        format: letter.value.format,
+        windowSide: letter.value.window_side,
+        date: letter.value.letter_date,
+        subject: letter.value.subject,
+        body: letter.value.body,
+        closing: letter.value.closing
+      })
+      saved.value = JSON.stringify(form)
+    }
   } catch {
     toast.add({ title: t('letters.failed'), color: 'error' })
   } finally {
@@ -108,22 +130,40 @@ async function finish() {
 
 async function remove() {
   if (!(await confirm())) return
-  await $fetch(`/api/letters/${id}`, { method: 'DELETE' })
+  try {
+    await $fetch(`/api/letters/${id}`, { method: 'DELETE' })
+  } catch {
+    toast.add({ title: t('letters.failed'), color: 'error' })
+    return
+  }
   saved.value = JSON.stringify(form)
   await navigateTo('/letters')
 }
 
 // --- Templates: applied into the fields, which stay editable. ---
-const { data: templates, refresh: refreshTemplates } = await useFetch<Template[]>(
-  '/api/letter-templates',
-  { default: () => [] }
-)
-const { data: sender } = await useFetch<{ name: string }>('/api/sender')
+const {
+  data: templates,
+  refresh: refreshTemplates,
+  error: templatesError
+} = await useFetch<Template[]>('/api/letter-templates', { default: () => [] })
+const { data: sender, error: senderError } = await useFetch<{ name: string }>('/api/sender')
+// Without these a template cannot be applied properly; say so instead of
+// offering none, or filling {sender} with nothing.
+onMounted(() => {
+  if (editable.value && (templatesError.value || senderError.value)) {
+    toast.add({ title: t('letters.templatesFailed'), color: 'error' })
+  }
+})
 const templateItems = computed(() => templates.value.map((x) => ({ value: x.id, label: x.name })))
 const templateId = ref<number>()
 watch(templateId, (chosen) => {
   const tpl = templates.value.find((x) => x.id === chosen)
   if (!tpl) return
+  if (senderError.value) {
+    toast.add({ title: t('letters.templatesFailed'), color: 'error' })
+    templateId.value = undefined
+    return
+  }
   const customer = letter.value?.customer_name || form.recipient.split('\n')[0] || ''
   const vars = {
     customer,
@@ -134,7 +174,7 @@ watch(templateId, (chosen) => {
   }
   form.subject = fillLetterPlaceholders(tpl.subject, vars)
   form.body = fillLetterPlaceholders(tpl.body, vars)
-  if (tpl.closing) form.closing = fillLetterPlaceholders(tpl.closing, vars)
+  form.closing = fillLetterPlaceholders(tpl.closing, vars)
   templateId.value = undefined
 })
 
@@ -164,18 +204,23 @@ const pdfUrl = `/api/letters/${id}/pdf`
 const previewUrl = ref<string>()
 const previewFailed = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
+// Only the latest request may show its result: an older one that answers late
+// (or after the page is left) is dropped.
+let previewRun = 0
 async function renderPreview() {
+  const run = ++previewRun
   try {
     const blob = await $fetch<Blob>('/api/letters/preview', {
       method: 'POST',
       body: form,
       responseType: 'blob'
     })
+    if (run !== previewRun) return
     if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
     previewUrl.value = URL.createObjectURL(blob)
     previewFailed.value = false
   } catch {
-    previewFailed.value = true
+    if (run === previewRun) previewFailed.value = true
   }
 }
 onMounted(() => {
@@ -187,6 +232,7 @@ onMounted(() => {
   })
 })
 onBeforeUnmount(() => {
+  previewRun++
   clearTimeout(timer)
   if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
 })
@@ -238,14 +284,14 @@ const frameSrc = computed(() =>
 
     <div class="page-letter-detail__grid">
       <UiCard>
-        <fieldset class="page-letter-detail__form" :disabled="!editable">
+        <fieldset class="page-letter-detail__form" :disabled="locked">
           <UFormField :label="$t('letters.recipient')" :help="$t('letters.recipientHelp')">
             <UTextarea v-model="form.recipient" :rows="5" class="w-full" />
           </UFormField>
 
           <div class="page-letter-detail__row">
             <UFormField :label="$t('common.date')">
-              <UiDatePicker v-model="form.date" :disabled="!editable" />
+              <UiDatePicker v-model="form.date" :disabled="locked" />
             </UFormField>
             <UFormField :label="$t('customers.language')">
               <USelect
@@ -253,7 +299,7 @@ const frameSrc = computed(() =>
                 :items="languages"
                 value-key="value"
                 class="w-full"
-                :disabled="!editable"
+                :disabled="locked"
               />
             </UFormField>
           </div>
@@ -274,6 +320,7 @@ const frameSrc = computed(() =>
               value-key="value"
               class="w-full"
               :placeholder="$t('letters.templateApply')"
+              :disabled="busy"
             />
           </UFormField>
 
@@ -296,7 +343,7 @@ const frameSrc = computed(() =>
             data-write
             class="ed-btn-ghost"
             type="button"
-            :disabled="!form.body"
+            :disabled="busy || !form.body"
             @click="templateOpen = true"
           >
             {{ $t('letters.saveTemplate') }}

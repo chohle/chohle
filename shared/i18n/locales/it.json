@@ -1234,6 +1234,7 @@
     "failed": "Non ha funzionato. Riprova.",
     "templatesIntro": "Testi da cui può partire una lettera. Nell'editor della lettera scegline uno sotto Modello; i segnaposto vengono compilati e il testo resta modificabile.",
     "templateNew": "Nuovo modello",
-    "templateNameRequired": "Dai un nome al modello"
+    "templateNameRequired": "Dai un nome al modello",
+    "templatesFailed": "Impossibile caricare i modelli. Ricarica la pagina prima di applicarne uno."
   }
 }

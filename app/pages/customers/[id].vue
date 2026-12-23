@@ -103,18 +103,32 @@ interface LetterRow {
   letter_date: string
   status: 'draft' | 'final'
 }
-const { data: letters, execute: loadLetters } = useFetch<LetterRow[]>('/api/letters', {
+const {
+  data: letters,
+  execute: loadLetters,
+  error: lettersError,
+  status: lettersStatus
+} = useFetch<LetterRow[]>('/api/letters', {
   query: { customer: id },
   default: () => [],
   immediate: false
 })
 watch(tab, (now) => now === 'letters' && loadLetters())
+const creatingLetter = ref(false)
 async function newLetter() {
-  const { id: letterId } = await $fetch<{ id: number }>('/api/letters', {
-    method: 'POST',
-    body: { customerId: Number(id) }
-  })
-  await navigateTo(`/letters/${letterId}`)
+  if (creatingLetter.value) return
+  creatingLetter.value = true
+  try {
+    const { id: letterId } = await $fetch<{ id: number }>('/api/letters', {
+      method: 'POST',
+      body: { customerId: Number(id) }
+    })
+    await navigateTo(`/letters/${letterId}`)
+  } catch {
+    toast.add({ title: t('letters.failed'), color: 'error' })
+  } finally {
+    creatingLetter.value = false
+  }
 }
 
 // Invoice creation always goes through a project now. The picker either
@@ -313,18 +327,25 @@ const details = computed(() => {
 
     <UiCard v-else-if="tab === 'letters'">
       <div class="page-customer-detail__letters-head">
-        <button data-write class="ed-btn" type="button" @click="newLetter">
+        <button
+          data-write
+          class="ed-btn"
+          type="button"
+          :disabled="creatingLetter"
+          @click="newLetter"
+        >
           <UIcon name="i-lucide-plus" class="size-3.5" /> {{ $t('letters.new') }}
         </button>
       </div>
+      <FetchError v-if="lettersError" :bordered="false" @retry="loadLetters()" />
       <EmptyState
-        v-if="!letters.length"
+        v-else-if="lettersStatus === 'success' && !letters.length"
         :bordered="false"
         icon="i-lucide-mailbox"
         :title="$t('letters.emptyTitle')"
         :description="$t('letters.emptyText')"
       />
-      <div v-else class="ed-scroll">
+      <div v-else-if="letters.length" class="ed-scroll">
         <table class="ed-table">
           <thead>
             <tr>
@@ -342,6 +363,7 @@ const details = computed(() => {
               role="button"
               @click="navigateTo(`/letters/${l.id}`)"
               @keyup.enter="navigateTo(`/letters/${l.id}`)"
+              @keyup.space.prevent="navigateTo(`/letters/${l.id}`)"
             >
               <td class="mono">{{ dateCh(l.letter_date) }}</td>
               <td>{{ l.subject || $t('letters.noSubject') }}</td>

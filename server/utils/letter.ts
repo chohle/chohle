@@ -27,7 +27,9 @@ function text(value: unknown, max: number, what: string): string {
 /** The editable part of a letter, checked. */
 export function parseLetter(body: Record<string, unknown>): LetterInput {
   const date = String(body?.date ?? '')
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) {
+  // A real calendar day: 2026-02-30 parses, but as the 2nd of March.
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T00:00:00Z`) : null
+  if (!parsed || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid date' })
   }
   const pick = <T extends string>(value: unknown, allowed: readonly T[], what: string): T => {

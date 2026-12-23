@@ -13,14 +13,22 @@ interface LetterRow {
 const { t } = useI18n()
 const toast = useToast()
 
-const { data: letters, error } = await useFetch<LetterRow[]>('/api/letters', {
+const {
+  data: letters,
+  error,
+  refresh
+} = await useFetch<LetterRow[]>('/api/letters', {
   default: () => []
 })
 
 // A letter starts from a customer: the address and the language come from there.
 const pickerOpen = ref(false)
 const customerId = ref<number>()
-const { data: customers } = useFetch<{ id: number; name: string }[]>('/api/customers', {
+const {
+  data: customers,
+  error: customersError,
+  refresh: refreshCustomers
+} = useFetch<{ id: number; name: string }[]>('/api/customers', {
   default: () => [],
   lazy: true
 })
@@ -61,7 +69,7 @@ const open = (id: number) => navigateTo(`/letters/${id}`)
       </template>
     </UiPageHead>
 
-    <FetchError v-if="error" />
+    <FetchError v-if="error" @retry="refresh()" />
     <UiCard v-else>
       <EmptyState
         v-if="!letters.length"
@@ -109,7 +117,8 @@ const open = (id: number) => navigateTo(`/letters/${id}`)
 
     <UModal v-model:open="pickerOpen" :title="$t('letters.new')">
       <template #body>
-        <UFormField :label="$t('customers.colCustomer')">
+        <FetchError v-if="customersError" :bordered="false" @retry="refreshCustomers()" />
+        <UFormField v-else :label="$t('customers.colCustomer')">
           <USelectMenu
             v-model="customerId"
             :items="customerItems"

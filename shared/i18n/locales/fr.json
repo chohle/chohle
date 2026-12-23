@@ -1234,6 +1234,7 @@
     "failed": "Cela n'a pas fonctionné. Réessayez.",
     "templatesIntro": "Des textes qui servent de point de départ à une lettre. Dans l'éditeur de lettre, choisissez-en un sous Modèle ; les variables sont remplies et le texte reste modifiable.",
     "templateNew": "Nouveau modèle",
-    "templateNameRequired": "Donnez un nom au modèle"
+    "templateNameRequired": "Donnez un nom au modèle",
+    "templatesFailed": "Les modèles n'ont pas pu être chargés. Rechargez la page avant d'en appliquer un."
   }
 }

@@ -1,3 +1,4 @@
+import { businessDay } from '~~/server/utils/businessDay'
 import { letterRecipient } from '~~/shared/utils/letter'
 
 // The usual closing in the customer's language; it can be changed in the editor.
@@ -36,7 +37,7 @@ export default defineEventHandler(async (event) => {
       customerId,
       letterRecipient(customer),
       language,
-      new Date().toISOString().slice(0, 10),
+      businessDay(),
       CLOSING[language] ?? CLOSING.de,
       requestUser(event)?.id ?? null
     )

@@ -57,6 +57,7 @@ describe('parseLetter', () => {
 
   it.each([
     ['date', '23.12.2026'],
+    ['date', '2026-02-30'],
     ['format', 'a3'],
     ['windowSide', 'top'],
     ['language', 'xx'],
