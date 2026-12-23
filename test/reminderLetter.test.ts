@@ -8,7 +8,8 @@ import {
   prepareReminder,
   recordReminderLetter,
   reminderLetterText,
-  reminderState
+  reminderState,
+  startReminderLetter
 } from '../server/utils/reminders'
 
 vi.stubGlobal('createError', (e: { statusCode: number; statusMessage: string }) =>
@@ -56,6 +57,7 @@ beforeEach(() => {
 const letter = (level: 1 | 2 | 3) => ({
   invoice_id: invoiceId as number | null,
   reminder_level: level,
+  reminder_total_rappen: 108100,
   subject: 's',
   body: 'b'
 })
@@ -129,6 +131,20 @@ describe('reminderLetterText', () => {
     })
   })
 
+  it('takes a sign-off with the name on the same line', () => {
+    expect(convert('<p>Bitte zahlen.</p><p>Beste Grüsse {sender}</p>')).toMatchObject({
+      body: 'Bitte zahlen.',
+      closing: 'Beste Grüsse'
+    })
+    // A sentence that ends in the name is not a sign-off.
+    expect(
+      convert(`<p>${'Bitte zahlen Sie den offenen Betrag '.repeat(3)}an {sender}</p>`)
+    ).toMatchObject({
+      body: expect.stringMatching(/an S$/),
+      closing: 'Default'
+    })
+  })
+
   it('keeps list entries on lines of their own and a name as it is written', () => {
     expect(convert('<p>{customer}</p><ul><li>eins</li><li>zwei</li></ul>').body).toBe(
       'A <b>B</b>\n\n- eins\n- zwei'
@@ -136,7 +152,39 @@ describe('reminderLetterText', () => {
   })
 })
 
+describe('startReminderLetter', () => {
+  it('writes the draft from the customer, the template and the invoice', () => {
+    const id = startReminderLetter(db, invoiceId, null)
+    expect(db.prepare('SELECT * FROM letters WHERE id = ?').get(id)).toMatchObject({
+      recipient: 'Müller & Co\nBahnhofstrasse 1\n8001 Zürich',
+      language: 'de',
+      subject: 'Zahlungserinnerung Rechnung 2026-001',
+      closing: 'Freundliche Grüsse',
+      status: 'draft',
+      invoice_id: invoiceId,
+      reminder_level: 1,
+      reminder_total_rappen: 108100
+    })
+    expect(reminderState(db, invoiceId).count).toBe(0)
+  })
+
+  it('opens the draft of the same level again, and starts a new one for the next', () => {
+    const id = startReminderLetter(db, invoiceId, null)
+    db.prepare("UPDATE letters SET body = 'changed' WHERE id = ?").run(id)
+    expect(startReminderLetter(db, invoiceId, null)).toBe(id)
+    expect(db.prepare('SELECT body FROM letters').all()).toEqual([{ body: 'changed' }])
+    recordReminderLetter(db, letter(1))
+    expect(startReminderLetter(db, invoiceId, null)).not.toBe(id)
+  })
+})
+
 describe('recordReminderLetter', () => {
+  it('refuses when the invoice asks for another amount than the letter', () => {
+    db.prepare('UPDATE invoice_items SET unit_price_rappen = 50000').run()
+    expect(() => recordReminderLetter(db, letter(1))).toThrow(/amount changed/)
+    expect(reminderState(db, invoiceId).count).toBe(0)
+  })
+
   it('counts as the sent level', () => {
     recordReminderLetter(db, letter(1))
     expect(reminderState(db, invoiceId).count).toBe(1)

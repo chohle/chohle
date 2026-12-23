@@ -1,4 +1,4 @@
-import { requireDraft } from '~~/server/utils/letter'
+import { requireEditableDraft } from '~~/server/utils/letter'
 
 // Only a draft: a finished letter is the record of what was sent.
 export default defineEventHandler(async (event) => {
@@ -6,8 +6,7 @@ export default defineEventHandler(async (event) => {
 
   const id = requireIdParam(event)
   const db = useDb()
-  // A reminder is dunning, which is the admin's.
-  if (requireDraft(db, id).reminder_level) await requireAdmin(event)
+  await requireEditableDraft(event, db, id)
   db.prepare('DELETE FROM letters WHERE id = ?').run(id)
   return { ok: true }
 })

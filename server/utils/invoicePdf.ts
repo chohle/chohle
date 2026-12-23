@@ -85,6 +85,8 @@ export async function loadInvoiceForPdf(db: Database, id: number) {
   return { id, invoice, sender, logo, customer, items }
 }
 
+type InvoicePdfData = Awaited<ReturnType<typeof loadInvoiceForPdf>>
+
 // The QR-bill standard allows only a few typefaces. Helvetica is built into
 // every PDF reader; Liberation Sans has the same widths and can be embedded,
 // which a PDF/A needs.
@@ -106,21 +108,13 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
 }
 
 /** Adds the invoice after the pages a document already has. It must buffer its pages. */
-export function appendInvoice(
-  pdf: PDFKit.PDFDocument,
-  data: Awaited<ReturnType<typeof loadInvoiceForPdf>>,
-  font: InvoiceFont
-) {
+export function appendInvoice(pdf: PDFKit.PDFDocument, data: InvoicePdfData, font: InvoiceFont) {
   pdf.addPage(INVOICE_PAGE)
   drawInvoice(pdf, data, font)
 }
 
 // Draws from the document's current page on.
-function drawInvoice(
-  pdf: PDFKit.PDFDocument,
-  data: Awaited<ReturnType<typeof loadInvoiceForPdf>>,
-  font: InvoiceFont
-) {
+function drawInvoice(pdf: PDFKit.PDFDocument, data: InvoicePdfData, font: InvoiceFont) {
   const { id, invoice, sender, logo, customer, items } = data
   const bold = `${font}-Bold`
   const before = pdf.bufferedPageRange()

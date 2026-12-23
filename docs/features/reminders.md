@@ -100,7 +100,11 @@ the QR-bill.
 - A draft does not count. Choosing **By letter** again opens the same
   draft, with the text as it was when it was started.
 - Finishing is refused when the invoice was paid or deleted in the
-  meantime, or when the level already went out. Delete the draft then.
+  meantime, when the level already went out, or when the invoice amount
+  changed since the draft was started: the letter and the QR-bill must
+  ask for the same. Delete the draft then, and start it again if needed.
+- A finished reminder is not handed to ePost once its invoice is paid,
+  deleted or a draft again.
 
 Reminders are the admin's: a member can read a reminder letter but not
 start, change, finish or delete one.

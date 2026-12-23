@@ -1,4 +1,4 @@
-import { letterInputOf, letterPdf, requireDraft } from '~~/server/utils/letter'
+import { letterInputOf, letterPdf, requireEditableDraft } from '~~/server/utils/letter'
 import { recordReminderLetter } from '~~/server/utils/reminders'
 
 // Finishes a draft: its PDF is rendered once and kept, so the letter stays as
@@ -9,10 +9,8 @@ export default defineEventHandler(async (event) => {
 
   const id = requireIdParam(event)
   const db = useDb()
-  const letter = requireDraft(db, id)
+  const letter = await requireEditableDraft(event, db, id)
   const level = letter.reminder_level
-  // A reminder is dunning, which is the admin's.
-  if (level) await requireAdmin(event)
   if (!letter.recipient || !letter.body) {
     throw createError({ statusCode: 400, statusMessage: 'A letter needs a recipient and a text' })
   }

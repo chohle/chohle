@@ -1,4 +1,5 @@
 import type { Database } from 'better-sqlite3'
+import type { H3Event } from 'h3'
 import type { ReminderLevel } from './reminders'
 import { readImageUpload } from './uploads'
 import { renderLetterPdf } from './letterPdf'
@@ -160,6 +161,7 @@ interface LetterRow {
   post_unclear: number
   invoice_id: number | null
   reminder_level: ReminderLevel | null
+  reminder_total_rappen: number | null
 }
 
 /**
@@ -172,7 +174,7 @@ export const POST_UNCLEAR = `post_delivery_id IS NULL AND (
   OR (post_status = 'SENDING' AND post_sent_at < datetime('now', '-5 minutes'))
 )`
 
-const COLUMNS = `id, customer_id, recipient, language, format, window_side, letter_date, subject, body, closing, status, finalized_at, created_by, created_at, post_status, post_postage, post_sent_at, post_error, invoice_id, reminder_level, (${POST_UNCLEAR}) AS post_unclear`
+const COLUMNS = `id, customer_id, recipient, language, format, window_side, letter_date, subject, body, closing, status, finalized_at, created_by, created_at, post_status, post_postage, post_sent_at, post_error, invoice_id, reminder_level, reminder_total_rappen, (${POST_UNCLEAR}) AS post_unclear`
 
 /** A letter without its stored PDF, or a 404. */
 export function requireLetter(db: Database, id: number): LetterRow {
@@ -188,6 +190,20 @@ export function requireDraft(db: Database, id: number): LetterRow {
   if (row.status !== 'draft') {
     throw createError({ statusCode: 409, statusMessage: 'A finished letter cannot be changed' })
   }
+  return row
+}
+
+/**
+ * A draft the caller may work on. A payment reminder is dunning, which is the
+ * admin's, and the permission list cannot tell it from other letters.
+ */
+export async function requireEditableDraft(
+  event: H3Event,
+  db: Database,
+  id: number
+): Promise<LetterRow> {
+  const row = requireDraft(db, id)
+  if (row.reminder_level) await requireAdmin(event)
   return row
 }
 

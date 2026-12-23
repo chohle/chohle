@@ -6,8 +6,10 @@
 import type { Database } from 'better-sqlite3'
 import { isIBANValid } from 'swissqrbill/utils'
 import { computeInvoiceTotals } from '../../shared/utils/invoice'
+import { letterRecipient } from '../../shared/utils/letter'
 import { businessDay } from './businessDay'
 import { htmlToText } from './emailTemplate'
+import { letterClosing } from './letter'
 
 export type ReminderLevel = 1 | 2 | 3
 
@@ -212,6 +214,7 @@ export interface PreparedReminder {
   level: ReminderLevel
   template: { subject: string; body: string }
   context: ReminderContext
+  totalRappen: number
   customerId: number
   customerEmail: string | null
   sender: ReminderSender
@@ -281,18 +284,20 @@ export function prepareReminder(
       : nextLevel(reminderState(db, invoiceId).count)
   if (chosen === null) throw refuse('All three reminder levels have already been sent')
 
+  const totalRappen = invoiceTotalRappen(db, invoiceId, invoice, !!sender.vat_registered)
   return {
     level: chosen,
     template: templateFor(chosen, sender),
     context: {
       customerName: customer.name,
       invoiceNumber: invoice.number,
-      amountChf: chf(invoiceTotalRappen(db, invoiceId, invoice, !!sender.vat_registered)),
+      amountChf: chf(totalRappen),
       issuedDate: invoice.issue_date,
       dueDate: invoice.due_date,
       daysOverdue,
       senderName: sender.name
     },
+    totalRappen,
     customerId: invoice.customer_id,
     customerEmail: customer.email,
     sender
@@ -320,13 +325,22 @@ export function reminderLetterText(
 
   let closing = defaultClosing
   dropBlank()
-  if (lines[lines.length - 1] === '{sender}') {
+  // "Freundliche Grüsse", not the last sentence of the reminder.
+  const isClosing = (line: string) =>
+    !!line && line.length <= 60 && !/[.!?:]$/.test(line) && !line.includes('{')
+  const last = lines[lines.length - 1] ?? ''
+  if (last === '{sender}') {
     lines.pop()
     dropBlank()
-    const last = lines[lines.length - 1] ?? ''
-    // "Freundliche Grüsse", not the last sentence of the reminder.
-    if (last && last.length <= 60 && !/[.!?:]$/.test(last)) {
-      closing = last
+    if (isClosing(lines[lines.length - 1] ?? '')) {
+      closing = lines.pop()!
+      dropBlank()
+    }
+  } else if (last.endsWith('{sender}')) {
+    // The name on the same line: "Freundliche Grüsse {sender}".
+    const before = last.slice(0, -'{sender}'.length).trim()
+    if (isClosing(before)) {
+      closing = before
       lines.pop()
       dropBlank()
     }
@@ -334,20 +348,69 @@ export function reminderLetterText(
   return {
     subject: renderTemplate(template.subject, context).trim().slice(0, 200),
     body: renderTemplate(lines.join('\n'), context),
-    closing: renderTemplate(closing, context)
+    closing
   }
+}
+
+/**
+ * Starts the next reminder of an invoice as a draft letter and returns its id.
+ * One that was started earlier is opened again, with what was written in it.
+ */
+export function startReminderLetter(
+  db: Database,
+  invoiceId: number,
+  userId: number | null
+): number {
+  const { level, template, context, totalRappen, customerId } = prepareReminder(db, invoiceId)
+
+  const open = db
+    .prepare(
+      "SELECT id FROM letters WHERE invoice_id = ? AND reminder_level = ? AND status = 'draft'"
+    )
+    .get(invoiceId, level) as { id: number } | undefined
+  if (open) return open.id
+
+  const customer = db
+    .prepare(
+      'SELECT name, contact_person, street, zip, city, country, language FROM customers WHERE id = ?'
+    )
+    .get(customerId) as Record<string, string | null>
+  const language = customer.language || 'de'
+  const text = reminderLetterText(template, context, letterClosing(language))
+  const { lastInsertRowid } = db
+    .prepare(
+      `INSERT INTO letters (customer_id, recipient, language, letter_date, subject, body, closing,
+                            created_by, invoice_id, reminder_level, reminder_total_rappen)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      customerId,
+      letterRecipient(customer),
+      language,
+      businessDay(),
+      text.subject,
+      text.body,
+      text.closing,
+      userId,
+      invoiceId,
+      level,
+      totalRappen
+    )
+  return Number(lastInsertRowid)
 }
 
 /**
  * Records a reminder that goes out as a letter. Time may have passed since the
  * draft was started, so the invoice is checked again: a paid one is not
- * reminded, and a level that went out in the meantime is not sent twice.
+ * reminded, the letter and the QR-bill behind it must ask for the same amount,
+ * and a level that went out in the meantime is not sent twice.
  */
 export function recordReminderLetter(
   db: Database,
   letter: {
     invoice_id: number | null
     reminder_level: ReminderLevel
+    reminder_total_rappen: number | null
     subject: string
     body: string
   }
@@ -358,7 +421,14 @@ export function recordReminderLetter(
       statusMessage: 'The invoice of this reminder no longer exists'
     })
   }
-  prepareReminder(db, letter.invoice_id, letter.reminder_level)
+  const { totalRappen } = prepareReminder(db, letter.invoice_id, letter.reminder_level)
+  if (totalRappen !== letter.reminder_total_rappen) {
+    throw createError({
+      statusCode: 409,
+      statusMessage:
+        'The invoice amount changed since this letter was started. Delete the draft and start it again.'
+    })
+  }
   const sent = db
     .prepare('SELECT 1 FROM invoice_reminders WHERE invoice_id = ? AND level >= ? LIMIT 1')
     .get(letter.invoice_id, letter.reminder_level)

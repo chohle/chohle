@@ -28,6 +28,19 @@ export default defineEventHandler(async (event) => {
   if (letter.status !== 'final') {
     throw createError({ statusCode: 409, statusMessage: 'Finish the letter first' })
   }
+  // Days can pass between finishing a reminder and posting it: by then the
+  // invoice may be paid, deleted or taken back.
+  if (letter.reminder_level) {
+    const invoice = db
+      .prepare('SELECT status FROM invoices WHERE id = ?')
+      .get(letter.invoice_id) as { status: string } | undefined
+    if (invoice?.status !== 'sent') {
+      throw createError({
+        statusCode: 409,
+        statusMessage: 'The invoice of this reminder is no longer open'
+      })
+    }
+  }
   // Claimed before the call, so a second click or a second tab cannot send
   // (and pay for) the same letter twice. A letter ePost refused can be sent again.
   const claimed = db

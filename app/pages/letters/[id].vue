@@ -59,8 +59,10 @@ const form = reactive({
 const saved = ref(JSON.stringify(form))
 const dirty = computed(() => JSON.stringify(form) !== saved.value)
 const isFinal = computed(() => letter.value?.status === 'final')
+// A reminder's draft is an admin's to work on.
+const isOpen = computed(() => !isFinal.value && !letter.value?.admin_only)
 // Only a draft can be edited, and only by someone who may write.
-const editable = computed(() => !isFinal.value && canWrite.value && !letter.value?.admin_only)
+const editable = computed(() => isOpen.value && canWrite.value)
 
 const languages = [
   { value: 'de', label: 'Deutsch' },
@@ -377,7 +379,7 @@ const frameSrc = computed(() =>
           <UIcon name="i-lucide-download" class="size-3.5" /> {{ $t('letters.download') }}
         </a>
         <button
-          v-if="!isFinal && !letter.admin_only"
+          v-if="isOpen"
           data-write
           class="ed-btn-ghost"
           type="button"
@@ -489,7 +491,7 @@ const frameSrc = computed(() =>
           </UFormField>
         </fieldset>
 
-        <div v-if="!isFinal && !letter.admin_only" class="page-letter-detail__foot">
+        <div v-if="isOpen" class="page-letter-detail__foot">
           <button data-write class="ed-btn-ghost" type="button" :disabled="busy" @click="saveNow">
             {{ $t('common.save') }}
           </button>
