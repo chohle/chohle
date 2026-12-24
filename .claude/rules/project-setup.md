@@ -27,6 +27,7 @@ Without Docker: copy `.env.development` to `.env`, then `yarn install` and `yarn
 ```bash
 yarn format              # fix formatting (Prettier)
 yarn format:check
+yarn locales:check       # the four languages: same keys, agreed words
 yarn typecheck
 yarn test                # Vitest unit tests
 yarn build

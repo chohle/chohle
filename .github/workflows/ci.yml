@@ -38,6 +38,9 @@ jobs:
       - name: Check formatting
         run: yarn format:check
 
+      - name: Check translations
+        run: yarn locales:check
+
       - name: Type check
         run: yarn typecheck
 
