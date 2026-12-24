@@ -13,6 +13,7 @@ import { isIBANValid } from 'swissqrbill/utils'
 import {
   type ReminderLevel,
   type SenderReminderConfig,
+  invoiceTotalRappen,
   nextLevel,
   renderTemplate,
   reminderState,
@@ -76,7 +77,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 422, statusMessage: 'Invoice has no due date' })
   }
 
-  const today = new Date().toISOString().slice(0, 10)
+  const today = businessDay()
   const daysOverdue = daysBetween(invoice.due_date, today)
   if (daysOverdue <= 0) {
     throw createError({ statusCode: 422, statusMessage: 'Invoice is not yet overdue' })
@@ -162,33 +163,7 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  // total_rappen is a denormalized cache that's nullable: /send.post.ts
-  // even sets it to NULL on send. Fall back to a live compute from
-  // invoice_items so the rendered {amount} placeholder is never CHF 0.
-  let totalRappen = invoice.total_rappen
-  if (totalRappen == null) {
-    const lines = db
-      .prepare(
-        `SELECT quantity, unit_price_rappen, discount_percent, mwst_percent
-         FROM invoice_items WHERE invoice_id = ?`
-      )
-      .all(id) as Array<{
-      quantity: number
-      unit_price_rappen: number
-      discount_percent: number
-      mwst_percent: number
-    }>
-    totalRappen = computeInvoiceTotals(
-      lines.map((l) => ({
-        quantity: l.quantity,
-        unitPriceRappen: l.unit_price_rappen,
-        discountPercent: l.discount_percent,
-        mwstPercent: l.mwst_percent
-      })),
-      !!sender.vat_registered,
-      !!invoice.legacy_round5
-    ).totalRappen
-  }
+  const totalRappen = invoiceTotalRappen(db, id, invoice, !!sender.vat_registered)
 
   const tpl = templateFor(chosen, sender)
   const subject = renderTemplate(tpl.subject, {

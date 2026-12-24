@@ -1,12 +1,15 @@
-// Tests for the pure Mahnungen helpers (no DB). The endpoint that
+// Tests for the Mahnungen helpers. The endpoint that
 // uses these is exercised via manual QA + Mailpit; the level picker,
 // eligibility check, days-between, and template renderer are the bits
 // that benefit most from unit coverage because edge cases live here.
 
+import Database from 'better-sqlite3'
 import { describe, expect, it } from 'vitest'
+import { runMigrations } from '../server/utils/migrate'
 import {
   type SenderReminderConfig,
   daysBetween,
+  invoiceTotalRappen,
   isLevelDue,
   nextLevel,
   renderTemplate,
@@ -102,8 +105,8 @@ describe('renderTemplate', () => {
       'Hallo {customer}, Rechnung {number} über CHF {amount} (Datum {issued}, ' +
       'fällig {due}, {days_overdue} Tage). {sender}'
     expect(renderTemplate(tpl, ctx)).toBe(
-      "Hallo ACME AG, Rechnung R-2026-001 über CHF 1'250.00 (Datum 2026-04-01, " +
-        'fällig 2026-05-01, 30 Tage). Studio Müller'
+      "Hallo ACME AG, Rechnung R-2026-001 über CHF 1'250.00 (Datum 01.04.2026, " +
+        'fällig 01.05.2026, 30 Tage). Studio Müller'
     )
   })
 
@@ -113,5 +116,23 @@ describe('renderTemplate', () => {
 
   it('passes through templates with no placeholders untouched', () => {
     expect(renderTemplate('just text', ctx)).toBe('just text')
+  })
+})
+
+describe('invoiceTotalRappen', () => {
+  it('adds up the lines of an open invoice and keeps a frozen total', () => {
+    const db = new Database(':memory:')
+    runMigrations(db)
+    db.exec(`
+      INSERT INTO customers (id, name) VALUES (1, 'ACME AG');
+      INSERT INTO projects (id, customer_id, name) VALUES (1, 1, 'Website');
+      INSERT INTO invoices (id, customer_id, project_id, number, status, issue_date, due_date)
+        VALUES (1, 1, 1, 'A', 'sent', '2026-11-01', '2026-12-01');
+      INSERT INTO invoice_items (invoice_id, quantity, unit_price_rappen) VALUES (1, 2, 50000);
+    `)
+    const open = { total_rappen: null, legacy_round5: 0 }
+    expect(invoiceTotalRappen(db, 1, open, true)).toBe(108100)
+    expect(invoiceTotalRappen(db, 1, open, false)).toBe(100000)
+    expect(invoiceTotalRappen(db, 1, { ...open, total_rappen: 5 }, true)).toBe(5)
   })
 })

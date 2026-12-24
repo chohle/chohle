@@ -299,6 +299,8 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
   }
 
   // Swiss QR-bill, placed at the bottom of the page in the customer's language.
+  // It draws in the colour that is set, and the standard asks for black.
+  pdf.fillColor('#000')
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   new SwissQRBill(qrData as any, { language: qrLang[lang] ?? 'DE' }).attachTo(pdf)
 
