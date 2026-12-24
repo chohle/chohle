@@ -9,7 +9,9 @@ interface ActivityEvent {
   id: string
   kind: Kind
   at: string
-  text: string
+  number?: string
+  name: string
+  category?: string
   amount_rappen: number
   link?: string
 }
@@ -167,6 +169,17 @@ const KIND_LABEL: Record<Kind, string> = {
   overdue: t('activity.kind.overdue'),
   expense: t('activity.kind.expense'),
   salary: t('activity.kind.salary')
+}
+
+// The sentence of an entry as plain text, for screen readers. The template
+// renders the same message with the names emphasised.
+function eventText(ev: ActivityEvent): string {
+  const text = t(`activity.event.${ev.kind}`, {
+    number: ev.number ?? '',
+    name: ev.name,
+    amount: `CHF ${chf(ev.amount_rappen)}`
+  })
+  return ev.category ? `${text} — ${ev.category}` : text
 }
 
 const orderedKinds: Kind[] = ['paid', 'sent', 'overdue', 'expense', 'salary']
@@ -380,7 +393,7 @@ function go(link: string | undefined) {
               class="activity-row"
               :class="{ 'is-link': !!ev.link, [`is-${ev.kind}`]: true }"
               :tabindex="ev.link ? 0 : -1"
-              :aria-label="ev.text"
+              :aria-label="eventText(ev)"
               @click="go(ev.link)"
               @keydown.enter.prevent="go(ev.link)"
               @keydown.space.prevent="go(ev.link)"
@@ -389,7 +402,18 @@ function go(link: string | undefined) {
                 <UIcon :name="KIND_ICON[ev.kind]" />
               </span>
               <span class="activity-row__body">
-                <UiRichText :text="ev.text" />
+                <i18n-t :keypath="`activity.event.${ev.kind}`" scope="global">
+                  <template #number
+                    ><strong>{{ ev.number }}</strong></template
+                  >
+                  <template #name
+                    ><strong>{{ ev.name }}</strong></template
+                  >
+                  <template #amount
+                    ><strong>CHF {{ chf(ev.amount_rappen) }}</strong></template
+                  >
+                </i18n-t>
+                <em v-if="ev.category"> — {{ ev.category }}</em>
               </span>
               <span class="activity-row__time mono">{{ relTime(ev.at) }}</span>
             </button>

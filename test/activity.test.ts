@@ -11,7 +11,7 @@ vi.stubGlobal('useDb', () => db)
 
 const { default: handler } = await import('../server/api/activity.get')
 const feed = handler as unknown as () => Promise<{
-  events: { id: string; amount_rappen: number }[]
+  events: { id: string; kind: string; amount_rappen: number }[]
   daily: Record<string, { in_rappen: number; out_rappen: number }>
 }>
 
@@ -47,6 +47,23 @@ describe('activity feed', () => {
       'inv-3-sent': 77700,
       'inv-3-paid': 77700
     })
+  })
+
+  it('returns names as they are written, for the page to put into a sentence', async () => {
+    db.exec("UPDATE customers SET name = 'A*B_C'")
+    db.prepare(
+      "INSERT INTO expenses (title, amount_rappen, date) VALUES ('Zugbillett', 4500, ?)"
+    ).run(day(-1))
+    const { events } = await feed()
+    expect(events[0]).toEqual({
+      id: 'exp-1',
+      kind: 'expense',
+      at: day(-1),
+      name: 'Zugbillett',
+      category: undefined,
+      amount_rappen: 4500
+    })
+    expect(events.find((e) => e.kind === 'paid')).toMatchObject({ number: 'C', name: 'A*B_C' })
   })
 
   it('counts only the paid invoice as money in', async () => {

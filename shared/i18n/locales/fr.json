@@ -49,6 +49,13 @@
     },
     "loadMore": "Charger {n} de plus",
     "showing": "{shown} sur {total}",
+    "event": {
+      "paid": "{name} a payé la facture {number} — {amount}",
+      "sent": "Facture {number} envoyée à {name} — {amount}",
+      "overdue": "La facture {number} est en retard — {name} — {amount}",
+      "expense": "Dépense de {amount} — {name}",
+      "salary": "Salaire de {amount} versé par {name}"
+    },
     "kind": {
       "paid": "Payé",
       "sent": "Envoyé",

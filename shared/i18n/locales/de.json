@@ -296,6 +296,13 @@
     },
     "loadMore": "{n} weitere laden",
     "showing": "{shown} von {total}",
+    "event": {
+      "paid": "{name} hat Rechnung {number} bezahlt — {amount}",
+      "sent": "Rechnung {number} an {name} versendet — {amount}",
+      "overdue": "Rechnung {number} ist überfällig — {name} — {amount}",
+      "expense": "Ausgabe {amount} — {name}",
+      "salary": "Lohn {amount} von {name}"
+    },
     "kind": {
       "paid": "Bezahlt",
       "sent": "Versendet",
