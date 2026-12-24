@@ -161,7 +161,7 @@ interface LetterRow {
   post_unclear: number
   invoice_id: number | null
   reminder_level: ReminderLevel | null
-  reminder_total_rappen: number | null
+  reminder_invoice: string | null
 }
 
 /**
@@ -174,7 +174,7 @@ export const POST_UNCLEAR = `post_delivery_id IS NULL AND (
   OR (post_status = 'SENDING' AND post_sent_at < datetime('now', '-5 minutes'))
 )`
 
-const COLUMNS = `id, customer_id, recipient, language, format, window_side, letter_date, subject, body, closing, status, finalized_at, created_by, created_at, post_status, post_postage, post_sent_at, post_error, invoice_id, reminder_level, reminder_total_rappen, (${POST_UNCLEAR}) AS post_unclear`
+const COLUMNS = `id, customer_id, recipient, language, format, window_side, letter_date, subject, body, closing, status, finalized_at, created_by, created_at, post_status, post_postage, post_sent_at, post_error, invoice_id, reminder_level, reminder_invoice, (${POST_UNCLEAR}) AS post_unclear`
 
 /** A letter without its stored PDF, or a 404. */
 export function requireLetter(db: Database, id: number): LetterRow {

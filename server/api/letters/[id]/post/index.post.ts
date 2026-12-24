@@ -6,6 +6,7 @@ import {
   type Postage
 } from '~~/server/utils/epost'
 import { requireLetter } from '~~/server/utils/letter'
+import { invoiceFacts } from '~~/server/utils/reminders'
 
 // Hands a finished letter to ePost, which prints and posts it. ePost bills the
 // letter, so only an admin may do this and a letter goes out once.
@@ -29,17 +30,12 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 409, statusMessage: 'Finish the letter first' })
   }
   // Days can pass between finishing a reminder and posting it: by then the
-  // invoice may be paid, deleted or taken back.
-  if (letter.reminder_level) {
-    const invoice = db
-      .prepare('SELECT status FROM invoices WHERE id = ?')
-      .get(letter.invoice_id) as { status: string } | undefined
-    if (invoice?.status !== 'sent') {
-      throw createError({
-        statusCode: 409,
-        statusMessage: 'The invoice of this reminder is no longer open'
-      })
-    }
+  // invoice may be paid, deleted, taken back or changed.
+  if (letter.reminder_level && invoiceFacts(db, letter.invoice_id) !== letter.reminder_invoice) {
+    throw createError({
+      statusCode: 409,
+      statusMessage: 'The invoice of this reminder is no longer open or has changed'
+    })
   }
   // Claimed before the call, so a second click or a second tab cannot send
   // (and pay for) the same letter twice. A letter ePost refused can be sent again.

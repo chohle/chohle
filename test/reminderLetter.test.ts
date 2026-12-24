@@ -5,6 +5,7 @@ import { runMigrations } from '../server/utils/migrate'
 import { appendInvoice, generateInvoicePdf, loadInvoiceForPdf } from '../server/utils/invoicePdf'
 import { renderLetterPdf } from '../server/utils/letterPdf'
 import {
+  invoiceFacts,
   prepareReminder,
   recordReminderLetter,
   reminderLetterText,
@@ -54,10 +55,12 @@ beforeEach(() => {
   ).run(invoiceId)
 })
 
+const FACTS = '["2026-001","2026-01-01","2026-01-31",108100]'
+
 const letter = (level: 1 | 2 | 3) => ({
   invoice_id: invoiceId as number | null,
   reminder_level: level,
-  reminder_total_rappen: 108100,
+  reminder_invoice: FACTS,
   subject: 's',
   body: 'b'
 })
@@ -163,7 +166,7 @@ describe('startReminderLetter', () => {
       status: 'draft',
       invoice_id: invoiceId,
       reminder_level: 1,
-      reminder_total_rappen: 108100
+      reminder_invoice: FACTS
     })
     expect(reminderState(db, invoiceId).count).toBe(0)
   })
@@ -179,9 +182,14 @@ describe('startReminderLetter', () => {
 })
 
 describe('recordReminderLetter', () => {
-  it('refuses when the invoice asks for another amount than the letter', () => {
-    db.prepare('UPDATE invoice_items SET unit_price_rappen = 50000').run()
-    expect(() => recordReminderLetter(db, letter(1))).toThrow(/amount changed/)
+  it.each([
+    ['amount', 'UPDATE invoice_items SET unit_price_rappen = 50000'],
+    ['number', "UPDATE invoices SET number = '2026-002'"],
+    ['issue date', "UPDATE invoices SET issue_date = '2026-01-02'"],
+    ['due date', "UPDATE invoices SET due_date = '2026-02-15'"]
+  ])('refuses when the %s of the invoice changed since the draft', (_, change) => {
+    db.prepare(change).run()
+    expect(() => recordReminderLetter(db, letter(1))).toThrow(/invoice changed/)
     expect(reminderState(db, invoiceId).count).toBe(0)
   })
 
@@ -199,10 +207,28 @@ describe('recordReminderLetter', () => {
     expect(reminderState(db, invoiceId).count).toBe(1)
   })
 
+  it('finishes the letter it started when an earlier level was skipped', () => {
+    db.prepare(
+      "INSERT INTO invoice_reminders (invoice_id, level, subject, body) VALUES (?, 2, '', '')"
+    ).run(invoiceId)
+    startReminderLetter(db, invoiceId, null)
+    recordReminderLetter(db, letter(2))
+    expect(reminderState(db, invoiceId).count).toBe(2)
+  })
+
   it('refuses when the invoice was paid or deleted in the meantime', () => {
     db.prepare("UPDATE invoices SET status = 'paid' WHERE id = ?").run(invoiceId)
     expect(() => recordReminderLetter(db, letter(1))).toThrow(/already paid/)
     expect(() => recordReminderLetter(db, { ...letter(1), invoice_id: null })).toThrow(/no longer/)
+  })
+})
+
+describe('invoiceFacts', () => {
+  it('describes an open invoice, and nothing once it is paid or deleted', () => {
+    expect(invoiceFacts(db, invoiceId)).toBe(FACTS)
+    expect(invoiceFacts(db, null)).toBeNull()
+    db.prepare("UPDATE invoices SET status = 'paid' WHERE id = ?").run(invoiceId)
+    expect(invoiceFacts(db, invoiceId)).toBeNull()
   })
 })
 
