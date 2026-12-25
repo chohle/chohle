@@ -137,6 +137,12 @@
     "letterFailed": "Impossibile creare la lettera"
   },
   "quotes": {
+    "status": {
+      "draft": "Bozza",
+      "sent": "Inviata",
+      "accepted": "Accettata",
+      "declined": "Rifiutata"
+    },
     "allSubtitle": "Le tue offerte. Converti quelle accettate in fattura con un clic.",
     "newQuote": "Nuova offerta",
     "create": "Crea",
@@ -304,7 +310,7 @@
       "archive": "Archivia",
       "archived": "Progetto archiviato",
       "tabOverview": "Panoramica",
-      "tabQuotes": "Preventivi",
+      "tabQuotes": "Offerte",
       "tabInvoices": "Fatture",
       "you": "Tu",
       "noContact": "questo progetto"
@@ -672,9 +678,7 @@
   "status": {
     "draft": "Bozza",
     "sent": "Inviata",
-    "paid": "Pagata",
-    "accepted": "Accettata",
-    "declined": "Rifiutata"
+    "paid": "Pagata"
   },
   "billing": {
     "subtitle": "Chi appare come mittente sulle tue fatture e sulla polizza QR.",

@@ -75,6 +75,12 @@
     "letterFailed": "Could not start the letter"
   },
   "quotes": {
+    "status": {
+      "draft": "Draft",
+      "sent": "Sent",
+      "accepted": "Accepted",
+      "declined": "Declined"
+    },
     "allSubtitle": "Proposals you've made. Convert accepted ones into invoices with one click.",
     "newQuote": "New quote",
     "create": "Create",
@@ -672,9 +678,7 @@
   "status": {
     "draft": "Draft",
     "sent": "Sent",
-    "paid": "Paid",
-    "accepted": "Accepted",
-    "declined": "Declined"
+    "paid": "Paid"
   },
   "billing": {
     "subtitle": "Who appears as the sender on your invoices and QR-bill.",
