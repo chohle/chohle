@@ -6,30 +6,19 @@ import { invoiceTotalRappen } from '../utils/reminders'
 
 type Kind = 'paid' | 'sent' | 'overdue' | 'expense' | 'salary'
 
+// The page writes the sentence, in the language of the app.
 interface ActivityEvent {
   id: string
   kind: Kind
   at: string // ISO date (YYYY-MM-DD)
-  text: string // markdown-ish, with **bold** and *italic* for inline emphasis
+  number?: string // invoice
+  name: string // who it is about: customer, vendor or company
+  category?: string // expense
   amount_rappen: number
   link?: string
 }
 
 const MAX_EVENTS = 200
-
-function chf(rappen: number) {
-  return (rappen / 100).toLocaleString('de-CH', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0
-  })
-}
-
-function escapeMd(s: string) {
-  // Inline emphasis uses ** and * — escape user-controlled strings so they
-  // don't accidentally enter italic/bold. Backslash is escaped first (it's in
-  // the character class) so an existing "\" can't escape our escape.
-  return s.replace(/[\\*_]/g, '\\$&')
-}
 
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
@@ -104,8 +93,7 @@ export default defineEventHandler(async (event) => {
 
   for (const inv of invoices) {
     const amount = invoiceTotalRappen(db, inv.id, inv, !!sender?.vat_registered)
-    const cust = escapeMd(inv.customer_name)
-    const num = escapeMd(inv.number || '—')
+    const invoice = { number: inv.number || '—', name: inv.customer_name }
     const link = `/invoices/${inv.id}`
 
     // Sent — also synthesised for paid invoices (a paid invoice was sent first).
@@ -113,7 +101,7 @@ export default defineEventHandler(async (event) => {
       id: `inv-${inv.id}-sent`,
       kind: 'sent',
       at: inv.issue_date,
-      text: `Sent invoice **${num}** to **${cust}** — CHF ${chf(amount)}`,
+      ...invoice,
       amount_rappen: amount,
       link
     })
@@ -123,7 +111,7 @@ export default defineEventHandler(async (event) => {
         id: `inv-${inv.id}-paid`,
         kind: 'paid',
         at: inv.paid_at.slice(0, 10),
-        text: `**${cust}** paid invoice **${num}** — CHF ${chf(amount)}`,
+        ...invoice,
         amount_rappen: amount,
         link
       })
@@ -133,7 +121,7 @@ export default defineEventHandler(async (event) => {
         id: `inv-${inv.id}-overdue`,
         kind: 'overdue',
         at: inv.due_date,
-        text: `**${num}** is now overdue — ${cust} — CHF ${chf(amount)}`,
+        ...invoice,
         amount_rappen: amount,
         link
       })
@@ -141,13 +129,12 @@ export default defineEventHandler(async (event) => {
   }
 
   for (const e of expenses) {
-    const vendor = e.vendor ? escapeMd(e.vendor) : escapeMd(e.title || '—')
-    const cat = e.category_name ? ` — *${escapeMd(e.category_name)}*` : ''
     events.push({
       id: `exp-${e.id}`,
       kind: 'expense',
       at: e.date,
-      text: `Logged expense **CHF ${chf(e.amount_rappen)}** at ${vendor}${cat}`,
+      name: e.vendor || e.title || '—',
+      category: e.category_name ?? undefined,
       amount_rappen: e.amount_rappen
     })
   }
@@ -157,7 +144,7 @@ export default defineEventHandler(async (event) => {
       id: `sal-${s.id}`,
       kind: 'salary',
       at: s.date,
-      text: `Salary deposit **CHF ${chf(s.amount_rappen)}** from ${escapeMd(s.company)}`,
+      name: s.company,
       amount_rappen: s.amount_rappen
     })
   }

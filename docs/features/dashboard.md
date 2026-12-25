@@ -51,8 +51,9 @@ salary). Invoice receivables live on the Invoices page, not here.
 
 A reverse-chronological feed composed on the fly from existing
 tables (no separate event store), capped at `MAX_EVENTS = 200` and
-limited to the **last year**. Each event has a `kind`, an `at` date,
-and `**bold**`/`*italic*` inline markup rendered via `UiRichText`.
+limited to the **last year**. The endpoint returns data (`kind`, `at`,
+number, name, amount); the page writes the sentence from
+`activity.event.<kind>` in the language of the app.
 
 The five event kinds (`activity.get.ts`):
 
@@ -61,7 +62,7 @@ The five event kinds (`activity.get.ts`):
 | `sent`    | `send`    | Every `sent`/`paid` invoice, dated `issue_date` (paid invoices were sent first). |
 | `paid`    | `check`   | Paid invoice, dated `paid_at`.                                                   |
 | `overdue` | `bell`    | `sent` invoice whose `due_date` is before today, dated the due date.             |
-| `expense` | `receipt` | Each expense, dated `e.date`, with vendor and `*category*`.                      |
+| `expense` | `receipt` | Each expense, dated `e.date`, with vendor and category.                          |
 | `salary`  | `coins`   | Each `income_payments` row, dated `p.date`, with company.                        |
 
 A paid invoice shows the total it was paid with, an open one the total of its
@@ -116,7 +117,7 @@ shows the year **Total**, **From invoices**, and **From salary** splits.
   `recurring` (via `computePayout` + `getHolidays`).
 - `server/api/summary/year.get.ts`: the yearly cashflow card.
 - `server/api/activity.get.ts`: merges invoices/expenses/salaries into
-  the event stream; `escapeMd` sanitises user strings; returns `events`,
+  the event stream; returns `events`,
   per-kind `counts`, and the `week` aggregate.
 - `server/api/payments.get.ts`: paid invoices + salary receipts for a
   year.

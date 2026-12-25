@@ -302,6 +302,13 @@
     },
     "loadMore": "Load {n} more",
     "showing": "Showing {shown} of {total}",
+    "event": {
+      "paid": "{name} paid invoice {number} — {amount}",
+      "sent": "Sent invoice {number} to {name} — {amount}",
+      "overdue": "Invoice {number} is overdue — {name} — {amount}",
+      "expense": "Expense {amount} — {name}",
+      "salary": "Salary {amount} from {name}"
+    },
     "kind": {
       "paid": "Paid",
       "sent": "Sent",

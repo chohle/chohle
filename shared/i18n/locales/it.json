@@ -49,6 +49,13 @@
     },
     "loadMore": "Carica altri {n}",
     "showing": "{shown} su {total}",
+    "event": {
+      "paid": "{name} ha pagato la fattura {number} — {amount}",
+      "sent": "Fattura {number} inviata a {name} — {amount}",
+      "overdue": "La fattura {number} è scaduta — {name} — {amount}",
+      "expense": "Spesa di {amount} — {name}",
+      "salary": "Stipendio di {amount} da {name}"
+    },
     "kind": {
       "paid": "Pagate",
       "sent": "Inviate",
