@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
     letter.status === 'final'
       ? (db.prepare('SELECT pdf FROM letters WHERE id = ?').get(id) as { pdf: Buffer | null }).pdf
       : null
-  const pdf = stored ?? (await letterPdf(db, letterInputOf(letter)))
+  const pdf = stored ?? (await letterPdf(db, letterInputOf(letter), letter.invoice_id))
 
   setHeader(event, 'Content-Type', 'application/pdf')
   setHeader(

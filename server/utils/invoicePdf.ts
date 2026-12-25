@@ -1,3 +1,4 @@
+import type { Database } from 'better-sqlite3'
 import PDFDocument from 'pdfkit'
 import { SwissQRBill } from 'swissqrbill/pdf'
 import { buildReference } from './qrReference'
@@ -58,9 +59,8 @@ function dateFmt(iso: string) {
   return d ? `${d}.${m}.${y}` : ''
 }
 
-// Builds the invoice PDF (in the customer's language) with the Swiss QR-bill.
-export async function generateInvoicePdf(id: number): Promise<Buffer> {
-  const db = useDb()
+/** Everything the PDF of an invoice shows. */
+export async function loadInvoiceForPdf(db: Database, id: number) {
   const invoice = db.prepare('SELECT * FROM invoices WHERE id = ?').get(id) as
     InvoiceRow | undefined
   if (!invoice) throw createError({ statusCode: 404, statusMessage: 'Invoice not found' })
@@ -82,6 +82,43 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
       'SELECT description, quantity, unit, unit_price_rappen, discount_percent, mwst_percent FROM invoice_items WHERE invoice_id = ?'
     )
     .all(id) as ItemRow[]
+  return { id, invoice, sender, logo, customer, items }
+}
+
+type InvoicePdfData = Awaited<ReturnType<typeof loadInvoiceForPdf>>
+
+// The QR-bill standard allows only a few typefaces. Helvetica is built into
+// every PDF reader; Liberation Sans has the same widths and can be embedded,
+// which a PDF/A needs.
+export type InvoiceFont = 'Helvetica' | 'Liberation Sans'
+
+const INVOICE_PAGE = { size: 'A4', margin: 50 }
+
+/** Builds the invoice PDF (in the customer's language) with the Swiss QR-bill. */
+export async function generateInvoicePdf(id: number): Promise<Buffer> {
+  const data = await loadInvoiceForPdf(useDb(), id)
+  // Pages are buffered so the page count can be printed on each one at the end.
+  const pdf = new PDFDocument({ ...INVOICE_PAGE, bufferPages: true })
+  const chunks: Buffer[] = []
+  pdf.on('data', (c: Buffer) => chunks.push(c))
+  const done = new Promise<Buffer>((resolve) => pdf.on('end', () => resolve(Buffer.concat(chunks))))
+  drawInvoice(pdf, data, 'Helvetica')
+  pdf.end()
+  return done
+}
+
+/** Adds the invoice after the pages a document already has. It must buffer its pages. */
+export function appendInvoice(pdf: PDFKit.PDFDocument, data: InvoicePdfData, font: InvoiceFont) {
+  pdf.addPage(INVOICE_PAGE)
+  drawInvoice(pdf, data, font)
+}
+
+// Draws from the document's current page on.
+function drawInvoice(pdf: PDFKit.PDFDocument, data: InvoicePdfData, font: InvoiceFont) {
+  const { id, invoice, sender, logo, customer, items } = data
+  const bold = `${font}-Bold`
+  const before = pdf.bufferedPageRange()
+  const firstPage = before.start + before.count - 1
 
   const lang = customer?.language ?? 'en'
   const L = (catalogs[lang] ?? enLocale).invoiceDoc
@@ -125,12 +162,6 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
     }
   }
 
-  // Pages are buffered so the page count can be printed on each one at the end.
-  const pdf = new PDFDocument({ size: 'A4', margin: 50, bufferPages: true })
-  const chunks: Buffer[] = []
-  pdf.on('data', (c: Buffer) => chunks.push(c))
-  const done = new Promise<Buffer>((resolve) => pdf.on('end', () => resolve(Buffer.concat(chunks))))
-
   // --- Letterhead, matching the on-screen preview (print.vue) ---
   // Logo alone, top-left (no address beneath it); the sender address appears as
   // the underlined return line above the recipient. Falls back to the company
@@ -147,7 +178,7 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
   }
   if (!logoDrawn) {
     pdf
-      .font('Helvetica-Bold')
+      .font(bold)
       .fontSize(16)
       .fillColor('#000')
       .text(sender.name || 'chohle', 50, 54)
@@ -156,10 +187,10 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
   // Meta block (left): title (the page count is added beside it at the end),
   // then a label/value table.
   const metaTop = 135
-  pdf.font('Helvetica-Bold').fontSize(10).fillColor('#000').text(L.invoice, 50, metaTop)
+  pdf.font(bold).fontSize(10).fillColor('#000').text(L.invoice, 50, metaTop)
   const metaRow = (label: string, value: string, ry: number) => {
     pdf
-      .font('Helvetica')
+      .font(font)
       .fontSize(9)
       .fillColor('#666')
       .text(label, 50, ry, { width: 75, lineBreak: false })
@@ -188,18 +219,14 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
     .join(', ')
   if (returnLine) {
     pdf
-      .font('Helvetica')
+      .font(font)
       .fontSize(8)
       .fillColor('#000')
       .text(returnLine, 330, metaTop, { width: 215, underline: true })
   }
   const addrTop = returnLine ? pdf.y + 8 : metaTop
-  pdf
-    .font('Helvetica-Bold')
-    .fontSize(10)
-    .fillColor('#000')
-    .text(customer.name, 330, addrTop, { width: 215 })
-  pdf.font('Helvetica').fontSize(9)
+  pdf.font(bold).fontSize(10).fillColor('#000').text(customer.name, 330, addrTop, { width: 215 })
+  pdf.font(font).fontSize(9)
   if (customer.contact_person) pdf.text(customer.contact_person, 330, undefined, { width: 215 })
   pdf.text(customer.street ?? '', 330, undefined, { width: 215 })
   pdf.text([customer.zip, customer.city].filter(Boolean).join(' '), 330, undefined, { width: 215 })
@@ -210,7 +237,7 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
   // Subject, below the taller of the two columns.
   let y = Math.max(leftBottom, rightBottom) + 26
   if (invoice.title) {
-    pdf.font('Helvetica-Bold').fontSize(11).fillColor('#000').text(invoice.title, 50, y, {
+    pdf.font(bold).fontSize(11).fillColor('#000').text(invoice.title, 50, y, {
       width: 495
     })
     y = pdf.y + 14
@@ -234,15 +261,15 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
   // Rows may run down to here; past it the table continues on a new page.
   const PAGE_BOTTOM = 770
   const drawTableHeader = () => {
-    pdf.fontSize(9).font('Helvetica-Bold').fillColor('#000')
+    pdf.fontSize(9).font(bold).fillColor('#000')
     drawRow([L.description, L.quantity, L.unit, L.price, L.amount], y)
     y += 16
     pdf.moveTo(50, y).lineTo(545, y).lineWidth(0.5).strokeColor('#000').stroke()
     y += 6
-    pdf.font('Helvetica')
+    pdf.font(font)
   }
   const continueOnNewPage = () => {
-    pdf.addPage()
+    pdf.addPage(INVOICE_PAGE)
     y = 50
   }
 
@@ -254,7 +281,7 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
       discountPercent: i.discount_percent,
       mwstPercent: i.mwst_percent
     })
-    pdf.font('Helvetica').fontSize(9)
+    pdf.font(font).fontSize(9)
     const rowHeight = Math.max(18, pdf.heightOfString(i.description, { width: cols[0]!.w }) + 7)
     if (y + rowHeight > PAGE_BOTTOM) {
       continueOnNewPage()
@@ -270,8 +297,8 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
   y += 6
   pdf.moveTo(330, y).lineTo(545, y).lineWidth(0.5).stroke()
   y += 8
-  const totalRow = (label: string, value: string, bold = false) => {
-    pdf.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(9)
+  const totalRow = (label: string, value: string, strong = false) => {
+    pdf.font(strong ? bold : font).fontSize(9)
     pdf.text(label, 330, y, { width: 130, align: 'left', lineBreak: false })
     pdf.text(value, 460, y, { width: 85, align: 'right', lineBreak: false })
     y += 16
@@ -284,7 +311,7 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
 
   // The footer and the QR-bill take the lower part of a page. When the content
   // reaches into it, they go on a page of their own.
-  if (y > 510) pdf.addPage()
+  if (y > 510) pdf.addPage(INVOICE_PAGE)
 
   // Contact footer, centered just above the QR-bill (mirrors the preview).
   const footerLine = [sender.phone, sender.email, sender.website, sender.mwst]
@@ -292,7 +319,7 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
     .join('   ·   ')
   if (footerLine) {
     pdf
-      .font('Helvetica')
+      .font(font)
       .fontSize(8)
       .fillColor('#888')
       .text(footerLine, 50, 524, { width: 495, align: 'center', lineBreak: false })
@@ -302,24 +329,25 @@ export async function generateInvoicePdf(id: number): Promise<Buffer> {
   // It draws in the colour that is set, and the standard asks for black.
   pdf.fillColor('#000')
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  new SwissQRBill(qrData as any, { language: qrLang[lang] ?? 'DE' }).attachTo(pdf)
+  new SwissQRBill(qrData as any, {
+    language: qrLang[lang] ?? 'DE',
+    fontName: font
+  }).attachTo(pdf)
 
   // "Page 1 / 3": beside the title on the first page, top-left on the others.
-  const pages = pdf.bufferedPageRange()
-  for (let p = 0; p < pages.count; p++) {
-    pdf.switchToPage(pages.start + p)
+  const range = pdf.bufferedPageRange()
+  const pageCount = range.start + range.count - firstPage
+  for (let p = 0; p < pageCount; p++) {
+    pdf.switchToPage(firstPage + p)
     pdf
-      .font('Helvetica')
+      .font(font)
       .fontSize(9)
       .fillColor('#888')
       .text(
-        L.page.replace('1 / 1', `${p + 1} / ${pages.count}`),
+        L.page.replace('1 / 1', `${p + 1} / ${pageCount}`),
         p === 0 ? 120 : 50,
         p === 0 ? metaTop + 1 : 30,
         { lineBreak: false }
       )
   }
-
-  pdf.end()
-  return done
 }

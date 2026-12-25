@@ -109,6 +109,7 @@ and download the tax export, and cannot change anything.
 |                       | Send payment reminders                                    |   ✓   |        |            |
 | **Letters**           | See, PDF                                                  |   ✓   |   ✓    |     ✓      |
 |                       | Write, finish, delete drafts, save templates              |   ✓   |   ✓    |            |
+|                       | The same for a payment reminder                           |   ✓   |        |            |
 | **Sales pipeline**    | See projects, stages, notes                               |   ✓   |   ✓    |     ✓      |
 |                       | Read the email conversations of a project                 |   ✓   |   ✓    |            |
 |                       | Change them                                               |   ✓   |   ✓    |            |

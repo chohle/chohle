@@ -7,6 +7,7 @@
 import { spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import Database from 'better-sqlite3'
 import { chromium } from 'playwright'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -236,6 +237,17 @@ try {
     'an accountant is invited and accepts'
   )
 
+  // A reminder as a letter. No invoice of the demo data is overdue, so one is made so.
+  const db = new Database(join(dir, 'chohle.db'))
+  const overdue = db.prepare("SELECT id FROM invoices WHERE status = 'sent' LIMIT 1").get().id
+  db.prepare("UPDATE invoices SET due_date = '2020-01-31' WHERE id = ?").run(overdue)
+  db.close()
+  await admin.open('/reminders')
+  await admin.page.getByRole('button', { name: 'By letter' }).first().click()
+  await admin.page.waitForURL(/\/letters\/\d+$/, { timeout: 10_000 }).catch(() => {})
+  const reminderLetter = new URL(admin.page.url()).pathname
+  check(/^\/letters\/\d+$/.test(reminderLetter), 'admin starts a reminder as a letter')
+
   // --- Member ------------------------------------------------------------------
   const member = await session('anna@example.com', 'browser-check-pass-1')
   check(new URL(member.page.url()).pathname === '/', 'member lands on the start page')
@@ -249,6 +261,31 @@ try {
   }
   await checkSidebar('member', member, [...MONEY, ...ADMIN_ONLY, '/procurement'])
   await checkPhoneNav('member', member, [...MONEY, ...ADMIN_ONLY, '/procurement'])
+  await member.open(reminderLetter)
+  check(
+    (await member.page.locator('.page-letter-detail').count()) === 1 &&
+      (await member.page.locator('.page-letter-detail [data-write]:visible').count()) === 0,
+    'member reads a reminder letter and is offered no change'
+  )
+  for (const [method, path] of [
+    ['DELETE', ''],
+    ['POST', '/finalize'],
+    ['PUT', '']
+  ]) {
+    const res = await member.context.request.fetch(`${url}/api${reminderLetter}${path}`, {
+      method,
+      headers: { origin: url },
+      data: {
+        language: 'de',
+        format: 'c5',
+        windowSide: 'right',
+        date: '2026-01-01',
+        recipient: 'x',
+        body: 'x'
+      }
+    })
+    check(res.status() === 403, `member may not ${method} a reminder letter${path}`)
+  }
   await member.open('/customers')
   check(
     (await member.page.locator('[data-write]:visible').count()) > 0,
@@ -300,6 +337,11 @@ try {
       })
       check(res.status() === 403, `${role} may not call letters/1/${action}`)
     }
+    // So is a payment reminder.
+    const dunning = await who.context.request.post(`${url}/api/invoices/1/remind/letter`, {
+      headers: { origin: url }
+    })
+    check(dunning.status() === 403, `${role} may not start a reminder letter`)
   }
   check(
     accountant.problems.length === 0,

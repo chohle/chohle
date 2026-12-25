@@ -139,7 +139,9 @@
     "loadingPreview": "Chargement de l'aperçu…",
     "previewFailed": "Aperçu indisponible",
     "sendFailed": "Impossible d'envoyer la relance",
-    "sentLevel": "Relance niveau {level} envoyée pour {number}"
+    "sentLevel": "Relance niveau {level} envoyée pour {number}",
+    "byLetter": "Par lettre",
+    "letterFailed": "Impossible de créer la lettre"
   },
   "quotes": {
     "status": {
@@ -1247,6 +1249,11 @@
     "templateNew": "Nouveau modèle",
     "templateNameRequired": "Donnez un nom au modèle",
     "templatesFailed": "Les modèles n'ont pas pu être chargés. Rechargez la page avant d'en appliquer un.",
+    "reminder": {
+      "finishText": "Une lettre terminée ne peut plus être modifiée. La relance est considérée comme envoyée aujourd'hui : imprimez et postez la lettre maintenant.",
+      "attached": "La facture avec la QR-facture suit la lettre dans le PDF.",
+      "invoiceGone": "La facture a été supprimée. Cette relance ne peut plus être terminée."
+    },
     "post": {
       "send": "Envoyer par la poste",
       "confirm": "Envoyer et payer",

@@ -1,4 +1,4 @@
-import { parseLetter, requireDraft } from '~~/server/utils/letter'
+import { parseLetter, requireEditableDraft } from '~~/server/utils/letter'
 
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
@@ -6,7 +6,7 @@ export default defineEventHandler(async (event) => {
   const id = requireIdParam(event)
   const l = parseLetter(await readObjectBody(event))
   const db = useDb()
-  requireDraft(db, id)
+  await requireEditableDraft(event, db, id)
   db.prepare(
     `UPDATE letters SET recipient = ?, language = ?, format = ?, window_side = ?, letter_date = ?,
             subject = ?, body = ?, closing = ?

@@ -1168,6 +1168,22 @@ const migrations: Migration[] = [
       ALTER TABLE letters ADD COLUMN post_sent_at TEXT;
       ALTER TABLE letters ADD COLUMN post_error TEXT;
     `
+  },
+  {
+    name: '0062_reminder_letters',
+    // A payment reminder can go out as a letter with the invoice behind it. The
+    // level stays when the invoice is deleted, so the letter is still known as
+    // a reminder. reminder_invoice is what the letter's text says about the
+    // invoice (number, dates, total): the one behind the letter must still say
+    // the same. One open draft per invoice and level: starting it a second time
+    // opens the first.
+    up: `
+      ALTER TABLE letters ADD COLUMN invoice_id INTEGER REFERENCES invoices(id) ON DELETE SET NULL;
+      ALTER TABLE letters ADD COLUMN reminder_level INTEGER CHECK (reminder_level BETWEEN 1 AND 3);
+      ALTER TABLE letters ADD COLUMN reminder_invoice TEXT;
+      CREATE UNIQUE INDEX letters_reminder_draft ON letters(invoice_id, reminder_level)
+        WHERE status = 'draft' AND reminder_level IS NOT NULL;
+    `
   }
 ]
 

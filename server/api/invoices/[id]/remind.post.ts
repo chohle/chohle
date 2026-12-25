@@ -9,28 +9,11 @@
 // Caller can request a `previewOnly` render to get the rendered
 // subject + body without sending; used by the Mahnungen page modal.
 
-import { isIBANValid } from 'swissqrbill/utils'
-import {
-  type ReminderLevel,
-  type SenderReminderConfig,
-  invoiceTotalRappen,
-  nextLevel,
-  renderTemplate,
-  reminderState,
-  templateFor,
-  daysBetween
-} from '~~/server/utils/reminders'
+import { prepareReminder, renderTemplate } from '~~/server/utils/reminders'
 
 // HTML shell, plaintext, and the contact footer come from the shared branded
 // template (server/utils/emailTemplate.ts), auto-imported, so every outbound
 // email looks identical.
-
-function chf(rappen: number): string {
-  return (rappen / 100).toLocaleString('de-CH', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  })
-}
 
 interface Body {
   level?: number
@@ -46,102 +29,15 @@ export default defineEventHandler(async (event) => {
   const previewOnly = body.previewOnly === true
 
   const db = useDb()
-  const invoice = db
-    .prepare(
-      `SELECT id, customer_id, number, issue_date, due_date, status, total_rappen, legacy_round5
-       FROM invoices WHERE id = ?`
-    )
-    .get(id) as
-    | {
-        customer_id: number
-        number: string
-        issue_date: string
-        due_date: string
-        status: string
-        total_rappen: number | null
-        legacy_round5: number
-      }
-    | undefined
-  if (!invoice) throw createError({ statusCode: 404, statusMessage: 'Invoice not found' })
-
-  if (invoice.status === 'paid') {
-    throw createError({ statusCode: 422, statusMessage: 'Invoice is already paid' })
-  }
-  if (invoice.status !== 'sent') {
-    throw createError({
-      statusCode: 422,
-      statusMessage: 'Send the invoice first before sending a reminder'
-    })
-  }
-  if (!invoice.due_date) {
-    throw createError({ statusCode: 422, statusMessage: 'Invoice has no due date' })
-  }
-
-  const today = businessDay()
-  const daysOverdue = daysBetween(invoice.due_date, today)
-  if (daysOverdue <= 0) {
-    throw createError({ statusCode: 422, statusMessage: 'Invoice is not yet overdue' })
-  }
-
-  const customer = db
-    .prepare('SELECT name, email FROM customers WHERE id = ?')
-    .get(invoice.customer_id) as { name: string; email: string | null } | undefined
-  if (!customer?.email) {
+  const {
+    level: chosen,
+    template,
+    context,
+    customerEmail,
+    sender
+  } = prepareReminder(db, id, body.level)
+  if (!customerEmail) {
     throw createError({ statusCode: 422, statusMessage: 'Customer has no email address' })
-  }
-
-  const sender = db
-    .prepare(
-      `SELECT name, email, phone, website, mwst, logo_path, iban, street, zip, city, vat_registered,
-              reminder1_wait_days, reminder1_subject, reminder1_body,
-              reminder2_wait_days, reminder2_subject, reminder2_body,
-              reminder3_wait_days, reminder3_subject, reminder3_body
-       FROM sender WHERE id = 1`
-    )
-    .get() as
-    | ({
-        name: string
-        email: string | null
-        phone: string | null
-        website: string | null
-        mwst: string | null
-        logo_path: string | null
-        iban: string | null
-        street: string | null
-        zip: string | null
-        city: string | null
-        vat_registered: number
-      } & SenderReminderConfig)
-    | undefined
-  const iban = (sender?.iban ?? '').replace(/\s/g, '')
-  if (!sender || !isIBANValid(iban)) {
-    throw createError({
-      statusCode: 422,
-      statusMessage: 'Set a valid IBAN in Billing to send a reminder'
-    })
-  }
-  if (!sender.name || !sender.street || !sender.zip || !sender.city) {
-    throw createError({
-      statusCode: 422,
-      statusMessage: 'Complete your sender address in Billing'
-    })
-  }
-
-  // Pick level: explicit override (clamped to 1..3), or next slot.
-  // We intentionally do NOT call isLevelDue here: explicit body.level is
-  // a documented escalate/resend escape hatch. The UI only surfaces Send
-  // for eligible rows, and the per-day dedupe below blocks the
-  // accidental double-click case.
-  const state = reminderState(db, id)
-  const chosen: ReminderLevel | null =
-    body.level === 1 || body.level === 2 || body.level === 3
-      ? (body.level as ReminderLevel)
-      : nextLevel(state.count)
-  if (chosen === null) {
-    throw createError({
-      statusCode: 422,
-      statusMessage: 'All three reminder levels have already been sent'
-    })
   }
 
   // Same-day dedupe: if a reminder for this invoice + level was already
@@ -163,34 +59,17 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  const totalRappen = invoiceTotalRappen(db, id, invoice, !!sender.vat_registered)
-
-  const tpl = templateFor(chosen, sender)
-  const subject = renderTemplate(tpl.subject, {
-    customerName: customer.name,
-    invoiceNumber: invoice.number,
-    amountChf: chf(totalRappen),
-    issuedDate: invoice.issue_date,
-    dueDate: invoice.due_date,
-    daysOverdue,
-    senderName: sender.name
-  })
-  const renderedBody = renderTemplate(
-    tpl.body,
-    {
-      customerName: customer.name,
-      invoiceNumber: invoice.number,
-      amountChf: chf(totalRappen),
-      issuedDate: invoice.issue_date,
-      dueDate: invoice.due_date,
-      daysOverdue,
-      senderName: sender.name
-    },
-    { html: true }
-  )
+  const subject = renderTemplate(template.subject, context)
+  const renderedBody = renderTemplate(template.body, context, { html: true })
 
   if (previewOnly) {
-    return { ok: true, level: chosen, subject, body: renderedBody, daysOverdue }
+    return {
+      ok: true,
+      level: chosen,
+      subject,
+      body: renderedBody,
+      daysOverdue: context.daysOverdue
+    }
   }
 
   const pdf = await generateInvoicePdf(id)
@@ -198,13 +77,13 @@ export default defineEventHandler(async (event) => {
   const { html, text } = await buildBrandedEmail(sender, renderedBody)
   await getMailer().sendMail({
     from,
-    to: customer.email,
+    to: customerEmail,
     subject,
     text,
     html,
     attachments: [
       {
-        filename: `${invoice.number || 'invoice'}.pdf`,
+        filename: `${context.invoiceNumber || 'invoice'}.pdf`,
         content: pdf,
         contentType: 'application/pdf'
       }
