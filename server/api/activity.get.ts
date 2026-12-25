@@ -1,3 +1,5 @@
+import { invoiceTotalRappen } from '../utils/reminders'
+
 // Activity feed: composed on the fly from invoices / expenses / salaries
 // so we don't need a separate event store. Returns the merged, sorted
 // stream truncated to a sensible cap.
@@ -41,7 +43,7 @@ export default defineEventHandler(async (event) => {
   const invoices = db
     .prepare(
       `SELECT i.id, i.number, i.status, i.issue_date, i.due_date, i.paid_at,
-            i.total_rappen, c.name AS customer_name
+            i.total_rappen, i.legacy_round5, c.name AS customer_name
      FROM invoices i
      JOIN customers c ON c.id = i.customer_id
      WHERE i.status IN ('sent', 'paid')
@@ -59,8 +61,11 @@ export default defineEventHandler(async (event) => {
     due_date: string
     paid_at: string | null
     total_rappen: number | null
+    legacy_round5: number
     customer_name: string
   }>
+  const sender = db.prepare('SELECT vat_registered FROM sender WHERE id = 1').get() as
+    { vat_registered: number } | undefined
 
   // --- Expenses ---
   const expenses = db
@@ -98,7 +103,7 @@ export default defineEventHandler(async (event) => {
   const events: ActivityEvent[] = []
 
   for (const inv of invoices) {
-    const amount = inv.total_rappen ?? 0
+    const amount = invoiceTotalRappen(db, inv.id, inv, !!sender?.vat_registered)
     const cust = escapeMd(inv.customer_name)
     const num = escapeMd(inv.number || '—')
     const link = `/invoices/${inv.id}`

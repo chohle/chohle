@@ -64,6 +64,9 @@ The five event kinds (`activity.get.ts`):
 | `expense` | `receipt` | Each expense, dated `e.date`, with vendor and `*category*`.                      |
 | `salary`  | `coins`   | Each `income_payments` row, dated `p.date`, with company.                        |
 
+A paid invoice shows the total it was paid with, an open one the total of its
+lines (`invoiceTotalRappen`).
+
 Invoice and salary `paid`/`sent` rows link to `/invoices/<id>`;
 expense and salary rows have no link.
 
@@ -119,4 +122,4 @@ shows the year **Total**, **From invoices**, and **From salary** splits.
   year.
 - Pages: `app/pages/index.vue`, `app/pages/activity.vue`,
   `app/pages/payments.vue`.
-- No dedicated test suite covers these read-only endpoints.
+- Only the activity feed has a test of its own (`test/activity.test.ts`).
