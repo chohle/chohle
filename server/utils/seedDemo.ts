@@ -308,7 +308,7 @@ const STR = {
       q2: 'Folge-Beratung Digitalisierung',
       q3: 'Branding-Auffrischung',
       q4: 'IT-Audit Q4',
-      q0: 'Website-Relaunch (Angebot)'
+      q0: 'Website-Relaunch (Offerte)'
     },
     desc: {
       maintenanceWork: 'Wartungsarbeiten',
@@ -389,7 +389,7 @@ const STR = {
       marketing: {
         name: 'Site marketing',
         label: 'Landing statique + CMS',
-        notes: 'Offre envoyée, en attente de réponse.'
+        notes: 'Devis envoyé, en attente de réponse.'
       },
       maintContract: {
         name: 'Contrat de maintenance 2026',
@@ -413,14 +413,14 @@ const STR = {
         notes: 'Les portables actuels vieillissent.'
       },
       cleaningQuotes: {
-        name: 'Offres service de nettoyage',
+        name: 'Devis service de nettoyage',
         label: 'Nettoyage hebdomadaire des bureaux',
         notes: 'Demande envoyée à 3 fournisseurs.'
       },
       hostingCompare: {
         name: 'Comparatif d’hébergement serveur',
         label: 'VPS basé en UE',
-        notes: '3 offres reçues. En évaluation.'
+        notes: '3 devis reçus. En évaluation.'
       },
       furniture: {
         name: 'Mobilier de bureau',
@@ -439,9 +439,9 @@ const STR = {
       }
     },
     email: {
-      subj1: 'Offre : site marketing',
+      subj1: 'Devis : site marketing',
       text1:
-        'Bonjour Thomas,\n\nÀ la suite de notre appel, veuillez trouver ci-joint l’offre pour le nouveau site marketing de Müller Bau.\n\nBudget : CHF 6’000 au forfait, deux jalons.\n\nDans l’attente de votre retour.\n\nCordialement,\nchohle',
+        'Bonjour Thomas,\n\nÀ la suite de notre appel, veuillez trouver ci-joint le devis pour le nouveau site marketing de Müller Bau.\n\nBudget : CHF 6’000 au forfait, deux jalons.\n\nDans l’attente de votre retour.\n\nCordialement,\nchohle',
       text2:
         'Bonjour, merci. Nous en avons discuté en interne et souhaitons avancer. Pouvons-nous fixer un appel de lancement la semaine prochaine ?\n\nThomas'
     },
@@ -459,7 +459,7 @@ const STR = {
       q2: 'Conseil digitalisation – suivi',
       q3: 'Rafraîchissement de l’image de marque',
       q4: 'Audit IT T4',
-      q0: 'Refonte du site web (offre)'
+      q0: 'Refonte du site web (devis)'
     },
     desc: {
       maintenanceWork: 'Travaux de maintenance',

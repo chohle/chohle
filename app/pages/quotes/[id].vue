@@ -516,7 +516,7 @@ const isExpired = computed(
                   : header.status
             "
           >
-            {{ $t(`status.${header.status}`) }}
+            {{ $t(`quotes.status.${header.status}`) }}
           </UiOutlinedChip>
           <span v-if="header.status === 'accepted' && q.accepted_at" class="mono note">
             {{ $t('quotes.acceptedAt', { date: dateCh(q.accepted_at) }) }}

@@ -32,7 +32,7 @@
     "history": "Verlauf"
   },
   "demo": {
-    "notice": "Demo. Ihre Änderungen bleiben in Ihrem Browser privat und werden bei Inaktivität zurückgesetzt.",
+    "notice": "Demo. Deine Änderungen bleiben in deinem Browser privat und werden bei Inaktivität zurückgesetzt.",
     "reset": "Demo zurücksetzen"
   },
   "reminders": {
@@ -73,6 +73,12 @@
     "sentLevel": "Mahnung Stufe {level} für {number} versendet"
   },
   "quotes": {
+    "status": {
+      "draft": "Entwurf",
+      "sent": "Versendet",
+      "accepted": "Angenommen",
+      "declined": "Abgelehnt"
+    },
     "allSubtitle": "Deine Offerten. Angenommene mit einem Klick in eine Rechnung umwandeln.",
     "newQuote": "Neue Offerte",
     "create": "Erstellen",
@@ -119,7 +125,7 @@
     "convertFailed": "Offerte konnte nicht umgewandelt werden",
     "sendFailed": "Offerte konnte nicht versendet werden",
     "documents": "Dokumente",
-    "documentsHint": "Schreiben Sie ein Dokument (Begleitschreiben, Detailbeschrieb, …). Angehängte werden als PDF mit der Offert-E-Mail versendet.",
+    "documentsHint": "Schreibe ein Dokument (Begleitschreiben, Detailbeschrieb, …). Angehängte werden als PDF mit der Offert-E-Mail versendet.",
     "docNew": "Neues Dokument",
     "docEdit": "Dokument bearbeiten",
     "docAttach": "An E-Mail anhängen",
@@ -128,7 +134,7 @@
     "docTitlePlaceholder": "z. B. Detailbeschrieb",
     "docContent": "Inhalt",
     "docSaved": "Dokument gespeichert",
-    "docTitleRequired": "Geben Sie dem Dokument einen Titel",
+    "docTitleRequired": "Gib dem Dokument einen Titel",
     "articlePlaceholder": "Eigener Artikel",
     "references": "Referenzen / Beispiele",
     "referencesHint": "Links zu früheren Arbeiten oder Beispielen, erscheinen im Offert-PDF.",
@@ -172,7 +178,7 @@
       "label": "Stufe",
       "lead": "Leads",
       "contacted": "Kontaktiert",
-      "proposal": "Angebot raus",
+      "proposal": "Offerte raus",
       "won": "Gewonnen",
       "active": "Aktiv",
       "completed": "Abgeschlossen",
@@ -242,7 +248,7 @@
       "tabOverview": "Übersicht",
       "tabQuotes": "Offerten",
       "tabInvoices": "Rechnungen",
-      "you": "Sie",
+      "you": "Du",
       "noContact": "dieses Projekt"
     }
   },
@@ -365,7 +371,7 @@
     "emailTemplateSaved": "E-Mail-Vorlage gespeichert",
     "signatures": {
       "tab": "Signaturen",
-      "intro": "Wiederverwendbare Grussformeln. Erstellen Sie eine, legen Sie eine Standardsignatur fest und wählen Sie sie beim Verfassen einer E-Mail. Die Vorschau zeigt, wie die gesendete E-Mail aussieht.",
+      "intro": "Wiederverwendbare Grussformeln. Erstelle eine, lege eine Standardsignatur fest und wähle sie beim Verfassen einer E-Mail. Die Vorschau zeigt, wie die gesendete E-Mail aussieht.",
       "default": "Standard",
       "empty": "Noch keine Signaturen.",
       "new": "Neue Signatur",
@@ -376,7 +382,7 @@
       "edit": "Bearbeiten",
       "preview": "Vorschau",
       "saved": "Signatur gespeichert",
-      "nameRequired": "Geben Sie der Signatur einen Namen",
+      "nameRequired": "Gib der Signatur einen Namen",
       "none": "Keine Signatur"
     },
     "reminderTemplates": {
@@ -530,7 +536,7 @@
     "add": "Ausgabe hinzufügen",
     "edit": "Ausgabe bearbeiten",
     "emptyTitle": "Keine Ausgaben",
-    "emptyText": "Füge deine erste Ausgabe hinzu, um zu verfolgen, wohin das Geld fließt.",
+    "emptyText": "Füge deine erste Ausgabe hinzu, um zu verfolgen, wohin das Geld fliesst.",
     "receipts": "Belege",
     "receipt": "Beleg",
     "noCategory": "Keine Kategorie",
@@ -670,9 +676,7 @@
   "status": {
     "draft": "Entwurf",
     "sent": "Versendet",
-    "paid": "Bezahlt",
-    "accepted": "Angenommen",
-    "declined": "Abgelehnt"
+    "paid": "Bezahlt"
   },
   "billing": {
     "subtitle": "Wer als Absender auf deinen Rechnungen und dem QR-Einzahlungsschein erscheint.",
@@ -704,7 +708,7 @@
     "code": "Code aus deiner Authenticator-App",
     "codeHelp": "Oder einer deiner Wiederherstellungscodes.",
     "invalidCode": "Dieser Code stimmt nicht.",
-    "noAccount": "Es gibt noch kein Konto. Erstellen Sie den Admin auf dem Server mit: {command}",
+    "noAccount": "Es gibt noch kein Konto. Erstelle den Admin auf dem Server mit: {command}",
     "sso": {
       "or": "oder",
       "google": "Mit Google anmelden",
@@ -824,7 +828,7 @@
     "percent": "Muss zwischen 0 und 100 liegen"
   },
   "common": {
-    "close": "Schließen",
+    "close": "Schliessen",
     "cancel": "Abbrechen",
     "deleteTitle": "Löschen?",
     "deleteConfirm": "Dies kann nicht rückgängig gemacht werden.",
@@ -916,7 +920,7 @@
     "connProvider_folder": "Ordner (camt.053-Dateien)",
     "connProvider_ebics": "EBICS (Bankprotokoll)",
     "connFolderDir": "Ordnerpfad",
-    "connFolderHint": "Pfad, in den Ihre Bank camt.053-Dateien ablegt (z. B. ein SFTP-Mount).",
+    "connFolderHint": "Pfad, in den deine Bank camt.053-Dateien ablegt (z. B. ein SFTP-Mount).",
     "connEbicsHostUrl": "EBICS-Host-URL",
     "connEbicsHostId": "Host-ID",
     "connEbicsPartnerId": "Partner-ID",
@@ -934,18 +938,18 @@
     "connDisconnected": "Verbindung getrennt",
     "connEbicsVersion": "EBICS-Version",
     "connEbicsActivation": "Aktivierung",
-    "connEbicsActivationHint": "Schlüssel erzeugt. Drucken Sie den Initialisierungsbrief, unterschreiben Sie ihn und senden Sie ihn an Ihre Bank, um den Teilnehmer zu aktivieren. Der Auszugsabruf startet, sobald die Bank Sie freigeschaltet hat.",
+    "connEbicsActivationHint": "Schlüssel erzeugt. Drucke den Initialisierungsbrief, unterschreibe ihn und sende ihn an deine Bank, um den Teilnehmer zu aktivieren. Der Auszugsabruf startet, sobald die Bank dich freigeschaltet hat.",
     "connEbicsIniLetter": "INI-Brief drucken",
-    "connIntro": "Wählen Sie, wie Kontoauszüge zu chohle gelangen.",
+    "connIntro": "Wähle, wie Kontoauszüge zu chohle gelangen.",
     "connRecommended": "Empfohlen",
     "connAdvanced": "Fortgeschritten",
     "connProviderFolderDesc": "camt.053 aus dem E-Banking hochladen oder von der Bank in einen Ordner liefern lassen. Sofort einsatzbereit, ohne Vertrag.",
-    "connProviderEbicsDesc": "Direktes Bankprotokoll für den vollautomatischen Abruf. Benötigt einen EBICS-Vertrag mit Ihrer Bank.",
-    "connFolderUploadHint": "Kein Setup nötig: Sie können camt.053-Dateien auch direkt auf dieser Seite hochladen.",
-    "connEbicsStep1": "EBICS bei Ihrer Bank anfragen. Sie erhalten Host-ID, Partner-ID und Benutzer-ID.",
-    "connEbicsStep2": "Felder ausfüllen und speichern. chohle erzeugt Ihre Schlüssel.",
-    "connEbicsStep3": "INI-Brief drucken, unterschreiben und an Ihre Bank senden.",
-    "connEbicsStep4": "Sobald die Bank Sie freischaltet, werden Auszüge automatisch abgerufen.",
+    "connProviderEbicsDesc": "Direktes Bankprotokoll für den vollautomatischen Abruf. Benötigt einen EBICS-Vertrag mit deiner Bank.",
+    "connFolderUploadHint": "Kein Setup nötig: Du kannst camt.053-Dateien auch direkt auf dieser Seite hochladen.",
+    "connEbicsStep1": "EBICS bei deiner Bank anfragen. Du erhältst Host-ID, Partner-ID und Benutzer-ID.",
+    "connEbicsStep2": "Felder ausfüllen und speichern. chohle erzeugt deine Schlüssel.",
+    "connEbicsStep3": "INI-Brief drucken, unterschreiben und an deine Bank senden.",
+    "connEbicsStep4": "Sobald die Bank dich freischaltet, werden Auszüge automatisch abgerufen.",
     "connDocsHint": "Alle Details: docs/features/bank-reconciliation.md",
     "tabReview": "Zu prüfen",
     "tabImports": "Importe",
@@ -1139,7 +1143,7 @@
   },
   "sessions": {
     "title": "Angemeldete Geräte",
-    "text": "Überall, wo dieses Konto angemeldet ist. Beenden Sie eine Sitzung, die Sie nicht kennen, und ändern Sie danach Ihr Passwort.",
+    "text": "Überall, wo dieses Konto angemeldet ist. Beende eine Sitzung, die du nicht kennst, und ändere danach dein Passwort.",
     "thisDevice": "dieses Gerät",
     "lastActive": "zuletzt aktiv {when}",
     "signedIn": "angemeldet {when}",
@@ -1201,7 +1205,7 @@
     "chooseCustomer": "Kunde wählen",
     "create": "Brief erstellen",
     "emptyTitle": "Noch keine Briefe",
-    "emptyText": "Schreiben Sie einem Kunden einen Brief, er wird hier abgelegt.",
+    "emptyText": "Schreibe einem Kunden einen Brief, er wird hier abgelegt.",
     "subject": "Betreff",
     "noSubject": "(kein Betreff)",
     "writtenBy": "Verfasst von",
@@ -1231,15 +1235,15 @@
     "finishedOn": "Abgeschlossen am {date}",
     "download": "PDF herunterladen",
     "saved": "Gespeichert",
-    "failed": "Das hat nicht geklappt. Versuchen Sie es erneut.",
+    "failed": "Das hat nicht geklappt. Versuche es erneut.",
     "templatesIntro": "Texte, mit denen ein Brief beginnen kann. Im Brief-Editor unter Vorlage wählen; die Platzhalter werden ausgefüllt und der Text bleibt bearbeitbar.",
     "templateNew": "Neue Vorlage",
-    "templateNameRequired": "Geben Sie der Vorlage einen Namen",
-    "templatesFailed": "Die Vorlagen konnten nicht geladen werden. Laden Sie die Seite neu, bevor Sie eine anwenden.",
+    "templateNameRequired": "Gib der Vorlage einen Namen",
+    "templatesFailed": "Die Vorlagen konnten nicht geladen werden. Lade die Seite neu, bevor du eine anwendest.",
     "post": {
       "send": "Per Post senden",
       "confirm": "Senden und bezahlen",
-      "costs": "ePost, der Briefdienst der Schweizerischen Post, druckt diesen Brief, kuvertiert ihn und gibt ihn auf. ePost verrechnet den Brief Ihrem ePost-Konto. Das lässt sich nicht rückgängig machen.",
+      "costs": "ePost, der Briefdienst der Schweizerischen Post, druckt diesen Brief, kuvertiert ihn und gibt ihn auf. ePost verrechnet den Brief deinem ePost-Konto. Das lässt sich nicht rückgängig machen.",
       "postage": "Versandart",
       "A_POST": "A-Post",
       "B_POST": "B-Post",
@@ -1261,10 +1265,10 @@
       "priceLoading": "Preis wird bei ePost angefragt …",
       "priceUnknown": "ePost hat für diesen Brief keinen Preis genannt. Er wird zu den Tarifen von ePost verrechnet.",
       "priceFailed": "Der Preis konnte bei ePost nicht angefragt werden. Der Brief wird zu den Tarifen von ePost verrechnet.",
-      "unclear": "Es ist nicht bekannt, ob ePost diesen Brief erhalten hat. Schauen Sie in Ihrem ePost-Konto nach. Ist er nicht dort, geben Sie den Brief frei, um ihn erneut zu senden.",
+      "unclear": "Es ist nicht bekannt, ob ePost diesen Brief erhalten hat. Schau in deinem ePost-Konto nach. Ist er nicht dort, gib den Brief frei, um ihn erneut zu senden.",
       "release": "Nicht bei ePost: freigeben",
       "releaseTitle": "Diesen Brief freigeben?",
-      "releaseText": "Tun Sie das erst, nachdem Sie Ihr ePost-Konto geprüft haben. Hat ePost den Brief doch erhalten und Sie senden ihn erneut, wird er zweimal versendet und verrechnet."
+      "releaseText": "Tu das erst, nachdem du dein ePost-Konto geprüft hast. Hat ePost den Brief doch erhalten und du sendest ihn erneut, wird er zweimal versendet und verrechnet."
     }
   }
 }
