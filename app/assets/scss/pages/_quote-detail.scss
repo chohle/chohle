@@ -157,16 +157,6 @@
     transform: translateY(-6px);
   }
 
-  .foot {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    padding: 12px 0;
-    margin-top: 16px;
-    background: var(--bg);
-    border-top: 1px solid var(--rule);
-  }
-
   .warn {
     color: #b85a30;
     font-size: 13px;

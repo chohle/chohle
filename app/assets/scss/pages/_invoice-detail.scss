@@ -161,12 +161,6 @@
     }
   }
 
-  .foot {
-    display: flex;
-    justify-content: space-between;
-    padding-top: 22px;
-  }
-
   .preview-row {
     display: flex;
     align-items: center;
@@ -251,16 +245,6 @@
 
     .totals {
       max-width: none;
-    }
-
-    .foot {
-      flex-direction: column-reverse;
-      gap: 8px;
-
-      .ed-btn-ghost,
-      .ed-btn-primary {
-        justify-content: center;
-      }
     }
 
     .preview-row {
