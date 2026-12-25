@@ -791,7 +791,7 @@ const isExpired = computed(
       </Transition>
     </div>
 
-    <div class="foot">
+    <UiActionBar :dirty="dirty && canWrite">
       <button data-write class="ed-btn-ghost" :disabled="saving" @click="save">
         {{ $t('common.save') }}
       </button>
@@ -831,7 +831,7 @@ const isExpired = computed(
       >
         <UIcon name="i-lucide-arrow-right" class="size-3.5" /> {{ $t('quotes.convertToInvoice') }}
       </button>
-    </div>
+    </UiActionBar>
 
     <UModal v-model:open="confirmDelete" :title="$t('quotes.deleteConfirmTitle')">
       <template #body>

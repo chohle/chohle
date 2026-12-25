@@ -475,14 +475,14 @@ const sendPreview = ref(false)
         </fieldset>
       </UForm>
 
-      <div class="foot">
+      <UiActionBar :dirty="dirty && canWrite">
         <button data-write class="ed-btn-ghost" :disabled="saving" @click="saveForLater">
           {{ $t('invoices.saveForLater') }}
         </button>
         <button data-write class="ed-btn-primary" :disabled="saving" @click="formRef?.submit()">
           {{ $t('invoices.continue') }} <UIcon name="i-lucide-arrow-right" class="size-3.5" />
         </button>
-      </div>
+      </UiActionBar>
     </template>
 
     <!-- Step 2: Send -->
@@ -531,7 +531,7 @@ const sendPreview = ref(false)
         </div>
       </UiCard>
 
-      <div class="foot">
+      <UiActionBar>
         <template v-if="!sendPreview">
           <button class="ed-btn-ghost" @click="step = 0">
             <UIcon name="i-lucide-arrow-left" class="size-3.5" /> {{ $t('common.back') }}
@@ -554,7 +554,7 @@ const sendPreview = ref(false)
             <UIcon name="i-lucide-send" class="size-3.5" /> {{ $t('invoices.sendInvoice') }}
           </button>
         </template>
-      </div>
+      </UiActionBar>
     </template>
 
     <!-- Step 3: Paid -->
