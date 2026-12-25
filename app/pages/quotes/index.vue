@@ -22,10 +22,10 @@ const { data: quotes } = await useFetch<QuoteRow[]>('/api/quotes', {
 const filter = ref<'all' | 'draft' | 'sent' | 'accepted' | 'declined'>('all')
 const filterOptions = computed(() => [
   { value: 'all', label: t('quotes.filterAll') },
-  { value: 'draft', label: t('status.draft') },
-  { value: 'sent', label: t('status.sent') },
-  { value: 'accepted', label: t('status.accepted') },
-  { value: 'declined', label: t('status.declined') }
+  { value: 'draft', label: t('quotes.status.draft') },
+  { value: 'sent', label: t('quotes.status.sent') },
+  { value: 'accepted', label: t('quotes.status.accepted') },
+  { value: 'declined', label: t('quotes.status.declined') }
 ])
 const filtered = computed(() =>
   filter.value === 'all'
@@ -178,7 +178,7 @@ async function submitCreate() {
                     q.status === 'accepted' ? 'paid' : q.status === 'declined' ? 'draft' : q.status
                   "
                 >
-                  {{ $t(`status.${q.status}`) }}
+                  {{ $t(`quotes.status.${q.status}`) }}
                 </UiOutlinedChip>
               </td>
               <td class="right mono">CHF {{ chf(q.total_rappen) }}</td>

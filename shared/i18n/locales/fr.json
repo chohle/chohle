@@ -142,6 +142,12 @@
     "sentLevel": "Relance niveau {level} envoyée pour {number}"
   },
   "quotes": {
+    "status": {
+      "draft": "Brouillon",
+      "sent": "Envoyé",
+      "accepted": "Accepté",
+      "declined": "Refusé"
+    },
     "allSubtitle": "Vos devis. Convertissez les acceptés en factures en un clic.",
     "newQuote": "Nouveau devis",
     "create": "Créer",
@@ -188,7 +194,7 @@
     "convertFailed": "Impossible de convertir le devis",
     "sendFailed": "Impossible d'envoyer le devis",
     "documents": "Documents",
-    "documentsHint": "Rédigez un document (lettre d’accompagnement, proposition détaillée, …). Les documents joints sont envoyés en PDF avec l’e-mail de l’offre.",
+    "documentsHint": "Rédigez un document (lettre d’accompagnement, proposition détaillée, …). Les documents joints sont envoyés en PDF avec l’e-mail du devis.",
     "docNew": "Nouveau document",
     "docEdit": "Modifier le document",
     "docAttach": "Joindre à l’e-mail",
@@ -200,7 +206,7 @@
     "docTitleRequired": "Donnez un titre au document",
     "articlePlaceholder": "Votre article",
     "references": "Références / exemples",
-    "referencesHint": "Liens vers des travaux ou exemples passés, affichés sur le PDF de l’offre.",
+    "referencesHint": "Liens vers des travaux ou exemples passés, affichés sur le PDF du devis.",
     "refAdd": "Ajouter un lien",
     "refLabelPlaceholder": "Libellé (p. ex. Site XY)",
     "refUrlPlaceholder": "https://…",
@@ -241,7 +247,7 @@
       "label": "Étape",
       "lead": "Leads",
       "contacted": "Contactés",
-      "proposal": "Proposition envoyée",
+      "proposal": "Devis envoyé",
       "won": "Gagnés",
       "active": "Actifs",
       "completed": "Terminés",
@@ -465,7 +471,7 @@
       "scopeRead": "Lecture seule",
       "scopeWrite": "Lire, créer et modifier",
       "createButton": "Créer le jeton",
-      "writeHint": "Un jeton avec droit d'écriture peut créer et modifier des clients, factures, offres, articles, dépenses et revenus. Il ne peut jamais rien supprimer ni envoyer d'e-mail, et les factures et offres commencent comme brouillons. Chaque modification est consignée dans le journal.",
+      "writeHint": "Un jeton avec droit d'écriture peut créer et modifier des clients, factures, devis, articles, dépenses et revenus. Il ne peut jamais rien supprimer ni envoyer d'e-mail, et les factures et devis commencent comme brouillons. Chaque modification est consignée dans le journal.",
       "newToken": "Jeton « {name} »",
       "shownOnce": "Copiez ce jeton maintenant. Il ne sera plus affiché.",
       "commandHint": "Pour Claude Code, cette commande ajoute le serveur :",
@@ -518,17 +524,17 @@
     "work": {
       "title": "Bonjour, {name}.",
       "subtitle": "Ce qui attend, et ce que vous avez écrit en dernier.",
-      "draftQuotes": "Offres en brouillon",
-      "quotesWaiting": "Offres en attente de réponse",
+      "draftQuotes": "Devis en brouillon",
+      "quotesWaiting": "Devis en attente de réponse",
       "quotesExpiring": "{n} ont expiré ou expirent dans la semaine",
       "draftInvoices": "Factures en brouillon",
       "invoicesOpen": "Factures envoyées, non payées",
       "invoicesOverdue": "{n} en retard",
       "mine": "Vos derniers documents",
       "emptyTitle": "Rien pour l'instant",
-      "emptyText": "Les offres et factures que vous rédigez apparaîtront ici.",
+      "emptyText": "Les devis et factures que vous rédigez apparaîtront ici.",
       "invoice": "Facture",
-      "quote": "Offre"
+      "quote": "Devis"
     }
   },
   "expenses": {
@@ -677,9 +683,7 @@
   "status": {
     "draft": "Brouillon",
     "sent": "Envoyée",
-    "paid": "Payée",
-    "accepted": "Acceptée",
-    "declined": "Refusée"
+    "paid": "Payée"
   },
   "billing": {
     "subtitle": "Qui apparaît comme expéditeur sur vos factures et le bulletin QR.",
@@ -705,7 +709,7 @@
   "login": {
     "signIn": "Se connecter",
     "invalid": "Nom d'utilisateur ou mot de passe invalide.",
-    "tooMany": "Trop de tentatives. Patiente un instant et réessaie.",
+    "tooMany": "Trop de tentatives. Patientez un instant et réessayez.",
     "welcome": "Connectez-vous à votre espace de travail",
     "username": "Nom d'utilisateur ou e-mail",
     "code": "Code de votre application d'authentification",
@@ -863,7 +867,7 @@
     "optional": "Facultatif",
     "retry": "Réessayer",
     "loadErrorTitle": "Échec du chargement",
-    "loadErrorText": "Une erreur s'est produite lors du chargement. Réessaie.",
+    "loadErrorText": "Une erreur s'est produite lors du chargement. Réessayez.",
     "createdBy": "Créé par {name}"
   },
   "triage": {
@@ -960,18 +964,18 @@
   },
   "assistant": {
     "title": "Assistant",
-    "subtitle": "Consulte tes données et prépare des clients et des factures. Tu valides chaque changement.",
+    "subtitle": "Consultez vos données et préparez des clients et des factures. Vous validez chaque changement.",
     "name": "Assistant",
-    "you": "Toi",
-    "placeholder": "Demande-moi de créer un client ou une facture...",
+    "you": "Vous",
+    "placeholder": "Demandez-moi de créer un client ou une facture...",
     "send": "Envoyer",
     "thinking": "Réflexion...",
-    "reviewProposal": "Vérifie les changements proposés ci-dessous et valide-les.",
-    "error": "Une erreur est survenue. Réessaie.",
-    "emptyState": "Demande-moi une information, ou de préparer un nouveau client ou une facture.",
-    "suggest1": "Liste mes clients",
-    "suggest2": "Crée un client : Müller Bau, Zurich",
-    "suggest3": "Facture Café Zentral 8h de conseil à 150",
+    "reviewProposal": "Vérifiez les changements proposés ci-dessous et validez-les.",
+    "error": "Une erreur est survenue. Réessayez.",
+    "emptyState": "Demandez-moi une information, ou de préparer un nouveau client ou une facture.",
+    "suggest1": "Listez mes clients",
+    "suggest2": "Créez un client : Müller Bau, Zurich",
+    "suggest3": "Facturez à Café Zentral 8h de conseil à 150",
     "approve": "Valider",
     "cancel": "Annuler",
     "approved": "Validé",
@@ -979,7 +983,7 @@
     "done": "Terminé.",
     "commitFailed": "Impossible d'appliquer les changements.",
     "unavailable": "L'assistant n'est pas activé",
-    "disabledHint": "Mets CHOHLE_ASSISTANT=true et pointe NUXT_LLM_BASE_URL vers un LLM local pour l'activer. Voir docs/features/assistant.md.",
+    "disabledHint": "Mettez CHOHLE_ASSISTANT=true et pointez NUXT_LLM_BASE_URL vers un LLM local pour l'activer. Voir docs/features/assistant.md.",
     "create": {
       "customer": "Nouveau client",
       "invoice": "Nouvelle facture (brouillon)",
@@ -1106,7 +1110,7 @@
     "copyFailed": "Copie impossible",
     "rolesTitle": "Ce que chaque rôle peut faire",
     "adminText": "Tout, y compris les revenus, les dépenses, la banque, les rappels, l'export fiscal, la boîte de réception partagée, les paramètres et les utilisateurs.",
-    "memberText": "Clients, offres, factures, articles et projets, y compris l'envoi par e-mail. Aucun accès aux finances de l'entreprise, aux paramètres ni aux autres utilisateurs.",
+    "memberText": "Clients, devis, factures, articles et projets, y compris l'envoi par e-mail. Aucun accès aux finances de l'entreprise, aux paramètres ni aux autres utilisateurs.",
     "saveFailed": "Cela n'a pas fonctionné",
     "loadFailed": "Impossible de charger l'équipe.",
     "retry": "Réessayer",

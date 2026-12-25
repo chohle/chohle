@@ -89,7 +89,9 @@ const chip = (status: WorkDocument['status']) =>
               <span v-if="d.number && d.title"> · {{ d.title }}</span>
             </span>
             <span class="dashboard-work__who">{{ d.customer }}</span>
-            <UiOutlinedChip :status="chip(d.status)">{{ $t(`status.${d.status}`) }}</UiOutlinedChip>
+            <UiOutlinedChip :status="chip(d.status)">{{
+              $t(d.kind === 'quote' ? `quotes.status.${d.status}` : `status.${d.status}`)
+            }}</UiOutlinedChip>
           </NuxtLink>
         </li>
       </ul>

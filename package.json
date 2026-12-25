@@ -17,7 +17,8 @@
     "seed": "node scripts/seed-dev.mjs",
     "chohle": "node scripts/chohle.mjs",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "locales:check": "node scripts/check-locales.mjs"
   },
   "dependencies": {
     "@adonisjs/hash": "^9.1.1",

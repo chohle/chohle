@@ -706,7 +706,7 @@ const headerCrumb = computed(() => {
               >
                 <td class="mono">{{ q.number || '—' }}</td>
                 <td>{{ q.title || '—' }}</td>
-                <td class="mono">{{ $t(`status.${q.status}`) }}</td>
+                <td class="mono">{{ $t(`quotes.status.${q.status}`) }}</td>
                 <td class="mono">{{ dateCh(q.issue_date) }}</td>
                 <td class="mono">{{ q.valid_until ? dateCh(q.valid_until) : '—' }}</td>
                 <td class="right mono">CHF {{ chf(q.total_rappen) }}</td>

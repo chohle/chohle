@@ -1,14 +1,24 @@
 // Compares the four locale files: every key must exist in all of them, with
-// the same {placeholders}, and no message may contain an HTML-like tag. Exits 1
-// and lists what differs.
+// the same {placeholders}, and no message may contain an HTML-like tag or a word
+// the word list rules out. A key the code passes to t() as fixed text must exist.
+// Exits 1 and lists what is wrong.
 //
-//   node .claude/skills/translations/scripts/check-locales.mjs
-import { readFileSync } from 'node:fs'
+//   yarn locales:check
+import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const dir = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../shared/i18n/locales')
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const dir = join(root, 'shared/i18n/locales')
 const LOCALES = ['en', 'de', 'fr', 'it']
+
+// The part of the word list in .claude/skills/translations/SKILL.md that a
+// pattern can decide.
+const RULED_OUT = [
+  { locale: 'de', pattern: /ß/, use: 'ss' },
+  { locale: 'de', pattern: /angebot(?!en)/i, use: 'Offerte' },
+  { locale: 'fr', pattern: /\boffres?\b/i, use: 'devis' }
+]
 
 function flatten(node, prefix = '', out = new Map()) {
   for (const [key, value] of Object.entries(node)) {
@@ -44,6 +54,27 @@ for (const key of [...keys].sort()) {
   const expected = placeholders(catalogs.en.get(key))
   const off = LOCALES.filter((l) => placeholders(catalogs[l].get(key)) !== expected)
   if (off.length) problems.push(`${key}: placeholders differ from en in ${off.join(', ')}`)
+}
+
+for (const { locale, pattern, use } of RULED_OUT) {
+  for (const [key, message] of catalogs[locale]) {
+    const found = message.match(pattern)
+    if (found) problems.push(`${key}: "${found[0]}" in ${locale}; use "${use}"`)
+  }
+}
+
+// Keys written out as t('a.b'), $t('a.b'), td('a.b') or keypath="a.b". One that
+// is chosen or put together at run time ('status.' + value) is not checked.
+const USED_KEYS = [/(?<![\w.])\$?td?\(\s*(['"`])([\w.-]+)\1\s*[,)]/g, /\skeypath=(")([\w.-]+)"/g]
+for (const folder of ['app', 'server', 'shared']) {
+  for (const entry of readdirSync(join(root, folder), { recursive: true })) {
+    if (!/\.(vue|ts)$/.test(entry)) continue
+    const code = readFileSync(join(root, folder, entry), 'utf8')
+    for (const [, , key] of USED_KEYS.flatMap((pattern) => [...code.matchAll(pattern)])) {
+      if (!keys.has(key))
+        problems.push(`${key}: used in ${join(folder, entry)}, but does not exist`)
+    }
+  }
 }
 
 if (problems.length) {

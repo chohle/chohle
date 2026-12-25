@@ -21,13 +21,23 @@ reference; the other three carry the same keys.
 ## Wording
 
 - Short, plain sentences. Say what happens, not how the code does it.
-- **German:** Swiss spelling. `ss`, never `ß`. Address the reader the way the
-  neighbouring texts do. Swiss terms:
-  Offerte, MWST, Rappen.
-- **French and Italian:** Swiss usage as well (offre, TVA / offerta, IVA).
+- **German:** Swiss spelling. `ss`, never `ß`. The app says **du**; a text that
+  goes to customers (emails, invoices, quotes, letters) says **Sie**.
+- **French:** **vous** everywhere, also in the assistant.
 - Do not translate product and protocol names: chohle, QR-bill terms, IMAP, MCP.
 - Avoid the characters `@`, `|` and unpaired `{` or `}` in a message. The i18n
   compiler treats them as syntax.
+
+Swiss terms, the same one every time:
+
+| English                           | German  | French  | Italian    |
+| --------------------------------- | ------- | ------- | ---------- |
+| quote you send to a customer      | Offerte | devis   | offerta    |
+| quote you request from a supplier | Offerte | devis   | preventivo |
+| VAT                               | MWST    | TVA     | IVA        |
+| 1/100 of a franc                  | Rappen  | centime | centesimo  |
+
+Not "Angebot" in German and not "offre" in French.
 
 ## Remove or rename
 
@@ -38,9 +48,13 @@ prefix too before deleting a group.
 ## Check
 
 ```bash
-node .claude/skills/translations/scripts/check-locales.mjs
+yarn locales:check
 ```
 
-It fails when a key is missing in a language or a placeholder differs. Then
-look at the screen in at least German and English with the `live-check` skill:
-German is usually the longest and shows where a layout breaks.
+CI runs it too. It fails when a key is missing in a language, a placeholder
+differs, a text contains `ß` or a word ruled out above, or the code passes
+`t()` a fixed key that does not exist. A new ruled-out word goes into `RULED_OUT` in
+`scripts/check-locales.mjs` as well. It cannot tell du from Sie; read for that.
+
+Then look at the screen in at least German and English with the `live-check`
+skill: German is usually the longest and shows where a layout breaks.
