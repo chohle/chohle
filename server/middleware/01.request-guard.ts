@@ -7,6 +7,7 @@
 //     SameSite=Lax, which stops other sites but not a page on a sibling
 //     subdomain, and h3 happily parses a plain HTML form post as a body.
 import type { IncomingMessage } from 'node:http'
+import { withoutTrailingSlashes } from '~~/shared/utils/path'
 
 const MAX_BODY_BYTES = 30 * 1024 * 1024
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
@@ -49,7 +50,7 @@ export default defineEventHandler((event) => {
 
   // The MCP endpoint is authenticated by a bearer token, never by the session
   // cookie, so there is no ambient credential another site could ride on.
-  if ((event.path || '').split('?')[0]!.replace(/\/+$/, '') === '/mcp') return
+  if (withoutTrailingSlashes((event.path || '').split('?')[0]!) === '/mcp') return
 
   // Browsers state where a request came from; trust that when present.
   const fetchSite = getHeader(event, 'sec-fetch-site')

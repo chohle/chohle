@@ -18,6 +18,7 @@ import {
   normLocale,
   resolveSessionDb
 } from '~~/server/utils/demo'
+import { withoutTrailingSlashes } from '~~/shared/utils/path'
 
 function initialLocale(event: Parameters<typeof getHeader>[0]): string {
   const header = getHeader(event, 'accept-language') || ''
@@ -89,7 +90,7 @@ export default defineEventHandler(async (event) => {
   if (!isDemo()) return
 
   // The router ignores trailing slashes, so the block list must too.
-  const path = (event.path || '').split('?')[0]!.replace(/\/+$/, '')
+  const path = withoutTrailingSlashes((event.path || '').split('?')[0]!)
   if (reachesExternalService(path, event.method)) {
     throw createError({ statusCode: 403, statusMessage: 'Disabled in the demo' })
   }

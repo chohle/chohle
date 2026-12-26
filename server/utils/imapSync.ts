@@ -10,7 +10,7 @@
 
 import type { Database } from 'better-sqlite3'
 import { ImapFlow, type FetchMessageObject } from 'imapflow'
-import { simpleParser } from 'mailparser'
+import { simpleParser, type ParsedMail } from 'mailparser'
 import { decryptSecret } from './secrets'
 import { resolveConnectableHost } from './hostGuard'
 import { MAX_MAIL_SOURCE_BYTES, capMailBody } from './mailBody'
@@ -131,7 +131,17 @@ export async function syncImapMailbox(db: Database, mailbox: ImapSyncMailbox): P
         ) as AsyncIterable<FetchMessageObject>) {
           scanned += 1
           if (!msg.source) continue
-          const parsed = await simpleParser(msg.source)
+          // One mail the parser refuses (too many parts, an endless header
+          // block) is left out; it must not stop the sync of all the others.
+          let parsed: ParsedMail
+          try {
+            parsed = await simpleParser(msg.source)
+          } catch (e) {
+            console.warn(
+              `[imap-sync] skipped a message that cannot be read: ${(e as Error).message}`
+            )
+            continue
+          }
           const incomingId = parsed.messageId ? stripAngles(parsed.messageId) : null
           if (incomingId && existingInbound.has(incomingId)) {
             duplicates += 1

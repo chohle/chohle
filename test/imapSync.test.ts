@@ -159,6 +159,37 @@ describe('syncImapMailbox', () => {
     expect(inbound[0]!.message_id).toBe('reply-1@acme.ch')
   })
 
+  it('leaves out a mail the parser refuses and still takes the next one', async () => {
+    const { db } = makeDb()
+    const mailbox = makeMailbox(db)
+    const reply = {
+      uid: 2,
+      messageId: 'reply-2@acme.ch',
+      inReplyTo: 'original-1@chohle.ch',
+      references: '<original-1@chohle.ch>',
+      subject: 'Re: Proposal',
+      from: 'Thomas <thomas@acme.ch>',
+      body: 'Sounds great'
+    }
+    // More MIME parts than mailparser accepts in one message.
+    const hostile = Buffer.from(
+      'Content-Type: multipart/mixed; boundary="b"\r\n\r\n' +
+        '--b\r\n\r\nx\r\n'.repeat(1100) +
+        '--b--\r\n'
+    )
+    fakeClient.search.mockResolvedValueOnce([1, 2])
+    fakeClient.fetch.mockImplementationOnce(() =>
+      (async function* () {
+        yield { uid: 1, source: hostile, internalDate: new Date() }
+        yield { uid: 2, source: Buffer.from(buildRfc5322(reply), 'utf8'), internalDate: new Date() }
+      })()
+    )
+
+    const result = await syncImapMailbox(db, mailbox)
+    expect(result.scanned).toBe(2)
+    expect(result.inserted).toBe(1)
+  })
+
   it('triages (does not attach) a message whose anchors match no captured outbound id', async () => {
     const { db } = makeDb()
     const mailbox = makeMailbox(db)
