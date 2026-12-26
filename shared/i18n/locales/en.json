@@ -690,6 +690,10 @@
   "billing": {
     "subtitle": "Who appears as the sender on your invoices and QR-bill.",
     "invoiceAs": "You invoice as",
+    "signature": "Signature for letters",
+    "signatureHelp": "A PNG of your signature. A letter prints it under the closing when you tick the box in the letter.",
+    "signatureUpload": "Upload signature",
+    "signatureReplace": "Replace signature",
     "vatLabel": "Charge VAT (registered)",
     "vatDescription": "Turn on if you are registered for Swiss VAT (mandatory above CHF 100,000 turnover). When off, your invoices carry no VAT.",
     "iban": "IBAN",
@@ -1222,6 +1226,17 @@
     "noSubject": "(no subject)",
     "writtenBy": "Written by",
     "statusFinal": "Finished",
+    "deleteFinalTitle": "Delete this finished letter?",
+    "deleteFinalText": "It is the record of what you sent. The stored PDF is deleted with it and cannot be brought back.",
+    "deleteFinalReminder": "The stored PDF is deleted, and the reminder no longer counts as sent: the next reminder for this invoice is this level again.",
+    "signature": "Print the signature from the business profile",
+    "duplicate": "A letter with the same text to this recipient already exists: {dates}.",
+    "duplicateNote": "A letter with the same text to this recipient already exists:",
+    "address": {
+      "short": "The address has fewer than three lines: a name, a street or P.O. box, and the postcode with the place.",
+      "zip": "The last line should be the postcode and the place, for example 8000 Zürich.",
+      "many": "The address has more than six lines and is printed small to fit the window."
+    },
     "recipient": "Recipient",
     "recipientHelp": "As it shows in the envelope's window. Changing it here does not change the customer.",
     "envelope": "Envelope",

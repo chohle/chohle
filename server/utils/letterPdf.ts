@@ -39,6 +39,8 @@ export interface LetterPdfInput {
     website: string
   }
   logo?: Buffer | null
+  /** A picture of the signature, drawn in the room left for one. */
+  signatureImage?: Buffer | null
   /** The typeface, embedded in the file. */
   fonts: { regular: Buffer; bold: Buffer }
 }
@@ -172,7 +174,16 @@ export function renderLetterPdf(
   if (pdf.y > PAGE.height - 60 * MM) pdf.addPage()
   pdf.moveDown(0.6)
   if (letter.closing) pdf.text(letter.closing, TEXT_LEFT, pdf.y, { width: TEXT_WIDTH })
+  const gapTop = pdf.y
   pdf.moveDown(3.2)
+  if (letter.signatureImage) {
+    try {
+      pdf.image(letter.signatureImage, TEXT_LEFT, gapTop + 3, { fit: [160, pdf.y - gapTop - 6] })
+    } catch {
+      /* an image pdfkit cannot draw: the room stays empty, as for a signature by hand */
+    }
+  }
+  pdf.fillColor('#111')
   if (sender.name) pdf.text(sender.name, TEXT_LEFT, pdf.y, { width: TEXT_WIDTH })
 
   attach?.(pdf)

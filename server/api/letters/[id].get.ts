@@ -1,6 +1,6 @@
 import { creatorName } from '~~/server/utils/audit'
 import { epostConfig } from '~~/server/utils/epost'
-import { requireLetter } from '~~/server/utils/letter'
+import { requireLetter, sameLetters, signaturePath } from '~~/server/utils/letter'
 
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
@@ -25,7 +25,16 @@ export default defineEventHandler(async (event) => {
     customer_name: customer?.name ?? null,
     customer_contact: customer?.contact_person ?? null,
     created_by_name: creatorName(db, created_by),
+    signature: !!letter.signature,
+    // Whether the business profile has a signature to print.
+    signature_available: !!signaturePath(db),
+    duplicates: sameLetters(db, letter),
     post_unclear: !!post_unclear,
+    // A finished letter is deleted by an admin, and not once ePost has it.
+    deletable:
+      letter.status === 'draft'
+        ? !letter.reminder_level || isAdmin
+        : isAdmin && (!letter.post_status || letter.post_status === 'ERROR'),
     // Sending by post costs money: offered to an admin, and only when set up.
     post_available: isAdmin && !!epostConfig()
   }

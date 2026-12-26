@@ -1218,6 +1218,15 @@ const migrations: Migration[] = [
       ALTER TABLE mailboxes ADD COLUMN created_by INTEGER;
       ALTER TABLE mailboxes ADD COLUMN created_by_name TEXT NOT NULL DEFAULT '';
     `
+  },
+  {
+    name: '0066_letter_signature',
+    // A picture of the signature, kept with the business profile, and whether
+    // a letter prints it: a letter that ePost prints is signed by nobody.
+    up: `
+      ALTER TABLE sender ADD COLUMN signature_path TEXT;
+      ALTER TABLE letters ADD COLUMN signature INTEGER NOT NULL DEFAULT 0 CHECK (signature IN (0, 1));
+    `
   }
 ]
 

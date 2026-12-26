@@ -690,6 +690,10 @@
   "billing": {
     "subtitle": "Qui apparaît comme expéditeur sur vos factures et le bulletin QR.",
     "invoiceAs": "Vous facturez en tant que",
+    "signature": "Signature pour les lettres",
+    "signatureHelp": "Un PNG de votre signature. Une lettre l'imprime sous la formule de politesse lorsque vous cochez la case dans la lettre.",
+    "signatureUpload": "Téléverser la signature",
+    "signatureReplace": "Remplacer la signature",
     "vatLabel": "Facturer la TVA (assujetti)",
     "vatDescription": "Activez si vous êtes assujetti à la TVA suisse (obligatoire au-delà de CHF 100 000 de chiffre d'affaires). Si désactivé, vos factures ne comportent aucune TVA.",
     "iban": "IBAN",
@@ -1222,6 +1226,17 @@
     "noSubject": "(sans objet)",
     "writtenBy": "Rédigée par",
     "statusFinal": "Terminée",
+    "deleteFinalTitle": "Supprimer cette lettre terminée ?",
+    "deleteFinalText": "Elle est la trace de ce que vous avez envoyé. Le PDF enregistré est supprimé avec elle et ne peut pas être récupéré.",
+    "deleteFinalReminder": "Le PDF enregistré est supprimé, et le rappel ne compte plus comme envoyé : le prochain rappel pour cette facture sera de nouveau à ce niveau.",
+    "signature": "Imprimer la signature du profil de l'entreprise",
+    "duplicate": "Une lettre avec le même texte pour ce destinataire existe déjà : {dates}.",
+    "duplicateNote": "Une lettre avec le même texte pour ce destinataire existe déjà :",
+    "address": {
+      "short": "L'adresse a moins de trois lignes : un nom, une rue ou case postale, le code postal avec la localité.",
+      "zip": "La dernière ligne devrait être le code postal et la localité, par exemple 1200 Genève.",
+      "many": "L'adresse a plus de six lignes et est imprimée en petit pour tenir dans la fenêtre."
+    },
     "recipient": "Destinataire",
     "recipientHelp": "Tel qu'il apparaît dans la fenêtre de l'enveloppe. Le modifier ici ne modifie pas le client.",
     "envelope": "Enveloppe",

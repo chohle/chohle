@@ -24,7 +24,8 @@ export default defineEventHandler(async (event) => {
       .prepare(
         `UPDATE letters SET status = 'final', finalized_at = datetime('now'), pdf = ?
          WHERE id = ? AND status = 'draft' AND recipient = ? AND language = ? AND format = ?
-           AND window_side = ? AND letter_date = ? AND subject = ? AND body = ? AND closing = ?`
+           AND window_side = ? AND letter_date = ? AND subject = ? AND body = ? AND closing = ?
+           AND signature = ?`
       )
       .run(
         pdf,
@@ -36,7 +37,8 @@ export default defineEventHandler(async (event) => {
         l.date,
         l.subject,
         l.body,
-        l.closing
+        l.closing,
+        l.signature ? 1 : 0
       )
     if (changes !== 1) {
       throw createError({

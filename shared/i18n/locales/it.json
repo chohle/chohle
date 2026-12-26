@@ -690,6 +690,10 @@
   "billing": {
     "subtitle": "Chi appare come mittente sulle tue fatture e sulla polizza QR.",
     "invoiceAs": "Fatturi come",
+    "signature": "Firma per le lettere",
+    "signatureHelp": "Un PNG della tua firma. Una lettera la stampa sotto i saluti quando spunti la casella nella lettera.",
+    "signatureUpload": "Carica la firma",
+    "signatureReplace": "Sostituisci la firma",
     "vatLabel": "Addebitare l'IVA (soggetto IVA)",
     "vatDescription": "Attiva se sei soggetto all'IVA svizzera (obbligatorio oltre CHF 100'000 di fatturato). Se disattivato, le tue fatture non includono IVA.",
     "iban": "IBAN",
@@ -1222,6 +1226,17 @@
     "noSubject": "(senza oggetto)",
     "writtenBy": "Scritta da",
     "statusFinal": "Conclusa",
+    "deleteFinalTitle": "Eliminare questa lettera conclusa?",
+    "deleteFinalText": "È la traccia di ciò che hai inviato. Il PDF salvato viene eliminato con essa e non può essere recuperato.",
+    "deleteFinalReminder": "Il PDF salvato viene eliminato e il sollecito non risulta più inviato: il prossimo sollecito per questa fattura sarà di nuovo di questo livello.",
+    "signature": "Stampa la firma del profilo aziendale",
+    "duplicate": "Esiste già una lettera con lo stesso testo per questo destinatario: {dates}.",
+    "duplicateNote": "Esiste già una lettera con lo stesso testo per questo destinatario:",
+    "address": {
+      "short": "L'indirizzo ha meno di tre righe: un nome, una via o casella postale, il codice postale con la località.",
+      "zip": "L'ultima riga dovrebbe essere il codice postale e la località, per esempio 6900 Lugano.",
+      "many": "L'indirizzo ha più di sei righe e viene stampato in piccolo per stare nella finestra."
+    },
     "recipient": "Destinatario",
     "recipientHelp": "Come appare nella finestra della busta. Modificarlo qui non modifica il cliente.",
     "envelope": "Busta",

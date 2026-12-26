@@ -9,8 +9,19 @@ export default defineEventHandler(async (event) => {
   await requireEditableDraft(event, db, id)
   db.prepare(
     `UPDATE letters SET recipient = ?, language = ?, format = ?, window_side = ?, letter_date = ?,
-            subject = ?, body = ?, closing = ?
+            subject = ?, body = ?, closing = ?, signature = ?
      WHERE id = ?`
-  ).run(l.recipient, l.language, l.format, l.windowSide, l.date, l.subject, l.body, l.closing, id)
+  ).run(
+    l.recipient,
+    l.language,
+    l.format,
+    l.windowSide,
+    l.date,
+    l.subject,
+    l.body,
+    l.closing,
+    l.signature ? 1 : 0,
+    id
+  )
   return { ok: true }
 })

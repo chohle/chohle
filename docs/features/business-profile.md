@@ -62,6 +62,13 @@ PNG is enforced because the image is embedded in invoice/quote PDFs,
 where it renders reliably and keeps transparency. `DELETE
 /api/sender/logo` clears it.
 
+## Signature for letters
+
+Below the logo an admin can upload a PNG of their signature
+(`POST /api/sender/signature`, stored in `signature_path`). A
+[letter](letters.md) prints it under the closing when the box in the letter
+is ticked. Only admins can load the picture itself.
+
 `GET /api/sender/logo` (`logo.get.ts`) is **public on purpose** and
 cache-busted with `?v=<stored-name>`: branded emails reference the
 logo by absolute URL, and a recipient opening the mail has no session.

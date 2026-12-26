@@ -35,14 +35,34 @@ customer, and changing the customer later does not change the letter.
 The preview beside the form is the real PDF and follows what you type.
 
 Below the closing the PDF leaves room for a signature by hand, then prints the
-name from your [business profile](business-profile.md).
+name from your [business profile](business-profile.md). If the business
+profile has a **Signature for letters** (a PNG, uploaded by an admin), the
+letter shows **Print the signature from the business profile**: tick it and
+the picture is printed in that room. That is what a letter sent through ePost
+needs, since nobody signs it by hand.
+
+Under the recipient the editor says what the address block seems to lack: fewer
+than three lines, no postcode with a place on the last line, or more than six
+lines. It checks the form only, not whether the address exists, and never
+stops you from finishing.
+
+If another letter with the same recipient, subject and text exists, the letter
+says so with a link to it, and **Finish letter** repeats it before you confirm.
 
 ## Draft and finished
 
 A draft can be changed and deleted. **Finish letter** stores the PDF as it is
-at that moment. A finished letter cannot be changed or deleted any more: it is
-the record of what went out, also after the logo, your address or the customer
-change. **Download PDF** always returns that stored file.
+at that moment. A finished letter cannot be changed any more: it is the record
+of what went out, also after the logo, your address or the customer change.
+**Download PDF** always returns that stored file.
+
+An admin can delete a finished letter, for example one written to try things
+out. The stored PDF goes with it. Two limits:
+
+- A letter that was handed to ePost stays. One that ePost refused can go.
+- Deleting a finished payment reminder takes the reminder back: the invoice
+  counts one reminder less and the next one is that level again. If a later
+  reminder was sent after it, delete that one first.
 
 ## Payment reminders
 
@@ -130,6 +150,9 @@ and open the PDF. See [team](team.md).
 - `server/utils/letterPdf.ts` draws the sheet, `server/utils/letter.ts` checks
   the input, `shared/utils/letter.ts` builds the address and fills templates.
 - Endpoints under `/api/letters` and `/api/letter-templates`.
+- Migration `0066_letter_signature` adds `sender.signature_path` and
+  `letters.signature`. The picture is served to admins only
+  (`/api/sender/signature`).
 - A reminder letter carries `invoice_id` and `reminder_level` (migration
   `0062_reminder_letters`). Its invoice pages are set in Liberation Sans, one of
   the typefaces the QR-bill standard allows, because a PDF/A needs its fonts

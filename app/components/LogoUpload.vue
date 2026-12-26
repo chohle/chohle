@@ -6,6 +6,9 @@ const props = defineProps<{
   // MIME filter for the picker + client-side guard. Defaults to any image;
   // pass e.g. "image/png" to restrict (the company logo is PNG-only).
   accept?: string
+  // Texts of the two buttons, for an image that is not a logo.
+  uploadLabel?: string
+  replaceLabel?: string
 }>()
 const emit = defineEmits<{ changed: [] }>()
 
@@ -69,7 +72,11 @@ async function remove() {
     <div class="logo-upload__actions">
       <button data-write class="ed-btn ed-btn-sm" :disabled="busy" @click="input?.click()">
         <UIcon name="i-lucide-upload" class="size-3" />
-        {{ src ? $t('logoUpload.replace') : $t('logoUpload.upload') }}
+        {{
+          src
+            ? (replaceLabel ?? $t('logoUpload.replace'))
+            : (uploadLabel ?? $t('logoUpload.upload'))
+        }}
       </button>
       <button data-write v-if="src" class="ed-btn-ghost ed-btn-sm" :disabled="busy" @click="remove">
         <UIcon name="i-lucide-trash-2" class="size-3" />
