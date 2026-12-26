@@ -8,6 +8,10 @@ interface Body {
   level3?: { wait_days?: number; subject?: string; body?: string }
 }
 
+// A reminder is a short letter; the text is turned into mail and PDF on every send.
+const MAX_SUBJECT = 300
+const MAX_BODY = 50_000
+
 function clampDays(n: unknown, fallback: number): number {
   const v = Number(n)
   if (!Number.isFinite(v) || v < 0 || v > 365) return fallback
@@ -21,6 +25,15 @@ function asString(v: unknown, fallback: string): string {
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
   const body = await readObjectBody<Body>(event)
+
+  for (const level of [body.level1, body.level2, body.level3]) {
+    if (
+      (typeof level?.subject === 'string' && level.subject.length > MAX_SUBJECT) ||
+      (typeof level?.body === 'string' && level.body.length > MAX_BODY)
+    ) {
+      throw createError({ statusCode: 400, statusMessage: 'The reminder text is too long' })
+    }
+  }
 
   const db = useDb()
   db.prepare('INSERT OR IGNORE INTO sender (id) VALUES (1)').run()

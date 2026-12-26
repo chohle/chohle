@@ -33,6 +33,9 @@ export default defineEventHandler(async (event) => {
         .get(quote.project_id) as
         { id: number; name: string; direction: 'sales' | 'procurement' } | undefined) ?? null)
     : null
+  // A member does not see procurement, so not the name of such a project either.
+  const visible =
+    project && salesOnly(event) && project.direction === 'procurement' ? null : project
 
   const convertedInvoice = quote.converted_invoice_id
     ? ((db
@@ -67,5 +70,5 @@ export default defineEventHandler(async (event) => {
   )
 
   const createdBy = creatorName(db, (quote as { created_by?: unknown }).created_by)
-  return { quote, items, references, totals, project, convertedInvoice, createdBy }
+  return { quote, items, references, totals, project: visible, convertedInvoice, createdBy }
 })

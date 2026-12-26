@@ -1,7 +1,8 @@
 import { parseLetterTemplate } from '~~/server/utils/letter'
 
 export default defineEventHandler(async (event) => {
-  await requireUserSession(event)
+  // A member may save a template, not change or remove the shared ones.
+  await requireAdmin(event)
 
   const id = requireIdParam(event)
   const t = parseLetterTemplate(await readObjectBody(event))

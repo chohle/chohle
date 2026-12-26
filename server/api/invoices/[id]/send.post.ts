@@ -83,8 +83,7 @@ export default defineEventHandler(async (event) => {
     ]
   })
 
-  db.prepare(
-    "UPDATE invoices SET status = 'sent', paid_at = NULL, total_rappen = NULL WHERE id = ?"
-  ).run(id)
+  // Sending takes a moment: an invoice marked paid meanwhile stays paid.
+  db.prepare("UPDATE invoices SET status = 'sent' WHERE id = ? AND status != 'paid'").run(id)
   return { ok: true }
 })

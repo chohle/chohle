@@ -13,13 +13,15 @@ export default defineEventHandler(async (event) => {
     .prepare(
       `SELECT i.id, i.number, i.title, i.status, i.issue_date, i.due_date,
               i.customer_id, c.name AS customer_name,
-              i.project_id, p.name AS project_name, i.legacy_round5
+              i.project_id, CASE WHEN ? = 1 AND p.direction = 'procurement' THEN NULL ELSE p.name END AS project_name,
+              i.legacy_round5
        FROM invoices i
        JOIN customers c ON c.id = i.customer_id
        LEFT JOIN projects p ON p.id = i.project_id
        ORDER BY i.issue_date DESC, i.id DESC`
     )
-    .all() as Array<Record<string, unknown> & { id: number }>
+    // A member does not see procurement, so not the name of such a project.
+    .all(salesOnly(event) ? 1 : 0) as Array<Record<string, unknown> & { id: number }>
 
   // Fetch all line items in one query, grouped by invoice (avoids N+1).
   const ids = invoices.map((i) => i.id)

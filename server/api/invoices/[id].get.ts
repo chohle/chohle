@@ -28,6 +28,9 @@ export default defineEventHandler(async (event) => {
         .get(invoice.project_id) as
         { id: number; name: string; direction: 'sales' | 'procurement' } | undefined) ?? null)
     : null
+  // A member does not see procurement, so not the name of such a project either.
+  const visible =
+    project && salesOnly(event) && project.direction === 'procurement' ? null : project
 
   const items = db
     .prepare('SELECT * FROM invoice_items WHERE invoice_id = ? ORDER BY position, id')
@@ -50,5 +53,5 @@ export default defineEventHandler(async (event) => {
   )
 
   const createdBy = creatorName(db, (invoice as { created_by?: unknown }).created_by)
-  return { invoice, items, totals, project, createdBy }
+  return { invoice, items, totals, project: visible, createdBy }
 })

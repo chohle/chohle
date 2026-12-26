@@ -2,6 +2,7 @@
 // invoice totals so the customer detail page can show budget context at a
 // glance: how much each project is budgeted for and how much has actually
 // been invoiced and paid against it.
+import { mayReadProjectMail } from '~~/shared/permissions'
 
 interface ProjectRow {
   id: number
@@ -39,14 +40,19 @@ export default defineEventHandler(async (event) => {
     .prepare(
       `SELECT p.id, p.name, p.direction, p.stage, p.label, p.budget_rappen, p.budget_type,
               p.due_date, p.updated_at,
-              (SELECT COUNT(*) FROM project_emails pe WHERE pe.project_id = p.id) AS email_count
+              CASE WHEN ? = 1
+                THEN (SELECT COUNT(*) FROM project_emails pe WHERE pe.project_id = p.id)
+                ELSE 0 END AS email_count
        FROM projects p
        WHERE p.customer_id = ? AND (? = 0 OR p.direction = 'sales')
        ORDER BY p.updated_at DESC, p.id DESC`
     )
-    .all(id, salesOnly(event) ? 1 : 0) as Array<
-    Omit<ProjectRow, 'invoice_count' | 'invoiced_rappen' | 'paid_rappen'>
-  >
+    // The mail of a project is not for every role, and neither is how much of it there is.
+    .all(
+      mayReadProjectMail(requestUser(event)?.role) ? 1 : 0,
+      id,
+      salesOnly(event) ? 1 : 0
+    ) as Array<Omit<ProjectRow, 'invoice_count' | 'invoiced_rappen' | 'paid_rappen'>>
 
   if (!projects.length) return []
 
