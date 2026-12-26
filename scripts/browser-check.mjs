@@ -241,6 +241,14 @@ try {
   const db = new Database(join(dir, 'chohle.db'))
   const overdue = db.prepare("SELECT id FROM invoices WHERE status = 'sent' LIMIT 1").get().id
   db.prepare("UPDATE invoices SET due_date = '2020-01-31' WHERE id = ?").run(overdue)
+  const finishedLetter = db
+    .prepare(
+      `INSERT INTO letters (recipient, language, letter_date, subject, body, closing, status, finalized_at)
+       VALUES ('ACME AG
+Bahnhofstrasse 1
+8000 Zürich', 'de', '2026-01-01', 'Test', 'Test', 'Grüsse', 'final', datetime('now'))`
+    )
+    .run().lastInsertRowid
   db.close()
   await admin.open('/reminders')
   await admin.page.getByRole('button', { name: 'By letter' }).first().click()
@@ -285,6 +293,16 @@ try {
       }
     })
     check(res.status() === 403, `member may not ${method} a reminder letter${path}`)
+  }
+  {
+    const letter = `${url}/api/letters/${finishedLetter}`
+    const headers = { origin: url }
+    const asMember = await member.context.request.delete(letter, { headers })
+    check(asMember.status() === 403, 'member may not delete a finished letter')
+    const picture = await member.context.request.get(`${url}/api/sender/signature`)
+    check(picture.status() === 403, 'member may not look at the signature picture')
+    const asAdmin = await admin.context.request.delete(letter, { headers })
+    check(asAdmin.status() === 200, 'admin deletes a finished letter')
   }
   for (const method of ['PUT', 'DELETE']) {
     const res = await member.context.request.fetch(`${url}/api/letter-templates/1`, {

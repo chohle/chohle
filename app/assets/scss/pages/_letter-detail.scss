@@ -27,6 +27,20 @@
     color: var(--ink-3);
   }
 
+  // What the address block lacks: a hint, the letter can still be finished.
+  &__warn {
+    margin: -6px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  &__link {
+    margin-left: 8px;
+    color: var(--ink);
+  }
+
   // The form, and beside it the sheet as it will be printed.
   &__grid {
     display: grid;

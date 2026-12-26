@@ -690,6 +690,10 @@
   "billing": {
     "subtitle": "Wer als Absender auf deinen Rechnungen und dem QR-Einzahlungsschein erscheint.",
     "invoiceAs": "Du stellst Rechnungen als",
+    "signature": "Unterschrift für Briefe",
+    "signatureHelp": "Ein PNG deiner Unterschrift. Ein Brief druckt sie unter den Gruss, wenn du im Brief das Häkchen setzt.",
+    "signatureUpload": "Unterschrift hochladen",
+    "signatureReplace": "Unterschrift ersetzen",
     "vatLabel": "MWST berechnen (MWST-pflichtig)",
     "vatDescription": "Aktivieren, wenn du MWST-pflichtig bist (obligatorisch ab CHF 100'000 Umsatz). Wenn aus, enthalten deine Rechnungen keine MWST.",
     "iban": "IBAN",
@@ -1222,6 +1226,17 @@
     "noSubject": "(kein Betreff)",
     "writtenBy": "Verfasst von",
     "statusFinal": "Abgeschlossen",
+    "deleteFinalTitle": "Diesen fertigen Brief löschen?",
+    "deleteFinalText": "Er ist der Beleg für das, was du verschickt hast. Das gespeicherte PDF wird mitgelöscht und lässt sich nicht zurückholen.",
+    "deleteFinalReminder": "Das gespeicherte PDF wird gelöscht, und die Mahnung gilt nicht mehr als verschickt: Die nächste Mahnung für diese Rechnung ist wieder diese Stufe.",
+    "signature": "Unterschrift aus dem Firmenprofil drucken",
+    "duplicate": "Ein Brief mit demselben Text an diesen Empfänger existiert bereits: {dates}.",
+    "duplicateNote": "Ein Brief mit demselben Text an diesen Empfänger existiert bereits:",
+    "address": {
+      "short": "Die Adresse hat weniger als drei Zeilen: Name, Strasse oder Postfach, Postleitzahl mit Ort.",
+      "zip": "Die letzte Zeile sollte Postleitzahl und Ort sein, zum Beispiel 8000 Zürich.",
+      "many": "Die Adresse hat mehr als sechs Zeilen und wird klein gedruckt, damit sie ins Fenster passt."
+    },
     "recipient": "Empfänger",
     "recipientHelp": "So erscheint er im Fenster des Couverts. Eine Änderung hier ändert den Kunden nicht.",
     "envelope": "Couvert",

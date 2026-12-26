@@ -1,12 +1,14 @@
-import { requireEditableDraft } from '~~/server/utils/letter'
+import { deleteLetter, requireEditableDraft, requireLetter } from '~~/server/utils/letter'
 
-// Only a draft: a finished letter is the record of what was sent.
+// A draft goes as before. A finished letter is the record of what was sent:
+// only an admin deletes one, and not one that ePost has.
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
 
   const id = requireIdParam(event)
   const db = useDb()
-  await requireEditableDraft(event, db, id)
-  db.prepare('DELETE FROM letters WHERE id = ?').run(id)
-  return { ok: true }
+  const letter = requireLetter(db, id)
+  if (letter.status === 'draft') await requireEditableDraft(event, db, id)
+  else await requireAdmin(event)
+  return { ok: true, ...deleteLetter(db, letter) }
 })

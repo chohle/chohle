@@ -18,6 +18,10 @@ interface Letter {
   finalized_at: string | null
   created_by_name: string
   post_status: string | null
+  deletable: boolean
+  signature: boolean
+  signature_available: boolean
+  duplicates: { id: number; letter_date: string; status: 'draft' | 'final' }[]
   post_postage: string | null
   post_sent_at: string | null
   post_error: string | null
@@ -54,7 +58,8 @@ const form = reactive({
   date: letter.value.letter_date,
   subject: letter.value.subject,
   body: letter.value.body,
-  closing: letter.value.closing
+  closing: letter.value.closing,
+  signature: letter.value.signature
 })
 const saved = ref(JSON.stringify(form))
 const dirty = computed(() => JSON.stringify(form) !== saved.value)
@@ -105,20 +110,34 @@ async function saveNow() {
   }
 }
 
+// What the address block lacks, as far as its form shows.
+const addressNotes = computed(() => addressProblems(form.recipient))
+const sameAs = computed(() =>
+  (letter.value?.duplicates ?? []).map((d) => dateCh(d.letter_date)).join(', ')
+)
+
 async function finish() {
-  if (
-    !(await confirm({
-      title: t('letters.finishTitle'),
-      description: letter.value?.reminder_level
-        ? t('letters.reminder.finishText')
-        : t('letters.finishText'),
-      confirmLabel: t('letters.finish')
-    }))
-  )
-    return
   busy.value = true
   try {
+    // Saved first, so that the warning about a letter that says the same is
+    // about the text as it is now.
     if (!(await save())) return
+    await refresh()
+    const warnings = [
+      ...addressNotes.value.map((p) => t(`letters.address.${p}`)),
+      ...(sameAs.value ? [t('letters.duplicate', { dates: sameAs.value })] : [])
+    ]
+    const text = letter.value?.reminder_level
+      ? t('letters.reminder.finishText')
+      : t('letters.finishText')
+    if (
+      !(await confirm({
+        title: t('letters.finishTitle'),
+        description: [...warnings, text].join(' '),
+        confirmLabel: t('letters.finish')
+      }))
+    )
+      return
     await $fetch(`/api/letters/${id}/finalize`, { method: 'POST' })
     await refresh()
     // Show the letter as it was finished.
@@ -131,7 +150,8 @@ async function finish() {
         date: letter.value.letter_date,
         subject: letter.value.subject,
         body: letter.value.body,
-        closing: letter.value.closing
+        closing: letter.value.closing,
+        signature: letter.value.signature
       })
       saved.value = JSON.stringify(form)
     }
@@ -148,11 +168,24 @@ async function finish() {
 }
 
 async function remove() {
-  if (!(await confirm())) return
+  const sure = isFinal.value
+    ? await confirm({
+        title: t('letters.deleteFinalTitle'),
+        description: letter.value?.reminder_level
+          ? t('letters.deleteFinalReminder')
+          : t('letters.deleteFinalText')
+      })
+    : await confirm()
+  if (!sure) return
   try {
     await $fetch(`/api/letters/${id}`, { method: 'DELETE' })
-  } catch {
-    toast.add({ title: t('letters.failed'), color: 'error' })
+  } catch (error) {
+    toast.add({
+      title: t('letters.failed'),
+      // A letter at ePost, or a reminder with a later one after it.
+      description: (error as { statusMessage?: string })?.statusMessage,
+      color: 'error'
+    })
     return
   }
   saved.value = JSON.stringify(form)
@@ -379,7 +412,7 @@ const frameSrc = computed(() =>
           <UIcon name="i-lucide-download" class="size-3.5" /> {{ $t('letters.download') }}
         </a>
         <button
-          v-if="isOpen"
+          v-if="letter.deletable"
           data-write
           class="ed-btn-ghost"
           type="button"
@@ -438,12 +471,26 @@ const frameSrc = computed(() =>
       </button>
     </p>
 
+    <p v-if="sameAs" class="page-letter-detail__note" role="status">
+      {{ $t('letters.duplicateNote') }}
+      <NuxtLink
+        v-for="d in letter.duplicates"
+        :key="d.id"
+        :to="`/letters/${d.id}`"
+        class="page-letter-detail__link"
+        >{{ dateCh(d.letter_date) }}</NuxtLink
+      >
+    </p>
+
     <div class="page-letter-detail__grid">
       <UiCard>
         <fieldset class="page-letter-detail__form" :disabled="locked">
           <UFormField :label="$t('letters.recipient')" :help="$t('letters.recipientHelp')">
             <UTextarea v-model="form.recipient" :rows="5" class="w-full" />
           </UFormField>
+          <ul v-if="isOpen && addressNotes.length" class="page-letter-detail__warn" role="status">
+            <li v-for="p in addressNotes" :key="p">{{ $t(`letters.address.${p}`) }}</li>
+          </ul>
 
           <div class="page-letter-detail__row">
             <UFormField :label="$t('common.date')">
@@ -489,6 +536,12 @@ const frameSrc = computed(() =>
           <UFormField :label="$t('letters.closing')">
             <UInput v-model="form.closing" class="w-full" />
           </UFormField>
+          <UCheckbox
+            v-if="letter.signature_available || form.signature"
+            v-model="form.signature"
+            :label="$t('letters.signature')"
+            :disabled="locked"
+          />
         </fieldset>
 
         <div v-if="isOpen" class="page-letter-detail__foot">

@@ -16,6 +16,7 @@ interface Sender {
   founding_year: number | null
   vat_registered: number
   logo_path: string | null
+  signature_path: string | null
 }
 
 const { t } = useI18n()
@@ -25,6 +26,10 @@ const d = data.value ?? ({} as Sender)
 
 const logoSrc = computed(() =>
   data.value?.logo_path ? `/api/sender/logo?v=${data.value.logo_path}` : null
+)
+
+const signatureSrc = computed(() =>
+  data.value?.signature_path ? `/api/sender/signature?v=${data.value.signature_path}` : null
 )
 
 const form = reactive({
@@ -105,6 +110,18 @@ async function save() {
           accept="image/png"
           @changed="refresh"
         />
+
+        <UFormField :label="$t('billing.signature')" :help="$t('billing.signatureHelp')">
+          <LogoUpload
+            :src="signatureSrc"
+            upload-url="/api/sender/signature"
+            remove-url="/api/sender/signature"
+            accept="image/png"
+            :upload-label="$t('billing.signatureUpload')"
+            :replace-label="$t('billing.signatureReplace')"
+            @changed="refresh"
+          />
+        </UFormField>
 
         <UFormField :label="$t('billing.invoiceAs')">
           <USelect v-model="form.type" :items="typeItems" class="w-48" />

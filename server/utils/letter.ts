@@ -14,6 +14,8 @@ export interface LetterInput {
   subject: string
   body: string
   closing: string
+  /** Print the signature of the business profile under the closing. */
+  signature: boolean
 }
 
 const LANGUAGES = ['de', 'fr', 'it', 'en']
@@ -61,7 +63,8 @@ export function parseLetter(body: Record<string, unknown>): LetterInput {
     date,
     subject: text(body?.subject, 200, 'subject'),
     body: text(body?.body, 20_000, 'text'),
-    closing: text(body?.closing, 200, 'closing')
+    closing: text(body?.closing, 200, 'closing'),
+    signature: body?.signature === true
   }
 }
 
@@ -128,6 +131,7 @@ export async function letterPdf(
       website: sender.website ?? ''
     },
     logo: await readImageUpload(sender.logo_path),
+    signatureImage: letter.signature ? await readImageUpload(sender.signature_path) : null,
     // The typeface of the app.
     fonts: await embeddedFont('Geist')
   }
@@ -150,6 +154,7 @@ interface LetterRow {
   subject: string
   body: string
   closing: string
+  signature: number
   status: 'draft' | 'final'
   finalized_at: string | null
   created_by: number | null
@@ -174,7 +179,7 @@ export const POST_UNCLEAR = `post_delivery_id IS NULL AND (
   OR (post_status = 'SENDING' AND post_sent_at < datetime('now', '-5 minutes'))
 )`
 
-const COLUMNS = `id, customer_id, recipient, language, format, window_side, letter_date, subject, body, closing, status, finalized_at, created_by, created_at, post_status, post_postage, post_sent_at, post_error, invoice_id, reminder_level, reminder_invoice, (${POST_UNCLEAR}) AS post_unclear`
+const COLUMNS = `id, customer_id, recipient, language, format, window_side, letter_date, subject, body, closing, signature, status, finalized_at, created_by, created_at, post_status, post_postage, post_sent_at, post_error, invoice_id, reminder_level, reminder_invoice, (${POST_UNCLEAR}) AS post_unclear`
 
 /** A letter without its stored PDF, or a 404. */
 export function requireLetter(db: Database, id: number): LetterRow {
@@ -191,6 +196,73 @@ export function requireDraft(db: Database, id: number): LetterRow {
     throw createError({ statusCode: 409, statusMessage: 'A finished letter cannot be changed' })
   }
   return row
+}
+
+/** The stored name of the signature picture, if the business profile has one. */
+export function signaturePath(db: Database): string | null {
+  return (
+    (
+      db.prepare('SELECT signature_path FROM sender WHERE id = 1').get() as
+        { signature_path: string | null } | undefined
+    )?.signature_path ?? null
+  )
+}
+
+/**
+ * Other letters that say the same to the same recipient: a letter written or
+ * sent twice by mistake. The newest first.
+ */
+export function sameLetters(
+  db: Database,
+  row: Pick<LetterRow, 'id' | 'recipient' | 'subject' | 'body'>
+): Array<{ id: number; letter_date: string; status: 'draft' | 'final' }> {
+  if (!row.body.trim() || !row.recipient.trim()) return []
+  return db
+    .prepare(
+      `SELECT id, letter_date, status FROM letters
+        WHERE id != ? AND recipient = ? AND subject = ? AND body = ?
+        ORDER BY id DESC LIMIT 3`
+    )
+    .all(row.id, row.recipient, row.subject, row.body) as Array<{
+    id: number
+    letter_date: string
+    status: 'draft' | 'final'
+  }>
+}
+
+/**
+ * Deletes a letter. A draft simply goes. A finished letter is the record of
+ * what was sent, so only one that ePost does not have can go, and a reminder
+ * takes its level back from the invoice: the next reminder is then the same
+ * level again. Returns what the caller needs to say in the history.
+ */
+export function deleteLetter(db: Database, row: LetterRow): { levelTakenBack: boolean } {
+  if (row.status === 'final' && row.post_status && row.post_status !== 'ERROR') {
+    throw createError({
+      statusCode: 409,
+      statusMessage: 'This letter was handed to ePost and stays as the record of it'
+    })
+  }
+  return db.transaction(() => {
+    let levelTakenBack = false
+    if (row.status === 'final' && row.reminder_level && row.invoice_id) {
+      const last = db
+        .prepare('SELECT id, level FROM invoice_reminders WHERE invoice_id = ? ORDER BY id DESC')
+        .get(row.invoice_id) as { id: number; level: number } | undefined
+      if (last && last.level > row.reminder_level) {
+        throw createError({
+          statusCode: 409,
+          statusMessage: 'A later reminder was sent after this one. Delete that one first.'
+        })
+      }
+      if (last && last.level === row.reminder_level) {
+        db.prepare('DELETE FROM invoice_reminders WHERE id = ?').run(last.id)
+        levelTakenBack = true
+      }
+    }
+    db.prepare('DELETE FROM letters WHERE id = ?').run(row.id)
+    return { levelTakenBack }
+  })()
 }
 
 /**
@@ -216,6 +288,7 @@ export function letterInputOf(row: LetterRow): LetterInput {
     date: row.letter_date,
     subject: row.subject,
     body: row.body,
-    closing: row.closing
+    closing: row.closing,
+    signature: !!row.signature
   }
 }
