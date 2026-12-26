@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, mkdirSync } from 'node:fs'
+import { createReadStream, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs'
 import { readFile, rm, writeFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { basename, extname, join } from 'node:path'
@@ -253,6 +253,9 @@ export function serveUpload(event: H3Event, storedName: string | null | undefine
 // Cap on editor-pasted images so a giant file can't be inlined into the request
 // buffer / stored unbounded.
 const MAX_EMAIL_IMAGE_BYTES = 5 * 1024 * 1024
+// Images stay as long as a sent mail may show them, so the store only grows.
+// A limit on the whole keeps one account from filling the disk.
+const MAX_EMAIL_IMAGES_TOTAL_BYTES = 2 * 1024 * 1024 * 1024
 
 // Save an image dropped/picked in the email editor into the public email-asset
 // store; returns the stored name (uuid.ext). Validates type + size.
@@ -265,8 +268,13 @@ export async function saveEmailImage(event: H3Event): Promise<string> {
   if (file.data.length > MAX_EMAIL_IMAGE_BYTES) {
     throw createError({ statusCode: 413, statusMessage: 'Image too large (max 5 MB)' })
   }
+  const dir = emailAssetsDir()
+  const stored = readdirSync(dir).reduce((sum, f) => sum + statSync(join(dir, f)).size, 0)
+  if (stored + file.data.length > MAX_EMAIL_IMAGES_TOTAL_BYTES) {
+    throw createError({ statusCode: 507, statusMessage: 'The image store is full' })
+  }
   const storedName = `${randomUUID()}${sniffedImageExt(file, ALLOWED_IMAGE_TYPES)}`
-  await writeFile(join(emailAssetsDir(), storedName), file.data)
+  await writeFile(join(dir, storedName), file.data)
   return storedName
 }
 

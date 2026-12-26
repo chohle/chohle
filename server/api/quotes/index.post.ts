@@ -22,11 +22,13 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Customer not found' })
   }
   if (projectId != null) {
-    const project = db.prepare('SELECT customer_id FROM projects WHERE id = ?').get(projectId) as
-      { customer_id: number | null } | undefined
+    const project = db
+      .prepare('SELECT customer_id, direction FROM projects WHERE id = ?')
+      .get(projectId) as { customer_id: number | null; direction: string } | undefined
     if (!project) {
       throw createError({ statusCode: 404, statusMessage: 'Project not found' })
     }
+    requireDirectionAccess(event, project.direction)
     if (project.customer_id !== customerId) {
       throw createError({
         statusCode: 422,

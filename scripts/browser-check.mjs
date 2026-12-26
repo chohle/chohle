@@ -286,6 +286,14 @@ try {
     })
     check(res.status() === 403, `member may not ${method} a reminder letter${path}`)
   }
+  for (const method of ['PUT', 'DELETE']) {
+    const res = await member.context.request.fetch(`${url}/api/letter-templates/1`, {
+      method,
+      headers: { origin: url },
+      data: { name: 'x', subject: 'x', body: 'x', closing: 'x' }
+    })
+    check(res.status() === 403, `member may not ${method} a shared letter template`)
+  }
   await member.open('/customers')
   check(
     (await member.page.locator('[data-write]:visible').count()) > 0,

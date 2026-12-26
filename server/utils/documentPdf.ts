@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs'
 import type { Database } from 'better-sqlite3'
 import PDFDocument from 'pdfkit'
 import { emailAssetsDir, readImageUpload, readUpload } from './uploads'
-import { isDrawableImage } from './imageSize'
+import { imageSize, isDrawableImage } from './imageSize'
 
 const F = {
   reg: 'Helvetica',
@@ -68,6 +68,12 @@ function fontFor(marks: TipTapMark[] | undefined): string {
   if (i) return F.italic
   return F.reg
 }
+
+// What one document may still draw. The body is drawn in one go, so one
+// counter for the render in progress is enough.
+const MAX_DOCUMENT_IMAGES = 60
+const MAX_DOCUMENT_PIXELS = 120_000_000
+const budget = { images: 0, pixels: 0 }
 
 // Resolve an editor image src to bytes: data URI, or a hosted email-asset URL
 // (/api/email-asset/<name>) that maps to a file on disk. Returns null otherwise.
@@ -211,6 +217,11 @@ function renderNode(pdf: PDFKit.PDFDocument, node: TipTapNode, indent = 0) {
     case 'image': {
       const img = loadImage(node.attrs?.src)
       if (!img) break
+      // Each image is decoded in memory; past the budget the rest are left out.
+      const size = imageSize(img)
+      budget.images -= 1
+      budget.pixels -= size ? size.width * size.height : 0
+      if (budget.images < 0 || budget.pixels < 0) break
       const maxW = CONTENT_W
       const maxH = 360
       if (pdf.y + 40 > PAGE.height - PAGE.margin) pdf.addPage()
@@ -236,6 +247,8 @@ export function renderDocumentPdf(opts: {
   sender: DocSender
 }): Promise<Buffer> {
   const { title, content, sender } = opts
+  budget.images = MAX_DOCUMENT_IMAGES
+  budget.pixels = MAX_DOCUMENT_PIXELS
   const pdf = new PDFDocument({ size: 'A4', margin: PAGE.margin })
   const chunks: Buffer[] = []
   pdf.on('data', (c: Buffer) => chunks.push(c))

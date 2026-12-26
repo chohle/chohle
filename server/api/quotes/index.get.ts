@@ -16,14 +16,15 @@ export default defineEventHandler(async (event) => {
     .prepare(
       `SELECT q.id, q.number, q.title, q.status, q.issue_date, q.valid_until,
               q.customer_id, c.name AS customer_name,
-              q.project_id, p.name AS project_name,
+              q.project_id, CASE WHEN ? = 1 AND p.direction = 'procurement' THEN NULL ELSE p.name END AS project_name,
               q.converted_invoice_id, q.legacy_round5
        FROM quotes q
        JOIN customers c ON c.id = q.customer_id
        LEFT JOIN projects p ON p.id = q.project_id
        ORDER BY q.issue_date DESC, q.id DESC`
     )
-    .all() as Array<Record<string, unknown> & { id: number }>
+    // A member does not see procurement, so not the name of such a project.
+    .all(salesOnly(event) ? 1 : 0) as Array<Record<string, unknown> & { id: number }>
 
   const ids = quotes.map((q) => q.id)
   const itemsByQuote = new Map<number, ItemRow[]>()

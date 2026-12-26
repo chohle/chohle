@@ -20,6 +20,15 @@ export default defineEventHandler(async (event) => {
     })
   }
 
+  // The cascade also removes the customer's projects. Procurement is not a
+  // member's to see, so it is not theirs to delete either.
+  if (
+    salesOnly(event) &&
+    db.prepare("SELECT 1 FROM projects WHERE customer_id = ? AND direction = 'procurement'").get(id)
+  ) {
+    throw createError({ statusCode: 403, statusMessage: 'Not available for your account' })
+  }
+
   // Files of the rows the cascade is about to remove.
   const files = [
     ...(db.prepare('SELECT logo_path AS f FROM customers WHERE id = ?').all(id) as { f: string }[]),

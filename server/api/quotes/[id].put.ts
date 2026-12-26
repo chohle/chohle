@@ -47,11 +47,13 @@ export default defineEventHandler(async (event) => {
     if (!Number.isInteger(next)) {
       throw createError({ statusCode: 400, statusMessage: 'Invalid projectId' })
     }
-    const project = db.prepare('SELECT customer_id FROM projects WHERE id = ?').get(next) as
-      { customer_id: number | null } | undefined
+    const project = db
+      .prepare('SELECT customer_id, direction FROM projects WHERE id = ?')
+      .get(next) as { customer_id: number | null; direction: string } | undefined
     if (!project) {
       throw createError({ statusCode: 404, statusMessage: 'Project not found' })
     }
+    requireDirectionAccess(event, project.direction)
     if (project.customer_id !== current.customer_id) {
       throw createError({
         statusCode: 422,

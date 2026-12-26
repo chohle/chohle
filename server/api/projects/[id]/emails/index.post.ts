@@ -27,6 +27,11 @@ interface CustomerRow {
 // The branded shell, plaintext fallback, and footer come from the shared
 // template (server/utils/emailTemplate.ts), auto-imported.
 
+const MAX_RECIPIENTS = 10
+// "a@b.ch" or "Name <a@b.ch>".
+const RECIPIENT =
+  /^(?:[^<>@,;]{0,100}<[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>|[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+)$/
+
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
   const id = requireIdParam(event)
@@ -54,6 +59,18 @@ export default defineEventHandler(async (event) => {
   if (!to) {
     throw createError({ statusCode: 400, statusMessage: 'recipient address required' })
   }
+  // Mail goes out in the company's name: to real addresses, and to a few.
+  const recipients = to
+    .split(/[,;]/)
+    .map((r) => r.trim())
+    .filter(Boolean)
+  if (
+    recipients.length > MAX_RECIPIENTS ||
+    recipients.some((r) => r.length > 320 || !RECIPIENT.test(r))
+  ) {
+    throw createError({ statusCode: 400, statusMessage: 'invalid recipient address' })
+  }
+  to = recipients.join(', ')
 
   const sender = db
     .prepare(`SELECT email, name, phone, website, mwst, logo_path FROM sender WHERE id = 1`)

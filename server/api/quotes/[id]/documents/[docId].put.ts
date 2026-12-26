@@ -5,6 +5,9 @@ interface Body {
   attach?: boolean
 }
 
+// Text with a few pasted pictures fits many times over.
+const MAX_DOCUMENT_CHARS = 5_000_000
+
 // A persisted document only ever holds a TipTap "doc" node, so reject anything
 // that isn't shaped like one before storing it — otherwise a malformed body
 // would be saved and then blow up later when we render it to PDF.
@@ -35,14 +38,19 @@ export default defineEventHandler(async (event) => {
   const vals: unknown[] = []
   if (typeof body.title === 'string') {
     sets.push('title = ?')
-    vals.push(body.title.trim() || 'Dokument')
+    vals.push(body.title.trim().slice(0, 200) || 'Dokument')
   }
   if (body.content !== undefined) {
     if (!isTipTapDoc(body.content)) {
       throw createError({ statusCode: 400, statusMessage: 'invalid document content' })
     }
+    const content = JSON.stringify(body.content)
+    // Every preview draws the whole document into a PDF.
+    if (content.length > MAX_DOCUMENT_CHARS) {
+      throw createError({ statusCode: 413, statusMessage: 'The document is too large' })
+    }
     sets.push('content = ?')
-    vals.push(JSON.stringify(body.content))
+    vals.push(content)
   }
   if (typeof body.attach === 'boolean') {
     sets.push('attach = ?')

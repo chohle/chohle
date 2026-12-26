@@ -313,7 +313,7 @@ export function reminderLetterText(
   defaultClosing: string
 ): { subject: string; body: string; closing: string } {
   const lines = htmlToText(
-    template.body.replace(/<\/p>/gi, '</p>\n').replace(/<li\b[^>]*>/gi, '- ')
+    template.body.replace(/<\/p>/gi, '</p>\n').replace(/<li\b[^<>]*>/gi, '- ')
   )
     .split('\n')
     .map((l) => l.trim())
