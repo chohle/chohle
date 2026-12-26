@@ -52,7 +52,8 @@
   },
   "resolutions": {
     "tar@^7.4.0": "^8.1.10",
-    "minimatch@^10.2.2": "^11.0.19"
+    "minimatch@^10.2.2": "^11.0.19",
+    "domutils@^3.2.2": "^4.1.2"
   },
   "devDependencies": {
     "@iconify-json/lucide": "^1.2.168",
