@@ -31,7 +31,8 @@ export function listApiTokens(db: Database): ApiToken[] {
 /** Create a token. `token` in the result is the only time it is ever visible. */
 export function createApiToken(
   db: Database,
-  input: { name: unknown; scope: unknown }
+  input: { name: unknown; scope: unknown },
+  createdBy?: number
 ): ApiToken & { token: string } {
   const name = String(input.name ?? '').trim()
   if (!name || name.length > 60) {
@@ -50,8 +51,10 @@ export function createApiToken(
 
   const token = PREFIX + randomBytes(32).toString('base64url')
   const info = db
-    .prepare('INSERT INTO api_tokens (name, token_hash, hint, scope) VALUES (?, ?, ?, ?)')
-    .run(name, hash(token), token.slice(-4), input.scope)
+    .prepare(
+      'INSERT INTO api_tokens (name, token_hash, hint, scope, created_by) VALUES (?, ?, ?, ?, ?)'
+    )
+    .run(name, hash(token), token.slice(-4), input.scope, createdBy ?? null)
   const row = db
     .prepare(`SELECT ${COLUMNS} FROM api_tokens WHERE id = ?`)
     .get(info.lastInsertRowid) as ApiToken
@@ -62,11 +65,20 @@ export function revokeApiToken(db: Database, id: number): boolean {
   return db.prepare('DELETE FROM api_tokens WHERE id = ?').run(id).changes > 0
 }
 
-/** The token row a presented token belongs to, or null. Records the use. */
+/**
+ * The token row a presented token belongs to, or null. Records the use. A
+ * token works only while the admin who created it is an active admin: it
+ * carries their access, and must not outlast it.
+ */
 export function verifyApiToken(db: Database, presented: string | undefined): ApiToken | null {
   if (!presented || !presented.startsWith(PREFIX) || presented.length > 200) return null
   const row = db
-    .prepare(`SELECT ${COLUMNS} FROM api_tokens WHERE token_hash = ?`)
+    .prepare(
+      `SELECT ${COLUMNS} FROM api_tokens t
+       WHERE token_hash = ? AND (t.created_by IS NULL OR EXISTS (
+         SELECT 1 FROM users u
+         WHERE u.id = t.created_by AND u.role = 'admin' AND u.status = 'active'))`
+    )
     .get(hash(presented)) as ApiToken | undefined
   if (!row) return null
   // Minute precision is plenty, and it keeps a busy client from writing on

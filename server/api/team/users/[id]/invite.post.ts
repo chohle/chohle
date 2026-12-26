@@ -3,7 +3,7 @@ import { deliverInvite } from '~~/server/utils/inviteMail'
 import { reinviteUser } from '~~/server/utils/users'
 
 export default defineEventHandler(async (event) => {
-  await requireAdmin(event)
-  const { user, token } = reinviteUser(useDb(), requireIdParam(event))
+  const me = await requireAdmin(event)
+  const { user, token } = reinviteUser(useDb(), requireIdParam(event), me.id)
   return deliverInvite(user, token, getRequestURL(event).origin)
 })

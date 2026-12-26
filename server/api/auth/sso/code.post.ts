@@ -40,8 +40,18 @@ export default defineEventHandler(async (event) => {
   if (!user || !maySignIn(user)) {
     throw createError({ statusCode: 401, statusMessage: 'Start again', data: { expired: true } })
   }
+  // Per account as well: the code can be tried from many addresses.
+  const codeKey = `code:${user.id}`
+  const pair = `${client}|sso:${user.id}`
+  const codeWait = loginRetryAfter(codeKey)
+  if (codeWait > 0) {
+    setHeader(event, 'Retry-After', codeWait)
+    throw createError({ statusCode: 429, statusMessage: 'Too many attempts' })
+  }
   if (!checkTwoFactor(db, user.id, code)) {
     recordLoginFailure(client)
+    recordLoginFailure(pair)
+    recordLoginFailure(codeKey)
     tryRecordAudit(db, {
       actor: 'not signed in',
       action: 'auth.login-failed-code',
@@ -56,7 +66,8 @@ export default defineEventHandler(async (event) => {
   delete secure.ssoCode
   const { id: _id, secure: _secure, ...rest } = session
   await replaceUserSession(event, { ...rest, secure })
-  clearLoginFailures(client)
+  clearLoginFailures(codeKey)
+  clearLoginFailures(client, pair)
   await signIn(event, user)
   return { ok: true }
 })

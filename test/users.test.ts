@@ -147,6 +147,31 @@ describe('invitations', () => {
     expect(userForInvite(db, again.token)).toBeUndefined()
   })
 
+  it('a link stops working when the admin who issued it is demoted, disabled or removed', () => {
+    const second = inviteUser(db, { name: 'Bea', email: 'bea@example.com', role: 'admin' }, 1)
+    acceptInvite(db, second.token, 'hash')
+    const issuer = second.user.id
+
+    const { user } = invite()
+    const link = () => reinviteUser(db, user.id, issuer).token
+    expect(userForInvite(db, link())?.id).toBe(user.id)
+
+    const demoted = link()
+    updateUser(db, issuer, { role: 'member' })
+    expect(userForInvite(db, demoted)).toBeUndefined()
+    updateUser(db, issuer, { role: 'admin' })
+
+    const disabled = link()
+    updateUser(db, issuer, { disabled: true })
+    expect(userForInvite(db, disabled)).toBeUndefined()
+    updateUser(db, issuer, { disabled: false })
+
+    const removed = link()
+    removeUser(db, issuer)
+    expect(userForInvite(db, removed)).toBeUndefined()
+    expect(db.prepare('SELECT COUNT(*) AS n FROM user_invites').get()).toEqual({ n: 0 })
+  })
+
   it('rejects a second user with the same address and bad input', () => {
     invite()
     expect(() => invite('ANNA@example.com')).toThrow(/already exists/)

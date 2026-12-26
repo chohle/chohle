@@ -34,6 +34,9 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Missing credentials' })
   }
 
+  // This client's attempts at this one name, so that a success here clears no
+  // more than its own failures.
+  const pair = `${client}|${username.trim().toLowerCase().slice(0, 100)}`
   const db = useDb()
   // The name that was tried is kept, cut short: it is what tells an admin
   // whether someone is guessing at a real account.
@@ -75,6 +78,7 @@ export default defineEventHandler(async (event) => {
   const passwordOk = await verifyPassword(user?.password_hash || (await dummy()), password)
   if (!user || !user.password_hash || !passwordOk || !maySignIn(user)) {
     recordLoginFailure(client)
+    recordLoginFailure(pair)
     failed(username)
     throw createError({ statusCode: 401, statusMessage: 'Invalid credentials' })
   }
@@ -90,8 +94,16 @@ export default defineEventHandler(async (event) => {
         data: { needsCode: true }
       })
     }
+    const codeKey = `code:${user.id}`
+    const codeWait = loginRetryAfter(codeKey)
+    if (codeWait > 0) {
+      setHeader(event, 'Retry-After', codeWait)
+      throw createError({ statusCode: 429, statusMessage: 'Too many attempts' })
+    }
     if (!checkTwoFactor(db, user.id, code)) {
       recordLoginFailure(client)
+      recordLoginFailure(pair)
+      recordLoginFailure(codeKey)
       failed(username, 'auth.login-failed-code')
       throw createError({
         statusCode: 401,
@@ -99,9 +111,10 @@ export default defineEventHandler(async (event) => {
         data: { needsCode: true }
       })
     }
+    clearLoginFailures(codeKey)
   }
 
-  clearLoginFailures(client)
+  clearLoginFailures(client, pair)
   await signIn(event, user)
   return { ok: true }
 })

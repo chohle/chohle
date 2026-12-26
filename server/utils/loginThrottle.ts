@@ -1,6 +1,9 @@
 // In-memory brute-force brake for the login endpoint. Single process, single
 // owner: a Map is enough and resets on restart. After FREE_ATTEMPTS failures
 // from one client the wait doubles with every further failure, up to MAX_LOCK.
+// Wrong two-factor codes are also counted per account (key "code:<id>"), from
+// whatever address they come: six digits can be guessed from many addresses.
+// Wrong passwords are not, or anyone could keep an account locked by name.
 const FREE_ATTEMPTS = 5
 const BASE_LOCK_MS = 30_000
 const MAX_LOCK_MS = 15 * 60_000
@@ -49,8 +52,24 @@ export function recordLoginFailure(key: string, now = Date.now()): void {
   attempts.set(key, e)
 }
 
-export function clearLoginFailures(key: string): void {
-  attempts.delete(key)
+/**
+ * Forget the failures of `key` after a successful sign-in. With `part` (the
+ * same client trying one account), only that account's share is taken off the
+ * client's count: signing in to an account of one's own must not wipe the
+ * failures collected while guessing at someone else's.
+ */
+export function clearLoginFailures(key: string, part?: string): void {
+  if (!part) {
+    attempts.delete(key)
+    return
+  }
+  const share = attempts.get(part)?.fails ?? 0
+  attempts.delete(part)
+  const e = attempts.get(key)
+  if (!e) return
+  e.fails -= share
+  if (e.fails <= 0) attempts.delete(key)
+  else if (e.fails < FREE_ATTEMPTS) e.lockedUntil = 0
 }
 
 /** Test hook. */

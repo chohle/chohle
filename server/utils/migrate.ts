@@ -1184,6 +1184,19 @@ const migrations: Migration[] = [
       CREATE UNIQUE INDEX letters_reminder_draft ON letters(invoice_id, reminder_level)
         WHERE status = 'draft' AND reminder_level IS NOT NULL;
     `
+  },
+  {
+    name: '0063_issuer_of_links_and_tokens',
+    // Who issued a password link or an MCP token. Both carry that admin's
+    // access, so they stop working when the admin is removed, disabled or
+    // demoted. Tokens from before are given to the admin when there is only
+    // one; with several, the creator is unknown and the token stays as it was.
+    up: `
+      ALTER TABLE user_invites ADD COLUMN created_by INTEGER REFERENCES users(id) ON DELETE CASCADE;
+      ALTER TABLE api_tokens ADD COLUMN created_by INTEGER REFERENCES users(id) ON DELETE CASCADE;
+      UPDATE api_tokens SET created_by = (SELECT MIN(id) FROM users WHERE role = 'admin')
+        WHERE (SELECT COUNT(*) FROM users WHERE role = 'admin') = 1;
+    `
   }
 ]
 
