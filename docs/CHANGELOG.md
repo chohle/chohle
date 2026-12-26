@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.1.1](https://github.com/chohle/chohle/compare/v0.1.0...v0.1.1) (2026-12-26)
+
+
+### Features
+
+* delete finished letters, print a signature, and get warned about an address or a duplicate ([#177](https://github.com/chohle/chohle/issues/177)) ([b64ab6e](https://github.com/chohle/chohle/commit/b64ab6ebdbae80f49bdd54f14387694f1d635373))
+* send a payment reminder as a letter, with the invoice and QR-bill behind it ([#165](https://github.com/chohle/chohle/issues/165)) ([e8e1272](https://github.com/chohle/chohle/commit/e8e127281d35d8b284631fd67d25fe4fbdacbfb6))
+* the buttons of an invoice or quote stay on a line at the bottom of the window ([#169](https://github.com/chohle/chohle/issues/169)) ([c26d88b](https://github.com/chohle/chohle/commit/c26d88b5b33977a3b3bb7e24fdabb8d235acc587))
+
+
+### Bug Fixes
+
+* a crafted HTML mail can no longer stall or crash mail sync (domutils 4.1.2) ([#178](https://github.com/chohle/chohle/issues/178)) ([36a4b1c](https://github.com/chohle/chohle/commit/36a4b1ce1c5f94a556ceef2f99ded3427a52ee69))
+* close five ways to run script as an admin or stall the server ([#170](https://github.com/chohle/chohle/issues/170)) ([98905a0](https://github.com/chohle/chohle/commit/98905a023125f09f082ec434f5d43f1e5dcd7b0a))
+* correct amounts and dates in payment reminders, and black text on the QR-bill ([#162](https://github.com/chohle/chohle/issues/162)) ([9c433ed](https://github.com/chohle/chohle/commit/9c433edcef60cf815354f30d69a01bcd9f61df6b))
+* links, tokens and code guessing no longer outlast or bypass an account's protection ([#171](https://github.com/chohle/chohle/issues/171)) ([77ce00d](https://github.com/chohle/chohle/commit/77ce00d3aac2959a90adc215dedc3fb47430ba24))
+* mail sync takes every mail of a busy inbox, and a restore ends old sign-ins ([#175](https://github.com/chohle/chohle/issues/175)) ([115be71](https://github.com/chohle/chohle/commit/115be711db8743d3b6233aac6b14d5345a84f655))
+* members and procurement, paid invoices, templates and size limits ([#173](https://github.com/chohle/chohle/issues/173)) ([0f05bee](https://github.com/chohle/chohle/commit/0f05bee86c49c7ecf2400e0423eb30791784a15d))
+* one bad mail no longer stops mail sync, and the assistant shows what a signature will say ([#172](https://github.com/chohle/chohle/issues/172)) ([6b1b1f0](https://github.com/chohle/chohle/commit/6b1b1f093edd57e4847668b99c136f349c647b61))
+* paid invoices are the admin's, and a reply is filed only when its sender is known ([#176](https://github.com/chohle/chohle/issues/176)) ([1db9e4d](https://github.com/chohle/chohle/commit/1db9e4d66b8cd6f597cfe360b274627091ae2bf5))
+* say things the same way in all four languages, checked in CI ([#168](https://github.com/chohle/chohle/issues/168)) ([5988cd1](https://github.com/chohle/chohle/commit/5988cd14889cf3c9455ba36b5105b7606135957b)), refs [#164](https://github.com/chohle/chohle/issues/164)
+* show the Activity entries in the language of the app ([#167](https://github.com/chohle/chohle/issues/167)) ([5a01cfb](https://github.com/chohle/chohle/commit/5a01cfbef62db3622919d204ee943e741985af08))
+* show the amount of unpaid invoices in Activity ([#166](https://github.com/chohle/chohle/issues/166)) ([24f5458](https://github.com/chohle/chohle/commit/24f545829bdf718c8c67cf19eabde1d458bee4dd))
+* sign-in limits, SSO ties and sessions hold in the corner cases ([#174](https://github.com/chohle/chohle/issues/174)) ([e917c2c](https://github.com/chohle/chohle/commit/e917c2c4b862fa58952ab42acbf994d053a92621))
+* the line of a form's action bar meets the line above the account in the sidebar ([#179](https://github.com/chohle/chohle/issues/179)) ([ee481f1](https://github.com/chohle/chohle/commit/ee481f1436dec68b38d7406fd4d3c42429752b53))
+
+
+### Documentation
+
+* written changelog for 0.1.0 ([#160](https://github.com/chohle/chohle/issues/160)) ([c6cc53a](https://github.com/chohle/chohle/commit/c6cc53aa4190ee55c6a579f264f5828947af5ced))
+
 ## [0.1.0](https://github.com/chohle/chohle/compare/v0.0.1...v0.1.0) (2026-12-23)
 
 chohle 0.1.0 is the first release that works for a company as well as for one person. It adds users with roles, safer sign-in, letters, an MCP server, automatic backups and a reworked interface.
