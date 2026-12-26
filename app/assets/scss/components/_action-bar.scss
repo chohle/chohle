@@ -10,7 +10,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 14px var(--content-pad);
+    box-sizing: border-box;
+    // At least as tall; taller only when the buttons need a second row.
+    min-height: var(--foot-h);
+    padding: 8px var(--content-pad);
     background: var(--surface-2);
     border-top: 1px solid var(--border-strong);
   }
@@ -33,6 +36,7 @@
     &__line {
       // Above the tab bar, which is fixed to the bottom of the window.
       inset: auto 0 calc(var(--mobile-nav-h) + env(safe-area-inset-bottom));
+      min-height: 0;
       padding: 10px 16px;
     }
 
