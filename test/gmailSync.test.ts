@@ -292,4 +292,41 @@ describe('syncGmailMailbox', () => {
     expect(result.scanned).toBe(1)
     expect(result.inserted).toBe(1)
   })
+
+  it('takes the oldest mails first and goes on from there when there are too many', async () => {
+    const { db } = makeDb()
+    const mailbox = makeMailbox(db)
+    const start = Date.parse('2026-05-31T08:00:00Z')
+    // Gmail lists newest first: n249 is the newest, n0 the oldest.
+    const ids = Array.from({ length: 250 }, (_, i) => `n${249 - i}`)
+    const messages = Object.fromEntries(
+      ids.map((id) => {
+        const n = Number(id.slice(1))
+        return [
+          id,
+          {
+            id,
+            internalDate: String(start + n * 1000),
+            headers: [
+              { name: 'Message-Id', value: `<bulk-${n}@spam.com>` },
+              { name: 'From', value: 'spam@spam.com' }
+            ],
+            textBody: 'x'
+          }
+        ]
+      })
+    )
+    const { calls } = stubGmail({ listPages: [{ ids }], messages })
+
+    const result = await syncGmailMailbox(db, mailbox)
+    expect(result.scanned).toBe(200)
+    const fetched = calls.filter((u) => u.includes('/messages/'))
+    expect(fetched[0]).toContain('/messages/n0?')
+    expect(fetched.some((u) => u.includes('/messages/n200?'))).toBe(false)
+
+    const { last_sync_at } = db
+      .prepare('SELECT last_sync_at FROM mailboxes WHERE id = ?')
+      .get(mailbox.id) as { last_sync_at: string }
+    expect(Date.parse(last_sync_at) - 5 * 60_000).toBe(start + 199 * 1000)
+  })
 })

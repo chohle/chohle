@@ -112,6 +112,8 @@ interface Session {
   db: Database.Database
   locale: string
   lastAccess: number
+  /** Who opened it (addressKey), to count the sandboxes one client holds. */
+  owner: string
 }
 const sessions = new Map<string, Session>()
 
@@ -238,6 +240,16 @@ export function resolveSessionDb(sid: string, locale: string, address = ''): Dat
   // Reopening a sandbox that is still on disk (after a reset) is not a new one.
   const fresh = !existsSync(path)
   if (fresh && address) assertMayOpenSandbox(address, Date.now())
+  // The rule above is per ten minutes. Sandboxes live for hours, so without
+  // this one a single client could collect all of them over time.
+  const owner = address ? addressKey(address) : ''
+  if (fresh && owner) {
+    let held = 0
+    for (const s of sessions.values()) if (s.owner === owner) held++
+    if (held >= NEW_SANDBOX_LIMIT) {
+      throw new DemoUnavailableError('Too many demo sessions from this address', 429)
+    }
+  }
   if (sessions.size >= MAX_SESSIONS) evictOldest()
 
   const norm = normLocale(locale)
@@ -245,7 +257,7 @@ export function resolveSessionDb(sid: string, locale: string, address = ''): Dat
   if (fresh) copyFileSync(templatePath(norm), path)
 
   const db = openSessionDb(path)
-  sessions.set(sid, { db, locale: norm, lastAccess: Date.now() })
+  sessions.set(sid, { db, locale: norm, lastAccess: Date.now(), owner })
   if (fresh && address) countNewSandbox(address, Date.now())
   return db
 }
@@ -268,12 +280,20 @@ function sweepOrphans(): void {
 
 /** Wipe a session back to a fresh template in the given locale. */
 export function resetSessionDb(sid: string, locale: string): void {
+  const owner = sessions.get(sid)?.owner ?? ''
   closeSession(sid)
   removeSessionFiles(sid)
   const norm = normLocale(locale)
   buildTemplate(norm)
   copyFileSync(templatePath(norm), sessionPath(sid))
-  // Reopened lazily on the next request via resolveSessionDb.
+  // Opened again at once: only a tracked sandbox is ever cleared away, and a
+  // visitor who resets and leaves would otherwise leave the file for good.
+  sessions.set(sid, {
+    db: openSessionDb(sessionPath(sid)),
+    locale: norm,
+    lastAccess: Date.now(),
+    owner
+  })
 }
 
 function closeSession(sid: string): void {

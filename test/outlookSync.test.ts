@@ -249,4 +249,29 @@ describe('syncOutlookMailbox', () => {
     expect(result.scanned).toBe(1)
     expect(result.inserted).toBe(1)
   })
+
+  it('goes on at the newest mail it took when a run could not take everything', async () => {
+    const { db } = makeDb()
+    const mailbox = makeMailbox(db)
+    const many = Array.from({ length: 200 }, (_, i) => ({
+      ...replyUnrelated,
+      id: `m${i}`,
+      internetMessageId: `<bulk-${i}@spam.com>`,
+      receivedDateTime: new Date(Date.parse('2026-05-31T08:00:00Z') + i * 1000).toISOString()
+    }))
+    stubGraphResponses([
+      {
+        value: many,
+        '@odata.nextLink': 'https://graph.microsoft.com/v1.0/me/mailFolders/Inbox/messages?next'
+      }
+    ])
+    const result = await syncOutlookMailbox(db, mailbox)
+    expect(result.scanned).toBe(200)
+
+    // The next run subtracts five minutes and so starts at the last mail taken.
+    const { last_sync_at } = db
+      .prepare('SELECT last_sync_at FROM mailboxes WHERE id = ?')
+      .get(mailbox.id) as { last_sync_at: string }
+    expect(Date.parse(last_sync_at) - 5 * 60_000).toBe(Date.parse('2026-05-31T08:03:19Z'))
+  })
 })

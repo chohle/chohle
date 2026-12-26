@@ -14,7 +14,7 @@ import { simpleParser, type ParsedMail } from 'mailparser'
 import { decryptSecret } from './secrets'
 import { resolveConnectableHost } from './hostGuard'
 import { MAX_MAIL_SOURCE_BYTES, capMailBody } from './mailBody'
-import type { SyncResult } from './mailbox'
+import { MAX_MAILS_PER_SYNC, nextSyncStart, type SyncResult } from './mailbox'
 import { loadHandledInboundIds, triageInbound } from './triage'
 
 interface ImapSyncMailbox {
@@ -104,6 +104,8 @@ export async function syncImapMailbox(db: Database, mailbox: ImapSyncMailbox): P
   )
 
   let scanned = 0
+  let truncated = false
+  let newestMs = 0
   let inserted = 0
   let duplicates = 0
   let triaged = 0
@@ -115,12 +117,30 @@ export async function syncImapMailbox(db: Database, mailbox: ImapSyncMailbox): P
       // SEARCH SINCE returns sequence numbers; { uid: true } makes them UIDs
       // so the subsequent fetch is stable across new arrivals mid sync.
       const uids = await client.search({ since }, { uid: true })
-      // Cap at 200 to keep runs bounded, same as the other drivers.
+      // Cap at 200 to keep runs bounded, same as the other drivers: the
+      // oldest ones, so the rest is still there for the next run.
       // Guard `fetch` against the empty set: imapflow throws on an empty
       // messageset (issue #209), and skipping the loop still falls
       // through to the last_sync_at UPDATE so a quiet inbox doesn't keep
       // re-searching the same lookback window forever.
-      const limited = (Array.isArray(uids) ? uids : []).slice(-200)
+      let pending = Array.isArray(uids) ? uids : []
+      if (pending.length > MAX_MAILS_PER_SYNC) {
+        // SEARCH SINCE counts in days, so the next run sees the mails of the
+        // last day again. Leave out what is already on file (a cheap look at
+        // the envelopes), or a busy day would fill every run with them.
+        const todo: number[] = []
+        for await (const msg of client.fetch(
+          pending,
+          { envelope: true },
+          { uid: true }
+        ) as AsyncIterable<FetchMessageObject>) {
+          const id = msg.envelope?.messageId ? stripAngles(msg.envelope.messageId) : null
+          if (!id || !existingInbound.has(id)) todo.push(msg.uid)
+        }
+        pending = todo.sort((a, b) => a - b)
+      }
+      truncated = pending.length > MAX_MAILS_PER_SYNC
+      const limited = pending.slice(0, MAX_MAILS_PER_SYNC)
       if (limited.length > 0)
         for await (const msg of client.fetch(
           limited,
@@ -130,6 +150,7 @@ export async function syncImapMailbox(db: Database, mailbox: ImapSyncMailbox): P
           { uid: true }
         ) as AsyncIterable<FetchMessageObject>) {
           scanned += 1
+          newestMs = Math.max(newestMs, msg.internalDate ? new Date(msg.internalDate).valueOf() : 0)
           if (!msg.source) continue
           // One mail the parser refuses (too many parts, an endless header
           // block) is left out; it must not stop the sync of all the others.
@@ -230,7 +251,7 @@ export async function syncImapMailbox(db: Database, mailbox: ImapSyncMailbox): P
   }
 
   db.prepare(`UPDATE mailboxes SET last_sync_at = ?, last_error = NULL WHERE id = ?`).run(
-    new Date().toISOString(),
+    nextSyncStart(truncated, newestMs),
     mailbox.id
   )
 

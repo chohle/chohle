@@ -108,8 +108,13 @@ export default defineEventHandler(async (event) => {
     // Rendering a page makes the server call its own API with the visitor's
     // request headers. Those calls must land in this sandbox, not each mint
     // another one, so the new id joins the headers they are copied from.
-    const sent = event.node.req.headers.cookie
-    event.node.req.headers.cookie = `${sent ? `${sent}; ` : ''}${DEMO_COOKIE}=${sid}`
+    // An id the visitor sent that was no good goes out first, or the calls
+    // would each read that one and open a sandbox of their own.
+    const sent = (event.node.req.headers.cookie || '')
+      .split(';')
+      .map((c) => c.trim())
+      .filter((c) => c && !c.startsWith(`${DEMO_COOKIE}=`))
+    event.node.req.headers.cookie = [...sent, `${DEMO_COOKIE}=${sid}`].join('; ')
   }
 
   // Handlers take the sandbox id from here, never from the cookie again.

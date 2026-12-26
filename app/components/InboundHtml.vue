@@ -12,13 +12,16 @@ const rendered = computed(() =>
 </script>
 
 <template>
-  <div>
-    <p v-if="rendered.blocked" class="inbound-blocked mono">
-      <span>{{ $t('conversations.imagesBlocked') }}</span>
-      <button type="button" class="inbound-blocked__load" @click="loadRemote = true">
-        {{ $t('conversations.loadImages') }}
-      </button>
-    </p>
-    <div class="inbound-html" v-html="rendered.html" />
-  </div>
+  <!-- In the browser only: a mail from a stranger is not parsed on the server. -->
+  <ClientOnly>
+    <div>
+      <p v-if="rendered.blocked" class="inbound-blocked mono">
+        <span>{{ $t('conversations.imagesBlocked') }}</span>
+        <button type="button" class="inbound-blocked__load" @click="loadRemote = true">
+          {{ $t('conversations.loadImages') }}
+        </button>
+      </p>
+      <div class="inbound-html" v-html="rendered.html" />
+    </div>
+  </ClientOnly>
 </template>

@@ -12,7 +12,7 @@ import type { Database } from 'better-sqlite3'
 import { decryptSecret, encryptSecret } from './secrets'
 import { externalFetch } from './externalFetch'
 import { capMailBody } from './mailBody'
-import type { SyncResult } from './mailbox'
+import { MAX_MAILS_PER_SYNC, nextSyncStart, type SyncResult } from './mailbox'
 import { loadHandledInboundIds, triageInbound } from './triage'
 
 // Server side mailbox row. Includes the encrypted token columns and the
@@ -122,11 +122,15 @@ async function ensureFreshToken(db: Database, mailbox: OutlookSyncMailbox): Prom
   return refreshAccessToken(db, mailbox)
 }
 
-async function fetchInboxSince(token: string, sinceIso: string): Promise<GraphMessage[]> {
+async function fetchInboxSince(
+  token: string,
+  sinceIso: string
+): Promise<{ messages: GraphMessage[]; more: boolean }> {
   // /me/mailFolders/Inbox/messages limits to received mail. Select only
   // what we need + internetMessageHeaders for threading. Graph caps each
   // page at 50 by default; follow @odata.nextLink to paginate but cap at
-  // 200 messages per sync run to keep things bounded.
+  // 200 messages per sync run to keep things bounded. Oldest first, so a run
+  // that stops at the cap leaves the newer ones for the next.
   const select = [
     'id',
     'internetMessageId',
@@ -143,7 +147,7 @@ async function fetchInboxSince(token: string, sinceIso: string): Promise<GraphMe
     `https://graph.microsoft.com/v1.0/me/mailFolders/Inbox/messages?$select=${select}&$filter=${encodeURIComponent(filter)}&$top=50&$orderby=receivedDateTime asc`
 
   const out: GraphMessage[] = []
-  while (url && out.length < 200) {
+  while (url && out.length < MAX_MAILS_PER_SYNC) {
     // externalFetch: $fetch on this dynamic URL trips TS2321 (see externalFetch.ts).
     const res: GraphListResponse = await externalFetch<GraphListResponse>(url, {
       headers: { Authorization: `Bearer ${token}`, Prefer: 'outlook.body-content-type="html"' }
@@ -151,7 +155,7 @@ async function fetchInboxSince(token: string, sinceIso: string): Promise<GraphMe
     out.push(...res.value)
     url = res['@odata.nextLink']
   }
-  return out
+  return { messages: out, more: Boolean(url) }
 }
 
 export async function syncOutlookMailbox(
@@ -166,7 +170,7 @@ export async function syncOutlookMailbox(
     ? new Date(new Date(mailbox.last_sync_at).getTime() - 5 * 60_000).toISOString()
     : new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
 
-  const messages = await fetchInboxSince(token, lookback)
+  const { messages, more } = await fetchInboxSince(token, lookback)
 
   // Pre-load every Message-ID chohle has on file — outbound AND already-matched
   // inbound — so a reply can thread off any earlier message in the chain, not
@@ -260,8 +264,9 @@ export async function syncOutlookMailbox(
     }
   }
 
+  const newest = messages[messages.length - 1]?.receivedDateTime
   db.prepare(`UPDATE mailboxes SET last_sync_at = ?, last_error = NULL WHERE id = ?`).run(
-    new Date().toISOString(),
+    nextSyncStart(more, newest ? Date.parse(newest) : 0),
     mailbox.id
   )
 

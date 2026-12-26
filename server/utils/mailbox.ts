@@ -18,6 +18,18 @@ export interface SyncResult {
   triaged: number
 }
 
+/** Mails one sync run takes. A run stays short; the next one goes on. */
+export const MAX_MAILS_PER_SYNC = 200
+
+/**
+ * Where the next run starts. Normally now. A run that could not take
+ * everything stops the clock at the newest mail it took (`newestMs`), so the
+ * rest is not skipped; the five minutes undo the overlap each run subtracts.
+ */
+export function nextSyncStart(truncated: boolean, newestMs: number): string {
+  return new Date(truncated && newestMs > 0 ? newestMs + 5 * 60_000 : Date.now()).toISOString()
+}
+
 export interface MailboxRow {
   id: number
   provider: Provider
