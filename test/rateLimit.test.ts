@@ -62,6 +62,11 @@ describe('rate limit rules', () => {
   it('picks the strictest fitting rule', () => {
     expect(rateLimitRuleFor('POST', '/api/auth/login')).toBe(RATE_LIMIT_RULES.login)
     expect(rateLimitRuleFor('POST', '/api/auth/login/')).toBe(RATE_LIMIT_RULES.login)
+    expect(rateLimitRuleFor('POST', '/api/auth/login///')).toBe(RATE_LIMIT_RULES.login)
+    // A long run of slashes inside the path must not make the lookup slow.
+    const started = Date.now()
+    rateLimitRuleFor('GET', `${'/'.repeat(200_000)}x`)
+    expect(Date.now() - started).toBeLessThan(1000)
     expect(rateLimitRuleFor('POST', '/api/auth/change-password')).toBe(RATE_LIMIT_RULES.auth)
     expect(rateLimitRuleFor('POST', '/api/team/users')).toBe(RATE_LIMIT_RULES.mail)
     expect(rateLimitRuleFor('POST', '/api/team/users/3/invite')).toBe(RATE_LIMIT_RULES.mail)

@@ -5,6 +5,7 @@
 // There is no delete tool and no send tool, so the assistant can neither destroy
 // data nor email customers on its own — by construction.
 import { computeInvoiceTotals } from '../../../shared/utils/invoice'
+import { htmlToText } from '../emailTemplate'
 import type { ProposedAction, ProposalKind, ProposedLine } from './commit'
 
 export interface OpenAITool {
@@ -19,6 +20,19 @@ export interface Proposal {
   summary: string[] // the proposed (after) state
   before?: string[] // edits only: the current state
   action: ProposedAction
+}
+
+/**
+ * What a signature will say and where it points, for the approval card. The
+ * signature goes into mail to customers, so the person approving must see its
+ * text and every address in it, not only that "content" changes.
+ */
+function signaturePreview(html: string): string[] {
+  const text = htmlToText(html).replace(/\s+/g, ' ').trim()
+  const lines = [`content: ${text.length > 600 ? `${text.slice(0, 600)}…` : text}`]
+  const urls = Array.from(html.matchAll(/\b(?:href|src)\s*=\s*["']?([^"'\s<>]+)/gi), (m) => m[1]!)
+  if (urls.length > 0) lines.push(`links: ${Array.from(new Set(urls)).join(', ').slice(0, 600)}`)
+  return lines
 }
 
 /** Format an amount in Rappen as a Swiss-formatted CHF string (e.g. 1'296.00). */
@@ -653,7 +667,11 @@ export function buildProposal(name: string, args: Record<string, unknown>): Prop
       return {
         kind: 'signature',
         mode: 'create',
-        summary: [sName, ...(args.isDefault ? ['default'] : [])],
+        summary: [
+          sName,
+          ...(args.isDefault ? ['default'] : []),
+          ...signaturePreview(String(args.contentHtml ?? ''))
+        ],
         action: {
           type: 'create_signature',
           name: sName,
@@ -861,7 +879,8 @@ export function buildProposal(name: string, args: Record<string, unknown>): Prop
       if (!cur) throw createError({ statusCode: 400, statusMessage: 'Unknown signature' })
       const summary: string[] = []
       if (args.name !== undefined) summary.push(`name: ${String(args.name)}`)
-      if (args.contentHtml !== undefined) summary.push('updated content')
+      if (args.contentHtml !== undefined)
+        summary.push(...signaturePreview(String(args.contentHtml)))
       if (args.isDefault === true) summary.push('set as default')
       if (summary.length === 0)
         throw createError({ statusCode: 400, statusMessage: 'No changes specified' })

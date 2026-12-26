@@ -10,6 +10,8 @@
 // An accountant (a Treuhänder, a bookkeeper) reads the books and takes the tax
 // export along, and changes nothing. The mailboxes, the assistant, the
 // settings and the user administration are not part of the books.
+import { withoutTrailingSlashes } from './utils/path'
+
 export type Role = 'admin' | 'member' | 'accountant'
 export const ROLES: Role[] = ['admin', 'member', 'accountant']
 
@@ -133,7 +135,7 @@ const MEMBER_PAGES = [
 ]
 
 function clean(path: string): string {
-  return (path.split('?')[0] || '/').replace(/\/+$/, '') || '/'
+  return withoutTrailingSlashes(path.split('?')[0] || '/') || '/'
 }
 
 export function memberMayCallApi(method: string, path: string): boolean {

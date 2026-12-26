@@ -5,6 +5,7 @@
 // estimated from two fixed windows (this one, plus the share of the previous
 // one that still overlaps), which costs two numbers per client instead of a
 // timestamp per request.
+import { withoutTrailingSlashes } from '../../shared/utils/path'
 
 export interface RateLimitRule {
   name: string
@@ -78,7 +79,7 @@ const MAIL = [
 
 /** The rule a request falls under, or null for static build assets. */
 export function rateLimitRuleFor(method: string, rawPath: string): RateLimitRule | null {
-  const path = (rawPath.split('?')[0] || '/').replace(/\/+$/, '') || '/'
+  const path = withoutTrailingSlashes(rawPath.split('?')[0] || '/') || '/'
   if (path.startsWith('/_nuxt/') || path.startsWith('/__nuxt')) return null
   const read = method === 'GET' || method === 'HEAD' || method === 'OPTIONS'
 

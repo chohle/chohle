@@ -8,6 +8,7 @@ import { existsSync, readFileSync, rmSync } from 'node:fs'
 // What is recorded is the action, never the content: no request body, no
 // amounts, no passwords, and nothing secret that travels in an address.
 import type { Database } from 'better-sqlite3'
+import { withoutTrailingSlashes } from '../../shared/utils/path'
 
 export interface AuditEntry {
   /** The account, when there is one. Kept as a number: the row outlives the user. */
@@ -76,7 +77,7 @@ export function describeRequest(
   fullPath: string
 ): { action: string; target: string } | null {
   const m = method.toUpperCase()
-  const path = (fullPath.split('?')[0] || '').replace(/\/+$/, '')
+  const path = withoutTrailingSlashes(fullPath.split('?')[0] || '')
   if (READS.has(m) || !path.startsWith('/api/')) return null
   if (SKIP.some((re) => re.test(path))) return null
   const segments = path.split('/').slice(1, 12)
