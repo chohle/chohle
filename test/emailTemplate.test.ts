@@ -26,8 +26,9 @@ describe('htmlToText', () => {
 })
 
 describe('long hostile input', () => {
-  it('strips nested brackets and stays fast on a long run of "<"', () => {
-    expect(htmlToText('a<scr<script>ipt>b')).toBe('ab')
+  it('strips tags with a "<" inside and stays fast on a long run of "<"', () => {
+    expect(htmlToText('<span title="<">Hello</span>')).toBe('Hello')
+    expect(htmlToText('1 <> 2 <b>3</b>')).toBe('1 <> 2 3')
     const started = Date.now()
     htmlToText('<'.repeat(300_000))
     htmlToText('<<'.repeat(100_000) + 'x>'.repeat(100_000))
@@ -38,8 +39,16 @@ describe('long hostile input', () => {
     expect(renderEmail({ name: 'x' }, '<img src="a.png" />')).toContain(
       '<img src="a.png" style="max-width:100%;height:auto" />'
     )
+    // A "<" or ">" inside a quoted attribute does not end the tag.
+    expect(renderEmail({ name: 'x' }, '<img src="a.png" alt="a > b <" width="1600">')).toContain(
+      '<img src="a.png" alt="a > b <" width="1600" style="max-width:100%;height:auto" />'
+    )
+    expect(renderEmail({ name: 'x' }, '<IMG style="border:0" src=a.png>')).toContain(
+      '<img style="border:0;max-width:100%;height:auto" src=a.png />'
+    )
     const started = Date.now()
     renderEmail({ name: 'x' }, '<img' + ' '.repeat(300_000))
+    renderEmail({ name: 'x' }, '<img "'.repeat(60_000))
     expect(Date.now() - started).toBeLessThan(2000)
   })
 })

@@ -31,23 +31,25 @@ function escapeHtml(s: string): string {
 // Shared plaintext fallback for the text/plain part. Strips block tags to
 // newlines and unescapes the common entities; good enough for clients that
 // don't render the HTML part.
-// Removes everything between a "<" and its ">", innermost first, so nested
-// brackets like "<scr<script>ipt>" leave no tag behind. One pass over the text:
-// a pattern such as /<[^>]+>/ takes quadratic time on a long run of "<".
+// Removes every tag: a "<", at least one character, and the next ">". Done by
+// hand because the pattern for it, /<[^>]+>/, takes quadratic time on a long
+// run of "<" with no ">" after it.
 function stripTags(text: string): string {
-  const out: string[] = []
-  const open: number[] = []
-  for (const ch of text) {
-    const start = open[open.length - 1]
-    if (ch === '>' && start !== undefined && out.length > start + 1) {
-      out.length = start
-      open.pop()
+  const kept: string[] = []
+  let from = 0
+  let i = 0
+  while ((i = text.indexOf('<', i)) !== -1) {
+    const end = text.indexOf('>', i + 1)
+    if (end === -1) break
+    if (end === i + 1) {
+      i = end
       continue
     }
-    if (ch === '<') open.push(out.length)
-    out.push(ch)
+    kept.push(text.slice(from, i))
+    from = i = end + 1
   }
-  return out.join('')
+  kept.push(text.slice(from))
+  return kept.join('')
 }
 
 export function htmlToText(html: string): string {
@@ -98,16 +100,43 @@ function fitWithin(w: number, h: number, maxW: number, maxH: number) {
 // it, this covers the ones (e.g. Gmail) that strip <style>.
 function styleBodyImages(html: string): string {
   const fit = 'max-width:100%;height:auto'
-  // [^<>] keeps the match linear on an unclosed "<img"; the closing slash is
-  // cut off here instead of in the pattern for the same reason.
-  return html.replace(/<img\b([^<>]*)>/gi, (_full, raw: string) => {
-    let attrs = raw.trimEnd()
-    if (attrs.endsWith('/')) attrs = attrs.slice(0, -1).trimEnd()
-    if (/\bstyle\s*=/i.test(attrs)) {
-      return `<img${attrs.replace(/\bstyle\s*=\s*(["'])(.*?)\1/i, (_m, q, s) => `style=${q}${s};${fit}${q}`)} />`
+  const out: string[] = []
+  let from = 0
+  let i = 0
+  // One walk over the text, tag by tag. A pattern for "<img ...>" is either
+  // slow on an unclosed tag or wrong about a ">" or "<" inside a quoted
+  // attribute.
+  while ((i = html.indexOf('<', i)) !== -1) {
+    const end = tagEnd(html, i)
+    if (end === -1) break
+    if (/^<img(?![\w-])/i.test(html.slice(i, i + 5))) {
+      let attrs = html.slice(i + 4, end).trimEnd()
+      if (attrs.endsWith('/')) attrs = attrs.slice(0, -1).trimEnd()
+      const styled = /\bstyle\s*=/i.test(attrs)
+        ? attrs.replace(/\bstyle\s*=\s*(["'])(.*?)\1/i, (_m, q, s) => `style=${q}${s};${fit}${q}`)
+        : `${attrs} style="${fit}"`
+      out.push(html.slice(from, i), `<img${styled} />`)
+      from = end + 1
     }
-    return `<img${attrs} style="${fit}" />`
-  })
+    i = end + 1
+  }
+  out.push(html.slice(from))
+  return out.join('')
+}
+
+// Where the tag that starts at `start` ends: its first ">" outside a quoted
+// attribute. The "<" itself when it starts no tag, -1 when the tag never ends.
+function tagEnd(html: string, start: number): number {
+  if (!/[a-z/!?]/i.test(html[start + 1] ?? '')) return start
+  let quote = ''
+  for (let j = start + 1; j < html.length; j++) {
+    const ch = html[j]!
+    if (quote) {
+      if (ch === quote) quote = ''
+    } else if (ch === '"' || ch === "'") quote = ch
+    else if (ch === '>') return j
+  }
+  return -1
 }
 
 // Resolve the hosted logo + the size it should render at (capped to the box, so

@@ -761,6 +761,7 @@
     "vatPct": "TVA %",
     "netto": "Net",
     "qrHint": "Ajoutez un IBAN valide et une adresse d'expéditeur dans Facturation pour afficher le bulletin QR suisse.",
+    "qrbillAlt": "QR-facture suisse pour la facture {number}, CHF {amount}",
     "toastSaved": "Facture enregistrée",
     "send": "Envoyer",
     "continue": "Continuer",

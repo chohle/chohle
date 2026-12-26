@@ -23,7 +23,7 @@ export interface TriageInput {
 
 // Pull the bare address out of a "Display Name <a@b.com>" (or already-bare)
 // From header, validating it looks like an email.
-function extractEmail(addr: string | null): string | null {
+export function extractEmail(addr: string | null): string | null {
   if (!addr) return null
   const angled = addr.match(/<([^<>]+)>/)
   const raw = (angled?.[1] ?? addr).trim()

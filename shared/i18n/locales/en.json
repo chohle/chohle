@@ -761,6 +761,7 @@
     "vatPct": "VAT %",
     "netto": "Net",
     "qrHint": "Add a valid IBAN and sender address in Billing to show the Swiss QR-bill.",
+    "qrbillAlt": "Swiss QR-bill for invoice {number}, CHF {amount}",
     "toastSaved": "Invoice saved",
     "send": "Send",
     "continue": "Continue",

@@ -761,6 +761,7 @@
     "vatPct": "MWST %",
     "netto": "Netto",
     "qrHint": "Füge in der Abrechnung eine gültige IBAN und Absenderadresse hinzu, um den QR-Einzahlungsschein anzuzeigen.",
+    "qrbillAlt": "Schweizer QR-Rechnung zur Rechnung {number}, CHF {amount}",
     "toastSaved": "Rechnung gespeichert",
     "send": "Senden",
     "continue": "Weiter",

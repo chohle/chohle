@@ -21,6 +21,14 @@ function pngSize(b: Buffer): ImageSize | null {
 
 // Samples per pixel for each PNG colour type.
 const PNG_CHANNELS: Record<number, number> = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }
+// Bits per sample the format allows for each colour type.
+const PNG_DEPTHS: Record<number, number[]> = {
+  0: [1, 2, 4, 8, 16],
+  2: [8, 16],
+  3: [1, 2, 4, 8],
+  4: [8, 16],
+  6: [8, 16]
+}
 
 /**
  * True when the pixel data of a PNG is no larger than its header says. The
@@ -31,8 +39,10 @@ const PNG_CHANNELS: Record<number, number> = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }
  */
 function pngDataFits(b: Buffer, size: ImageSize): boolean {
   const channels = PNG_CHANNELS[b[25]!]
-  if (!channels) return false
-  const rowBytes = Math.ceil((size.width * channels * b[24]!) / 8)
+  const depth = b[24]!
+  // The depth sets how much may be inflated below, so it must be a real one.
+  if (!channels || !PNG_DEPTHS[b[25]!]!.includes(depth)) return false
+  const rowBytes = Math.ceil((size.width * channels * depth) / 8)
   // One filter byte per row; an interlaced image has up to seven passes of rows.
   const maxBytes = size.height * (rowBytes + 8) + 64
 

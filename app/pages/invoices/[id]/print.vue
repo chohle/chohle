@@ -234,7 +234,17 @@ function printPage() {
       </div>
 
       <!-- Swiss QR-bill (bottom 105mm) -->
-      <img v-if="hasQrbill" class="block w-full" :src="qrbillSrc" alt="" />
+      <img
+        v-if="hasQrbill"
+        class="block w-full"
+        :src="qrbillSrc"
+        :alt="
+          td('invoices.qrbillAlt', {
+            number: invoice.number ?? '',
+            amount: chf(totals.totalRappen, 2)
+          })
+        "
+      />
       <p v-else-if="qrbillSettled" class="px-[20mm] pb-8 text-[10px] text-gray-500">
         {{ $t('invoices.qrHint') }}
       </p>
