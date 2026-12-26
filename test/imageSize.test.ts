@@ -9,7 +9,41 @@ function pngHeader(width: number, height: number): Buffer {
   b.write('IHDR', 12, 'latin1')
   b.writeUInt32BE(width, 16)
   b.writeUInt32BE(height, 20)
+  b[24] = 8 // bit depth; colour type 0 (greyscale)
   return Buffer.concat([b, deflateSync(Buffer.alloc(16))])
+}
+
+function chunk(type: string, data: Buffer): Buffer {
+  const head = Buffer.alloc(8)
+  head.writeUInt32BE(data.length, 0)
+  head.write(type, 4, 'latin1')
+  return Buffer.concat([head, data, Buffer.alloc(4)])
+}
+
+function ihdr(width: number, height: number, depth = 8): Buffer {
+  const d = Buffer.alloc(13)
+  d.writeUInt32BE(width, 0)
+  d.writeUInt32BE(height, 4)
+  d[8] = depth
+  d[9] = 6 // RGBA
+  return chunk('IHDR', d)
+}
+
+// An 8-bit RGBA PNG whose pixel data inflates to `dataBytes` bytes.
+function rgbaPng(
+  width: number,
+  height: number,
+  dataBytes: number,
+  extra: Buffer[] = [],
+  depth = 8
+): Buffer {
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    ihdr(width, height, depth),
+    ...extra,
+    chunk('IDAT', deflateSync(Buffer.alloc(dataBytes))),
+    chunk('IEND', Buffer.alloc(0))
+  ])
 }
 
 function jpeg(width: number, height: number): Buffer {
@@ -64,6 +98,26 @@ describe('isDrawableImage', () => {
     expect(isDrawableImage(pngHeader(7000, 7000))).toBe(false) // under the side limit, over the area
     expect(isDrawableImage(jpeg(65000, 100))).toBe(false)
     expect(isDrawableImage(webpVp8x(16000, 16000))).toBe(false)
+  })
+
+  it('accepts a PNG whose pixel data matches its header', () => {
+    expect(isDrawableImage(rgbaPng(10, 10, 10 * 41))).toBe(true)
+  })
+
+  it('accepts 16 bits per sample and refuses a depth the format does not have', () => {
+    expect(isDrawableImage(rgbaPng(10, 10, 10 * 81, [], 16))).toBe(true)
+    // A depth of 255 would raise the limit on the inflated data 32 times.
+    expect(isDrawableImage(rgbaPng(5000, 4000, 100, [], 255))).toBe(false)
+  })
+
+  it('refuses a PNG with a second header, which the PDF decoder would follow', () => {
+    expect(isDrawableImage(rgbaPng(1, 1, 5, [ihdr(20000, 20000)]))).toBe(false)
+  })
+
+  it('refuses a PNG whose pixel data inflates to far more than its header says', () => {
+    const bomb = rgbaPng(1, 1, 50_000_000)
+    expect(bomb.length).toBeLessThan(100_000)
+    expect(isDrawableImage(bomb)).toBe(false)
   })
 
   it('refuses what it cannot measure', () => {

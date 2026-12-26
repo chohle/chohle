@@ -23,11 +23,12 @@ export interface TriageInput {
 
 // Pull the bare address out of a "Display Name <a@b.com>" (or already-bare)
 // From header, validating it looks like an email.
-function extractEmail(addr: string | null): string | null {
+export function extractEmail(addr: string | null): string | null {
   if (!addr) return null
-  const angled = addr.match(/<([^>]+)>/)
+  const angled = addr.match(/<([^<>]+)>/)
   const raw = (angled?.[1] ?? addr).trim()
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw) ? raw : null
+  // 320 is the longest valid address; the check below is slow on a long one.
+  return raw.length <= 320 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw) ? raw : null
 }
 
 // Every inbound Message-ID we've already handled — attached to a project OR

@@ -761,6 +761,7 @@
     "vatPct": "IVA %",
     "netto": "Netto",
     "qrHint": "Aggiungi un IBAN valido e un indirizzo del mittente in Fatturazione per mostrare la polizza QR svizzera.",
+    "qrbillAlt": "QR-fattura svizzera per la fattura {number}, CHF {amount}",
     "toastSaved": "Fattura salvata",
     "send": "Invia",
     "continue": "Continua",
