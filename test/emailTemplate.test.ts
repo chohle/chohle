@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { htmlToText } from '../server/utils/emailTemplate'
+import { htmlToText, renderEmail } from '../server/utils/emailTemplate'
 
 describe('htmlToText', () => {
   it('strips tags and decodes the common entities', () => {
@@ -22,5 +22,24 @@ describe('htmlToText', () => {
     expect(htmlToText('&amp;lt;')).toBe('&lt;')
     expect(htmlToText('a &amp;gt; b')).toBe('a &gt; b')
     expect(htmlToText('&amp;amp;')).toBe('&amp;')
+  })
+})
+
+describe('long hostile input', () => {
+  it('strips nested brackets and stays fast on a long run of "<"', () => {
+    expect(htmlToText('a<scr<script>ipt>b')).toBe('ab')
+    const started = Date.now()
+    htmlToText('<'.repeat(300_000))
+    htmlToText('<<'.repeat(100_000) + 'x>'.repeat(100_000))
+    expect(Date.now() - started).toBeLessThan(2000)
+  })
+
+  it('renders a body with an unclosed image tag quickly, and still styles a real one', () => {
+    expect(renderEmail({ name: 'x' }, '<img src="a.png" />')).toContain(
+      '<img src="a.png" style="max-width:100%;height:auto" />'
+    )
+    const started = Date.now()
+    renderEmail({ name: 'x' }, '<img' + ' '.repeat(300_000))
+    expect(Date.now() - started).toBeLessThan(2000)
   })
 })

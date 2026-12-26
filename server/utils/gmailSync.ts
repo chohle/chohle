@@ -58,6 +58,10 @@ interface GmailMessage {
   payload?: GmailPart
 }
 
+// [^<>] and not [^>]: a header that is one long run of "<" would otherwise take
+// quadratic time to search.
+const MESSAGE_ID_RE = /<[^<>]+>/g
+
 function stripAngles(id: string): string {
   return id.replace(/^<|>$/g, '').trim()
 }
@@ -75,8 +79,8 @@ function extractAnchors(payload: GmailPart | undefined): string[] {
   const ids: string[] = []
   const inReply = header(payload?.headers, 'In-Reply-To')
   const refs = header(payload?.headers, 'References')
-  if (inReply) ids.push(...(inReply.match(/<[^>]+>/g) ?? [inReply]))
-  if (refs) ids.push(...(refs.match(/<[^>]+>/g) ?? refs.split(/\s+/)))
+  if (inReply) ids.push(...(inReply.match(MESSAGE_ID_RE) ?? [inReply]))
+  if (refs) ids.push(...(refs.match(MESSAGE_ID_RE) ?? refs.split(/\s+/)))
   return Array.from(new Set(ids.map(stripAngles).filter(Boolean)))
 }
 

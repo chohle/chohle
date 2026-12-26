@@ -31,15 +31,28 @@ function escapeHtml(s: string): string {
 // Shared plaintext fallback for the text/plain part. Strips block tags to
 // newlines and unescapes the common entities; good enough for clients that
 // don't render the HTML part.
+// Removes everything between a "<" and its ">", innermost first, so nested
+// brackets like "<scr<script>ipt>" leave no tag behind. One pass over the text:
+// a pattern such as /<[^>]+>/ takes quadratic time on a long run of "<".
+function stripTags(text: string): string {
+  const out: string[] = []
+  const open: number[] = []
+  for (const ch of text) {
+    const start = open[open.length - 1]
+    if (ch === '>' && start !== undefined && out.length > start + 1) {
+      out.length = start
+      open.pop()
+      continue
+    }
+    if (ch === '<') open.push(out.length)
+    out.push(ch)
+  }
+  return out.join('')
+}
+
 export function htmlToText(html: string): string {
   let text = html.replace(/<\/(p|div|li|h[1-6]|tr)>/gi, '\n').replace(/<br\s*\/?>/gi, '\n')
-  // Strip remaining tags, looping until stable so overlapping brackets like
-  // "<scr<script>ipt>" can't reveal a fresh tag after a single pass.
-  let prev: string
-  do {
-    prev = text
-    text = text.replace(/<[^>]+>/g, '')
-  } while (text !== prev)
+  text = stripTags(text)
   return (
     text
       .replace(/&nbsp;/g, ' ')
@@ -85,7 +98,11 @@ function fitWithin(w: number, h: number, maxW: number, maxH: number) {
 // it, this covers the ones (e.g. Gmail) that strip <style>.
 function styleBodyImages(html: string): string {
   const fit = 'max-width:100%;height:auto'
-  return html.replace(/<img\b([^>]*?)\s*\/?>/gi, (_full, attrs: string) => {
+  // [^<>] keeps the match linear on an unclosed "<img"; the closing slash is
+  // cut off here instead of in the pattern for the same reason.
+  return html.replace(/<img\b([^<>]*)>/gi, (_full, raw: string) => {
+    let attrs = raw.trimEnd()
+    if (attrs.endsWith('/')) attrs = attrs.slice(0, -1).trimEnd()
     if (/\bstyle\s*=/i.test(attrs)) {
       return `<img${attrs.replace(/\bstyle\s*=\s*(["'])(.*?)\1/i, (_m, q, s) => `style=${q}${s};${fit}${q}`)} />`
     }

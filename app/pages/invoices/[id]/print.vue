@@ -1,5 +1,10 @@
 <script setup lang="ts">
-definePageMeta({ layout: false })
+definePageMeta({
+  layout: false,
+  // The id goes into request paths below: anything but digits (a "?" for one)
+  // would turn them into other requests.
+  validate: (route) => /^\d+$/.test(String(route.params.id))
+})
 
 interface Invoice {
   customer_id: number
@@ -54,7 +59,7 @@ const { data: sender } = await useFetch<Party>('/api/sender')
 const { data: qrbill, status: qrbillStatus } = await useFetch<string>(
   `/api/invoices/${id}/qrbill`,
   {
-    // Read as text (it's SVG markup we inline); 422 (e.g. no IBAN) just shows a hint.
+    // Read as text (SVG markup, shown as an image); 422 (e.g. no IBAN) just shows a hint.
     responseType: 'text',
     ignoreResponseError: true,
     // Client-only: the SVG is ~230 kB and would otherwise be serialised into the
@@ -73,6 +78,10 @@ function td(key: string, named?: Record<string, unknown>) {
   return t(key, named ?? {}, { locale: docLocale })
 }
 const hasQrbill = computed(() => typeof qrbill.value === 'string' && qrbill.value.includes('<svg'))
+// As an image, not as markup in the page: nothing inside it can run as script.
+const qrbillSrc = computed(
+  () => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrbill.value ?? '')}`
+)
 // Don't flash the "set an IBAN" hint while the client-side fetch is still running.
 const qrbillSettled = computed(
   () => qrbillStatus.value === 'success' || qrbillStatus.value === 'error'
@@ -225,7 +234,7 @@ function printPage() {
       </div>
 
       <!-- Swiss QR-bill (bottom 105mm) -->
-      <div v-if="hasQrbill" class="w-full" v-html="qrbill" />
+      <img v-if="hasQrbill" class="block w-full" :src="qrbillSrc" alt="" />
       <p v-else-if="qrbillSettled" class="px-[20mm] pb-8 text-[10px] text-gray-500">
         {{ $t('invoices.qrHint') }}
       </p>

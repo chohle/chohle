@@ -28,6 +28,10 @@ interface ImapSyncMailbox {
   last_sync_at: string | null
 }
 
+// [^<>] and not [^>]: a header that is one long run of "<" would otherwise take
+// quadratic time to search.
+const MESSAGE_ID_RE = /<[^<>]+>/g
+
 function stripAngles(id: string): string {
   return id.replace(/^<|>$/g, '').trim()
 }
@@ -138,9 +142,9 @@ export async function syncImapMailbox(db: Database, mailbox: ImapSyncMailbox): P
             new Set(
               [
                 ...(parsed.inReplyTo ? [parsed.inReplyTo] : []).flatMap(
-                  (s) => s.match(/<[^>]+>/g) ?? [s]
+                  (s) => s.match(MESSAGE_ID_RE) ?? [s]
                 ),
-                ...asArray(parsed.references).flatMap((s) => s.match(/<[^>]+>/g) ?? [s])
+                ...asArray(parsed.references).flatMap((s) => s.match(MESSAGE_ID_RE) ?? [s])
               ]
                 .map(stripAngles)
                 .filter(Boolean)
