@@ -10,6 +10,34 @@ the uploads by itself before it migrates ([Backups](features/backups.md)).
 That copy sits on the same disk as the data, so for the step away from 0.0.1,
 which changes a lot, also back up the data volume yourself first.
 
+## From 0.1.0
+
+Nothing in `.env` or the deployment files has to change. Pull the new image and
+start it; the database is backed up, then migrated:
+
+```sh
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
+```
+
+What behaves differently:
+
+- **Paid invoices** are the admin's. In company mode a member no longer marks an
+  invoice paid or unpaid, and does not change or delete a paid one. Letter
+  templates are changed by admins only.
+- **Unassigned mail** is cleared away: what was filed or dismissed after 90 days,
+  what nobody handled after a year. This starts with the first start of the new
+  version. If old mail is still waiting there, file it before you upgrade.
+- **Replies** are filed into a project by themselves only when the sender already
+  belongs to its correspondence. Others wait in Unassigned mail with the project
+  suggested.
+- **MCP tokens and password links** work only while the admin who issued them is
+  an active admin. With one admin, existing tokens are theirs. With several, a
+  token from before keeps working for whoever holds it: create new ones and
+  revoke the old.
+- **`CHOHLE_BANK_DIR`** is new and optional: the only folder a bank connection may
+  read statements from. Set it when the admins in the app do not run the server.
+
 ## From 0.0.1
 
 ### 1. Check your `.env`
