@@ -48,6 +48,9 @@
   --radius-pill: 0;
 
   --sidebar-w: 232px;
+  // From the line above the account in the sidebar down to the window's edge.
+  // The action bar of a form is as tall, so the two lines meet.
+  --foot-h: 59px;
   --topbar-h: 60px;
   --mobile-nav-h: 64px;
   --content-max: 1440px;
