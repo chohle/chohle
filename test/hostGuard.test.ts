@@ -46,6 +46,10 @@ describe('isBlockedAddress', () => {
       '0:0:0:0:0:ffff:a00:1',
       '::10.0.0.1',
       '64:ff9b::a9fe:a9fe',
+      '64:ff9b:1::a00:1',
+      'fec0::1',
+      '2001:0:abcd::1',
+      '100::1',
       '2002:c0a8:101::1'
     ]) {
       expect(isBlockedAddress(ip), ip).toBe(true)

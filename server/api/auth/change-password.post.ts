@@ -1,3 +1,4 @@
+import { requirePasswordAgain } from '~~/server/utils/passwordAgain'
 import { currentSessionId } from '~~/server/utils/sessionUser'
 import { passwordVersion } from '~~/server/utils/sessionVersion'
 import { endOtherSessions, rotateSession } from '~~/server/utils/sessions'
@@ -22,11 +23,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const db = useDb()
-  const owner = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(me.id) as
-    { password_hash: string } | undefined
-  if (!owner || !(await verifyPassword(owner.password_hash, currentPassword))) {
-    throw createError({ statusCode: 401, statusMessage: 'Current password is incorrect' })
-  }
+  await requirePasswordAgain(event, db, me, currentPassword, 'Current password is incorrect')
 
   const hash = await hashPassword(newPassword)
   db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, me.id)

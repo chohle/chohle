@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { tryRecordAudit } from '~~/server/utils/audit'
-import { clientAddress } from '~~/server/utils/clientAddress'
+import type { H3Event } from 'h3'
+import { addressKey, clientAddress } from '~~/server/utils/clientAddress'
 import {
   clearLoginFailures,
   loginRetryAfter,
+  oneAtATime,
   recordLoginFailure
 } from '~~/server/utils/loginThrottle'
 import { signIn } from '~~/server/utils/signIn'
@@ -19,8 +21,13 @@ function dummy(): Promise<string> {
   return dummyHash
 }
 
-export default defineEventHandler(async (event) => {
-  const client = clientAddress(event) || 'unknown'
+export default defineEventHandler((event) =>
+  oneAtATime(addressKey(clientAddress(event) || 'unknown'), () => login(event))
+)
+
+async function login(event: H3Event) {
+  const ip = clientAddress(event) || 'unknown'
+  const client = addressKey(ip)
   const wait = loginRetryAfter(client)
   if (wait > 0) {
     setHeader(event, 'Retry-After', wait)
@@ -46,7 +53,7 @@ export default defineEventHandler(async (event) => {
       action,
       target: name.trim().slice(0, 100),
       status: 401,
-      ip: client
+      ip
     })
   // A fresh installation: tell the person at the login page what is missing,
   // instead of "wrong password" for an account that cannot exist.
@@ -117,4 +124,4 @@ export default defineEventHandler(async (event) => {
   clearLoginFailures(client, pair)
   await signIn(event, user)
   return { ok: true }
-})
+}

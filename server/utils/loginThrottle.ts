@@ -72,6 +72,23 @@ export function clearLoginFailures(key: string, part?: string): void {
   else if (e.fails < FREE_ATTEMPTS) e.lockedUntil = 0
 }
 
+const queues = new Map<string, Promise<unknown>>()
+
+/**
+ * Runs the sign-in attempts of one client one after the other. Checking a
+ * password takes a moment; a burst sent at once would otherwise all pass the
+ * lock before the first failure is counted.
+ */
+export function oneAtATime<T>(key: string, attempt: () => Promise<T>): Promise<T> {
+  const run = (queues.get(key) ?? Promise.resolve()).then(attempt, attempt)
+  const tail = run.catch(() => {})
+  queues.set(key, tail)
+  void tail.then(() => {
+    if (queues.get(key) === tail) queues.delete(key)
+  })
+  return run
+}
+
 /** Test hook. */
 export function resetLoginThrottle(): void {
   attempts.clear()

@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
+import { addressKey } from './clientAddress'
 import { runMigrations, SCHEMA_VERSION } from './migrate'
 import { seedDemo } from './seedDemo'
 
@@ -154,7 +155,7 @@ const NEW_SANDBOX_WINDOW_MS = 10 * 60 * 1000
 const created = new Map<string, { since: number; count: number }>()
 
 function assertMayOpenSandbox(address: string, now: number): void {
-  const entry = created.get(address)
+  const entry = created.get(addressKey(address))
   if (entry && now - entry.since <= NEW_SANDBOX_WINDOW_MS && entry.count >= NEW_SANDBOX_LIMIT) {
     throw new DemoUnavailableError('Too many demo sessions from this address', 429)
   }
@@ -163,10 +164,16 @@ function assertMayOpenSandbox(address: string, now: number): void {
 // Counted only once the sandbox exists: a visit turned away for lack of room
 // must not use up the address's allowance.
 function countNewSandbox(address: string, now: number): void {
-  if (created.size > 10_000) created.clear()
-  const entry = created.get(address)
+  // Drop what has run out; clearing everything would hand every address a
+  // fresh allowance at once.
+  if (created.size > 10_000) {
+    for (const [k, e] of created) if (now - e.since > NEW_SANDBOX_WINDOW_MS) created.delete(k)
+    if (created.size > 10_000) created.clear()
+  }
+  const key = addressKey(address)
+  const entry = created.get(key)
   if (!entry || now - entry.since > NEW_SANDBOX_WINDOW_MS) {
-    created.set(address, { since: now, count: 1 })
+    created.set(key, { since: now, count: 1 })
   } else {
     entry.count++
   }

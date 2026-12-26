@@ -10,6 +10,7 @@ import type { IncomingMessage } from 'node:http'
 import { withoutTrailingSlashes } from '~~/shared/utils/path'
 
 const MAX_BODY_BYTES = 30 * 1024 * 1024
+const MAX_PUBLIC_BODY_BYTES = 64 * 1024
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 
 function hostOf(url: string): string {
@@ -22,7 +23,7 @@ function hostOf(url: string): string {
 
 // Counts the bytes the HTTP parser hands to the request stream, whoever ends
 // up reading it, and tears the request down past the limit.
-function limitStreamedBody(req: IncomingMessage) {
+function limitStreamedBody(req: IncomingMessage, limit: number) {
   let seen = 0
   const push = req.push.bind(req)
   // Whoever is reading the body gets the error; nobody reading must not crash.
@@ -30,7 +31,7 @@ function limitStreamedBody(req: IncomingMessage) {
   req.push = (chunk: unknown, encoding?: BufferEncoding) => {
     if (chunk && typeof (chunk as { length?: number }).length === 'number') {
       seen += (chunk as { length: number }).length
-      if (seen > MAX_BODY_BYTES) {
+      if (seen > limit) {
         req.destroy(createError({ statusCode: 413, statusMessage: 'Request body too large' }))
         return false
       }
@@ -42,11 +43,16 @@ function limitStreamedBody(req: IncomingMessage) {
 export default defineEventHandler((event) => {
   if (SAFE_METHODS.has(event.method)) return
 
+  // Signing in and accepting an invitation take a name, a password and a
+  // code. They are open to anyone, so they get no room for more.
+  const limit = /^\/api\/(auth|invite)\//.test(event.path || '')
+    ? MAX_PUBLIC_BODY_BYTES
+    : MAX_BODY_BYTES
   const length = Number(getHeader(event, 'content-length') || 0)
-  if (length > MAX_BODY_BYTES) {
+  if (length > limit) {
     throw createError({ statusCode: 413, statusMessage: 'Request body too large' })
   }
-  if (getHeader(event, 'content-length') === undefined) limitStreamedBody(event.node.req)
+  if (getHeader(event, 'content-length') === undefined) limitStreamedBody(event.node.req, limit)
 
   // The MCP endpoint is authenticated by a bearer token, never by the session
   // cookie, so there is no ambient credential another site could ride on.

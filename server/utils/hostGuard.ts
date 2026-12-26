@@ -61,10 +61,10 @@ export function isBlockedAddress(ip: string): boolean {
     return isBlockedV4(embeddedV4(g6, g7)) // NAT64
   }
   if (g0 === 0x2002) return isBlockedV4(embeddedV4(g1, g2)) // 6to4
-  if ((g0 & 0xfe00) === 0xfc00) return true // unique-local
-  if ((g0 & 0xffc0) === 0xfe80) return true // link-local
-  if ((g0 & 0xff00) === 0xff00) return true // multicast
-  return false
+  if (g0 === 0x2001 && g1 === 0) return true // Teredo, a tunnel to an IPv4 host
+  // Public addresses are all in 2000::/3. Everything else is local in some
+  // way: unique-local, link-local, site-local, multicast, local-use NAT64.
+  return (g0 & 0xe000) !== 0x2000
 }
 
 function privateHostsAllowed(): boolean {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isPrivateAddress, resolveClientAddress } from '../server/utils/clientAddress'
+import { addressKey, isPrivateAddress, resolveClientAddress } from '../server/utils/clientAddress'
 import { RATE_LIMIT_RULES, RateLimiter, rateLimitRuleFor } from '../server/utils/rateLimit'
 
 const rule = { name: 't', limit: 5, windowMs: 60_000 }
@@ -126,5 +126,16 @@ describe('client address', () => {
   it('falls back to the peer for a malformed header, and is empty without a peer', () => {
     expect(resolveClientAddress('127.0.0.1', 'not-an-ip', 1)).toBe('127.0.0.1')
     expect(resolveClientAddress(undefined, '203.0.113.7', 1)).toBe('')
+  })
+})
+
+describe('addressKey', () => {
+  it('counts an IPv6 client by its /64 and an IPv4 client by its address', () => {
+    expect(addressKey('203.0.113.7')).toBe('203.0.113.7')
+    expect(addressKey('2001:db8:1:2:aaaa:bbbb:cccc:dddd')).toBe('2001:db8:1:2::/64')
+    expect(addressKey('2001:db8:1:2::1')).toBe('2001:db8:1:2::/64')
+    expect(addressKey('2001:db8::1')).toBe('2001:db8:0:0::/64')
+    expect(addressKey('2001:0db8:0001:0002:0:0:0:9')).toBe('2001:db8:1:2::/64')
+    expect(addressKey('')).toBe('')
   })
 })

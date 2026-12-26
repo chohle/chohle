@@ -1197,6 +1197,17 @@ const migrations: Migration[] = [
       UPDATE api_tokens SET created_by = (SELECT MIN(id) FROM users WHERE role = 'admin')
         WHERE (SELECT COUNT(*) FROM users WHERE role = 'admin') = 1;
     `
+  },
+  {
+    name: '0064_assistant_conversation_owner',
+    // A conversation with the assistant belongs to the admin who started it.
+    // Those from before go to the admin when there is only one; with several
+    // the owner is unknown and they stay visible to every admin.
+    up: `
+      ALTER TABLE assistant_conversations ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE CASCADE;
+      UPDATE assistant_conversations SET user_id = (SELECT MIN(id) FROM users WHERE role = 'admin')
+        WHERE (SELECT COUNT(*) FROM users WHERE role = 'admin') = 1;
+    `
   }
 ]
 

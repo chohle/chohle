@@ -48,6 +48,24 @@ export function resolveClientAddress(
   return claimed && isIP(claimed) ? claimed : socket
 }
 
+/**
+ * What a limit counts a client under: its address, or for IPv6 the /64 it is
+ * in. One line gets a whole /64, so per address every request could come from
+ * a fresh one.
+ */
+export function addressKey(address: string): string {
+  if (isIP(address) !== 6) return address
+  const [head = '', tail] = address.toLowerCase().split('::')
+  const first = head ? head.split(':') : []
+  const rest = tail ? tail.split(':') : []
+  const zeros = tail === undefined ? 0 : Math.max(0, 8 - first.length - rest.length)
+  const groups = [...first, ...Array<string>(zeros).fill('0'), ...rest]
+  return `${groups
+    .slice(0, 4)
+    .map((g) => parseInt(g, 16).toString(16))
+    .join(':')}::/64`
+}
+
 /** Empty for requests the server makes to itself while rendering a page. */
 export function clientAddress(event: H3Event): string {
   const hops = Number(useRuntimeConfig(event).rateLimit?.trustedProxyHops ?? 0)

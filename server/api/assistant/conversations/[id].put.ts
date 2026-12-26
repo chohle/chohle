@@ -6,7 +6,7 @@ import { assertAssistantEnabled } from '~~/server/utils/assistant/llm'
 const MAX_TURNS_BYTES = 1_000_000
 
 export default defineEventHandler(async (event) => {
-  await requireUserSession(event)
+  const me = await requireUser(event)
   assertAssistantEnabled()
   const id = Number(getRouterParam(event, 'id'))
   if (!Number.isInteger(id) || id <= 0) {
@@ -24,9 +24,10 @@ export default defineEventHandler(async (event) => {
   // Update directly and treat 0 rows as not-found (avoids a check-then-write race).
   const info = useDb()
     .prepare(
-      "UPDATE assistant_conversations SET title = ?, turns = ?, updated_at = datetime('now') WHERE id = ?"
+      `UPDATE assistant_conversations SET title = ?, turns = ?, updated_at = datetime('now')
+       WHERE id = ? AND (user_id = ? OR user_id IS NULL)`
     )
-    .run(title, turnsJson, id)
+    .run(title, turnsJson, id, me.id)
   if (info.changes === 0) throw createError({ statusCode: 404, statusMessage: 'Not found' })
   return { ok: true }
 })

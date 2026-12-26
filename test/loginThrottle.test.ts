@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   clearLoginFailures,
+  oneAtATime,
   loginRetryAfter,
   recordLoginFailure,
   resetLoginThrottle
@@ -36,6 +37,25 @@ describe('login throttle', () => {
     for (let i = 0; i < 5; i++) recordLoginFailure('a', 1000)
     clearLoginFailures('a')
     expect(loginRetryAfter('a', 1000)).toBe(0)
+  })
+
+  it('runs the attempts of one client one after the other', async () => {
+    const order: string[] = []
+    const attempt = (name: string, ms: number) => () =>
+      new Promise<void>((resolve) =>
+        setTimeout(() => {
+          order.push(name)
+          resolve()
+        }, ms)
+      )
+    await Promise.all([
+      oneAtATime('a', attempt('first', 30)),
+      oneAtATime('a', attempt('second', 1)),
+      oneAtATime('b', attempt('other client', 1)),
+      oneAtATime('a', () => Promise.reject(new Error('x'))).catch(() => order.push('failed')),
+      oneAtATime('a', attempt('after a failure', 1))
+    ])
+    expect(order).toEqual(['other client', 'first', 'second', 'failed', 'after a failure'])
   })
 
   it('a success on one account does not clear the failures on another', () => {

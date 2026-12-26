@@ -2,19 +2,26 @@
 // with two-factor sign-in. The browser proves the first step with what the
 // callback left in its session.
 import { tryRecordAudit } from '~~/server/utils/audit'
-import { clientAddress } from '~~/server/utils/clientAddress'
+import type { H3Event } from 'h3'
+import { addressKey, clientAddress } from '~~/server/utils/clientAddress'
 import {
   clearLoginFailures,
   loginRetryAfter,
+  oneAtATime,
   recordLoginFailure
 } from '~~/server/utils/loginThrottle'
 import { signIn } from '~~/server/utils/signIn'
-import type { SsoUser } from '~~/server/utils/sso'
+import { tieSsoIdentity, type SsoProviderId, type SsoUser } from '~~/server/utils/sso'
 import { checkTwoFactor } from '~~/server/utils/twoFactor'
 import { maySignIn } from '~~/server/utils/users'
 
-export default defineEventHandler(async (event) => {
-  const client = clientAddress(event) || 'unknown'
+export default defineEventHandler((event) =>
+  oneAtATime(addressKey(clientAddress(event) || 'unknown'), () => checkCode(event))
+)
+
+async function checkCode(event: H3Event) {
+  const ip = clientAddress(event) || 'unknown'
+  const client = addressKey(ip)
   const wait = loginRetryAfter(client)
   if (wait > 0) {
     setHeader(event, 'Retry-After', wait)
@@ -27,7 +34,8 @@ export default defineEventHandler(async (event) => {
 
   const session = await getUserSession(event)
   const secure = { ...((session.secure ?? {}) as Record<string, unknown>) }
-  const pending = secure.ssoCode as { userId: number; exp: number } | undefined
+  const pending = secure.ssoCode as
+    { userId: number; exp: number; tie?: { provider: SsoProviderId; subject: string } } | undefined
   const db = useDb()
   const user =
     pending && pending.exp > Date.now()
@@ -57,10 +65,14 @@ export default defineEventHandler(async (event) => {
       action: 'auth.login-failed-code',
       target: user.username,
       status: 401,
-      ip: client
+      ip
     })
     throw createError({ statusCode: 401, statusMessage: 'Invalid code' })
   }
+
+  // The provider account is tied to the chohle account only now that the
+  // code proved it is the account's owner.
+  if (pending?.tie) tieSsoIdentity(db, user.id, pending.tie.provider, pending.tie.subject)
 
   // Used up: the session is rewritten without it before the sign-in.
   delete secure.ssoCode
@@ -70,4 +82,4 @@ export default defineEventHandler(async (event) => {
   clearLoginFailures(client, pair)
   await signIn(event, user)
   return { ok: true }
-})
+}

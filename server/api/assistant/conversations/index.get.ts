@@ -2,13 +2,15 @@
 import { assertAssistantEnabled } from '~~/server/utils/assistant/llm'
 
 export default defineEventHandler(async (event) => {
-  await requireUserSession(event)
+  const me = await requireUser(event)
   assertAssistantEnabled()
   return {
     conversations: useDb()
       .prepare(
-        'SELECT id, title, updated_at FROM assistant_conversations ORDER BY updated_at DESC, id DESC'
+        `SELECT id, title, updated_at FROM assistant_conversations
+         WHERE user_id = ? OR user_id IS NULL
+         ORDER BY updated_at DESC, id DESC`
       )
-      .all()
+      .all(me.id)
   }
 })
