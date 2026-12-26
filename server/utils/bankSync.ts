@@ -13,7 +13,8 @@
 // vitest — see test/bankSync.test.ts.
 
 import { basename, join, resolve, sep } from 'node:path'
-import { lstat, mkdir, readFile, readdir, realpath, rename } from 'node:fs/promises'
+import { constants } from 'node:fs'
+import { mkdir, open, readdir, realpath, rename } from 'node:fs/promises'
 import type { Database } from 'better-sqlite3'
 import { decryptSecret } from './secrets'
 import { parseCamt053 } from './camt'
@@ -130,10 +131,23 @@ export const folderProvider: BankProvider = {
     for (const name of names.filter((n) => n.toLowerCase().endsWith('.xml')).sort()) {
       const ref = join(dir, name)
       // Ordinary files only (no link, pipe or device), and none so large that
-      // reading it would take the server's memory.
-      const info = await lstat(ref)
-      if (!info.isFile() || info.size > MAX_STATEMENT_BYTES) continue
-      out.push({ ref, filename: name, xml: await readFile(ref, 'utf8') })
+      // reading it would take the server's memory. Checked on the open file,
+      // so it cannot be swapped between the check and the read.
+      let file
+      try {
+        file = await open(ref, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+      } catch (err) {
+        // ELOOP: the name is a link.
+        if ((err as NodeJS.ErrnoException).code === 'ELOOP') continue
+        throw err
+      }
+      try {
+        const info = await file.stat()
+        if (!info.isFile() || info.size > MAX_STATEMENT_BYTES) continue
+        out.push({ ref, filename: name, xml: await file.readFile('utf8') })
+      } finally {
+        await file.close()
+      }
     }
     return out
   },
