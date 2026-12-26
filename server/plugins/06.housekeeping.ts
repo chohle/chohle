@@ -1,10 +1,9 @@
 // Signing out ends the session on the server, not only in the browser. Once a
 // day, sessions nobody has used for a month and history older than two years
-// are cleared away, with old unassigned mail and mail images nothing uses.
+// are cleared away, with old unassigned mail.
 import { pruneAudit, recordPendingRestore } from '~~/server/utils/audit'
 import { endSessionByToken, pruneSessions } from '~~/server/utils/sessions'
-import { pruneEmailImages, pruneTriage } from '~~/server/utils/tidy'
-import { emailAssetsDir } from '~~/server/utils/uploads'
+import { pruneTriage } from '~~/server/utils/tidy'
 
 export default defineNitroPlugin(() => {
   if (isDemo()) return
@@ -18,7 +17,6 @@ export default defineNitroPlugin(() => {
     pruneAudit(useDb())
     try {
       pruneTriage(useDb())
-      pruneEmailImages(useDb(), emailAssetsDir())
     } catch (err) {
       console.error(`[housekeeping] ${(err as Error).message}`)
     }
