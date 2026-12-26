@@ -253,7 +253,9 @@ export function serveUpload(event: H3Event, storedName: string | null | undefine
 // Cap on editor-pasted images so a giant file can't be inlined into the request
 // buffer / stored unbounded.
 const MAX_EMAIL_IMAGE_BYTES = 5 * 1024 * 1024
-// Images stay as long as a sent mail may show them, so the store only grows.
+// Images are never deleted: the mail a customer received loads them from here,
+// and the text of a sent invoice or quote mail is not stored, so nothing in the
+// database says which ones are still shown. The store only grows.
 // A limit on the whole keeps one account from filling the disk.
 const MAX_EMAIL_IMAGES_TOTAL_BYTES = 2 * 1024 * 1024 * 1024
 
