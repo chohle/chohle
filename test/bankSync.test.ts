@@ -251,6 +251,9 @@ describe('folderProvider', () => {
       expect(bankFolderAllowed(outside)).toBe(false)
       expect(bankFolderAllowed(`${base}-other`)).toBe(false)
       expect(bankFolderAllowed(join(base, '..', 'etc'))).toBe(false)
+      process.env.CHOHLE_BANK_DIR = '/'
+      expect(bankFolderAllowed('/data/bank')).toBe(true)
+      process.env.CHOHLE_BANK_DIR = base
 
       const ok = await folderProvider.fetchStatements({ dir: join(base, 'ubs') }, null)
       expect(ok.map((s) => s.filename)).toEqual(['a.xml'])
@@ -272,6 +275,27 @@ describe('folderProvider', () => {
 
     const statements = await folderProvider.fetchStatements({ dir }, null)
     expect(statements.map((s) => s.filename)).toEqual(['a.xml'])
+  })
+
+  it('reports a statement that is too large and does not move it', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'chohle-bank-'))
+    writeFileSync(join(dir, 'huge.xml'), Buffer.alloc(20 * 1024 * 1024 + 1, 0x20))
+    writeFileSync(join(dir, 'a.xml'), camtXml([{ amount: '20.00', acctSvcrRef: 'A' }]))
+    const statements = await folderProvider.fetchStatements({ dir }, null)
+    expect(statements.map((s) => [s.filename, s.error])).toEqual([
+      ['a.xml', undefined],
+      ['huge.xml', 'larger than 20 MB, not imported']
+    ])
+  })
+
+  it('does not move a statement through a link named processed', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'chohle-bank-'))
+    const elsewhere = mkdtempSync(join(tmpdir(), 'chohle-bank-else-'))
+    symlinkSync(elsewhere, join(dir, 'processed'))
+    writeFileSync(join(dir, 'a.xml'), camtXml([{ amount: '20.00', acctSvcrRef: 'A' }]))
+    const [statement] = await folderProvider.fetchStatements({ dir }, null)
+    await expect(folderProvider.ack!({ dir }, statement!.ref)).rejects.toThrow(/ordinary folder/)
+    expect(readdirSync(elsewhere)).toEqual([])
   })
 
   it('throws a clear error when the folder is missing', async () => {

@@ -210,7 +210,8 @@ async function removeInvoice() {
   await navigateTo(`/customers/${customerId}`)
 }
 async function previewPdf() {
-  if (canWrite.value) await save()
+  // A paid invoice is not a member's to save; the PDF opens as it is stored.
+  if (canWrite.value && (mayMarkPaid || header.status !== 'paid')) await save()
   await navigateTo(`/invoices/${id}/print`)
 }
 async function continueToSend() {

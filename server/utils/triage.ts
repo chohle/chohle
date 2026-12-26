@@ -28,7 +28,8 @@ export interface TriageInput {
 export function extractEmail(addr: string | null): string | null {
   if (!addr) return null
   const angled = addr.match(/<([^<>]+)>/)
-  const raw = (angled?.[1] ?? addr).trim()
+  // Without brackets the name may follow as a comment: a@b.ch (Anna).
+  const raw = (angled?.[1] ?? addr.replace(/\([^()]*\)/g, '')).trim()
   // 320 is the longest valid address; the check below is slow on a long one.
   return raw.length <= 320 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw) ? raw : null
 }

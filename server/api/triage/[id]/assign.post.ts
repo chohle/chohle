@@ -60,7 +60,7 @@ export default defineEventHandler(async (event) => {
     let moved = 0
     for (const it of items) {
       const sentAt = it.sent_at ?? new Date().toISOString().replace('T', ' ').slice(0, 19)
-      insert.run(
+      const copied = insert.run(
         projectId,
         it.from_address,
         it.to_address,
@@ -69,7 +69,15 @@ export default defineEventHandler(async (event) => {
         it.body_text,
         sentAt,
         it.message_id
-      )
+      ).changes
+      // Its Message-ID is already on a mail of some project (a sender can
+      // reuse one). Nothing was copied, so the text here is the only copy.
+      if (copied === 0) {
+        throw createError({
+          statusCode: 409,
+          statusMessage: 'A mail with this Message-ID is already filed. Dismiss this one instead.'
+        })
+      }
       markAssigned.run(it.id)
       moved += 1
     }

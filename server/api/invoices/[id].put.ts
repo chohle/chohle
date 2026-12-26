@@ -4,11 +4,12 @@ export default defineEventHandler(async (event) => {
   const id = requireIdParam(event)
 
   const db = useDb()
+  const b = await readObjectBody(event)
+  // Read after the body has arrived, and nothing below waits again: the
+  // invoice cannot become paid between this check and the update.
   const before = db.prepare('SELECT status FROM invoices WHERE id = ?').get(id) as
     { status: string } | undefined
   if (!before) throw createError({ statusCode: 404, statusMessage: 'Not found' })
-
-  const b = await readObjectBody(event)
   const number = String(b?.number ?? '').trim()
   const title = String(b?.title ?? '').trim()
   const status = ['draft', 'sent', 'paid'].includes(b?.status) ? b.status : 'draft'

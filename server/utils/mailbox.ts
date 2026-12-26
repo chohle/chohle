@@ -65,11 +65,18 @@ export interface MailboxOwner {
 
 function ownedBy(db: import('better-sqlite3').Database, id: number, owner?: MailboxOwner): number {
   if (owner) {
-    db.prepare('UPDATE mailboxes SET created_by = ?, created_by_name = ? WHERE id = ?').run(
-      owner.id,
-      owner.username,
-      id
-    )
+    try {
+      db.prepare('UPDATE mailboxes SET created_by = ?, created_by_name = ? WHERE id = ?').run(
+        owner.id,
+        owner.username,
+        id
+      )
+    } catch (err) {
+      // Without its owner the mailbox would count as one from before owners
+      // were recorded and never be paused. Better not connected at all.
+      db.prepare('DELETE FROM mailboxes WHERE id = ?').run(id)
+      throw err
+    }
   }
   return id
 }

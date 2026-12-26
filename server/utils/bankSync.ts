@@ -12,9 +12,9 @@
 // Explicit imports (not Nitro auto-imports) so this is unit-testable under
 // vitest — see test/bankSync.test.ts.
 
-import { basename, join, resolve, sep } from 'node:path'
+import { basename, isAbsolute, join, relative, resolve } from 'node:path'
 import { constants } from 'node:fs'
-import { mkdir, open, readdir, realpath, rename } from 'node:fs/promises'
+import { lstat, mkdir, open, readdir, realpath, rename, stat } from 'node:fs/promises'
 import type { Database } from 'better-sqlite3'
 import { decryptSecret } from './secrets'
 import { parseCamt053 } from './camt'
@@ -32,6 +32,8 @@ export interface FetchedStatement {
   ref: string
   filename: string
   xml: string
+  /** Why the file was not read; it is reported and left where it is. */
+  error?: string
 }
 
 export interface BankProvider {
@@ -97,7 +99,8 @@ export function bankFolderAllowed(dir: string): boolean {
 }
 
 function inside(root: string, path: string): boolean {
-  return path === root || path.startsWith(root + sep)
+  const rel = relative(root, path)
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))
 }
 
 // The folder as it really is on disk, so a link inside the allowed folder
@@ -143,8 +146,30 @@ export const folderProvider: BankProvider = {
       }
       try {
         const info = await file.stat()
-        if (!info.isFile() || info.size > MAX_STATEMENT_BYTES) continue
-        out.push({ ref, filename: name, xml: await file.readFile('utf8') })
+        if (!info.isFile()) continue
+        // Node cannot open a file relative to an open folder. So the open file
+        // is compared with what the name leads to now: it must be this very
+        // file, and it must lie in the folder that was checked.
+        const real = await realpath(ref)
+        const there = await stat(real)
+        if (!inside(dir, real) || there.ino !== info.ino || there.dev !== info.dev) {
+          out.push({ ref, filename: name, xml: '', error: 'the folder changed while it was read' })
+          continue
+        }
+        // One byte more than allowed is read, so a file that grows after the
+        // size was looked at is still caught.
+        const buffer = Buffer.alloc(Math.min(info.size, MAX_STATEMENT_BYTES) + 1)
+        let length = 0
+        while (length < buffer.length) {
+          const { bytesRead } = await file.read(buffer, length, buffer.length - length, length)
+          if (bytesRead === 0) break
+          length += bytesRead
+        }
+        if (info.size > MAX_STATEMENT_BYTES || length > MAX_STATEMENT_BYTES) {
+          out.push({ ref, filename: name, xml: '', error: 'larger than 20 MB, not imported' })
+          continue
+        }
+        out.push({ ref, filename: name, xml: buffer.toString('utf8', 0, length) })
       } finally {
         await file.close()
       }
@@ -155,6 +180,11 @@ export const folderProvider: BankProvider = {
     const dir = await bankFolder(config)
     const processed = join(dir, 'processed')
     await mkdir(processed, { recursive: true })
+    // A link named "processed" would move the statement out of the folder.
+    const info = await lstat(processed)
+    if (!info.isDirectory() || !inside(dir, await realpath(processed))) {
+      throw new BankProviderError('"processed" in the bank folder is not an ordinary folder')
+    }
     await rename(ref, join(processed, basename(ref)))
   }
 }
@@ -207,6 +237,10 @@ export async function syncConnection(
     const statements = await provider.fetchStatements(config, conn.last_sync_at)
     result.fetched = statements.length
     for (const st of statements) {
+      if (st.error) {
+        result.errors.push(`${st.filename}: ${st.error}`)
+        continue
+      }
       try {
         const summary = reconcileStatement(db, parseCamt053(st.xml), st.filename)
         result.imported++
