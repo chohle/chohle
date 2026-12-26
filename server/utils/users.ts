@@ -203,10 +203,12 @@ export function updateUser(
       db.prepare("UPDATE users SET status = 'disabled' WHERE id = ?").run(id)
       db.prepare('DELETE FROM user_sessions WHERE user_id = ?').run(id)
       db.prepare('DELETE FROM user_invites WHERE user_id = ?').run(id)
-      // Also the tie to a Google or Microsoft account: enabled again, the
-      // account is tied to whoever signs in with its address first (sso.ts).
-      db.prepare('DELETE FROM user_identities WHERE user_id = ?').run(id)
     } else if (change.disabled === false && user.status === 'disabled') {
+      // Enabling lifts the tie to a Google or Microsoft account: the account
+      // is then tied to whoever signs in with its address first (sso.ts).
+      // While disabled the tie stays, so the provider account keeps meaning
+      // this (refused) account and cannot become a new one under another address.
+      db.prepare('DELETE FROM user_identities WHERE user_id = ?').run(id)
       // Back to where the account was: usable if it ever had a password.
       db.prepare(
         "UPDATE users SET status = CASE WHEN password_hash = '' THEN 'invited' ELSE 'active' END WHERE id = ?"

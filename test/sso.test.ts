@@ -9,6 +9,7 @@ import {
   completeSso,
   identityOf,
   resolveSsoUser,
+  tieSsoIdentity,
   ssoConfigProblem,
   ssoDomains,
   ssoProviders,
@@ -295,6 +296,28 @@ describe('finding the account', () => {
     expect(resolveSsoUser(db, 'google', next, [])).toMatchObject({ id, status: 'active' })
     // The old provider account is the stranger now.
     expect(() => resolveSsoUser(db, 'google', anna, [])).toThrow(/another provider account/)
+  })
+
+  it('keeps the tie of a disabled account, so its owner gets no new account under another address', () => {
+    const id = invite('anna@firma.ch')
+    resolveSsoUser(db, 'google', anna, ['firma.ch'])
+    updateUser(db, id, { disabled: true })
+    const renamed = { ...anna, email: 'anna.new@firma.ch' }
+    expect(() => resolveSsoUser(db, 'google', renamed, ['firma.ch'])).toThrow(/may not sign in/)
+    expect(db.prepare('SELECT COUNT(*) AS n FROM users').get()).toEqual({ n: 2 })
+  })
+
+  it('ties an account with two-factor sign-in only after the code', () => {
+    const id = invite('anna@firma.ch')
+    db.prepare("UPDATE users SET status = 'active', totp_enabled = 1 WHERE id = ?").run(id)
+    const ties = () => db.prepare('SELECT COUNT(*) AS n FROM user_identities').get()
+
+    expect(resolveSsoUser(db, 'google', anna, [])).toMatchObject({ id, pendingTie: true })
+    expect(ties()).toEqual({ n: 0 })
+    tieSsoIdentity(db, id, 'google', anna.subject)
+    tieSsoIdentity(db, id, 'microsoft', 'ms-1') // a second one is not added
+    expect(ties()).toEqual({ n: 1 })
+    expect(resolveSsoUser(db, 'google', anna, [])).not.toHaveProperty('pendingTie')
   })
 
   it('lets people of an allowed domain join as members, in company mode only', () => {

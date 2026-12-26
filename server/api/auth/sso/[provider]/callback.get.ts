@@ -1,7 +1,8 @@
 // Public on purpose: the provider sends the browser back here. Only a browser
 // that started the attempt (the state in its session) gets any further.
 import { tryRecordAudit } from '~~/server/utils/audit'
-import { clientAddress } from '~~/server/utils/clientAddress'
+import { addressKey, clientAddress } from '~~/server/utils/clientAddress'
+import { loginRetryAfter, recordLoginFailure } from '~~/server/utils/loginThrottle'
 import { signIn } from '~~/server/utils/signIn'
 import {
   completeSso,
@@ -30,6 +31,10 @@ export default defineEventHandler(async (event) => {
     return sendRedirect(event, '/login?sso=failed')
   }
 
+  // Refused attempts count like wrong passwords: each one is an entry in History.
+  const client = addressKey(clientAddress(event) || 'unknown')
+  if (loginRetryAfter(client) > 0) return sendRedirect(event, '/login?sso=failed')
+
   const db = useDb()
   let email = ''
   try {
@@ -41,7 +46,13 @@ export default defineEventHandler(async (event) => {
       // second step. Nobody is signed in until the code is right.
       await setUserSession(event, {
         secure: {
-          ssoCode: { userId: user.id, exp: Date.now() + CODE_MINUTES * 60 * 1000 }
+          ssoCode: {
+            userId: user.id,
+            exp: Date.now() + CODE_MINUTES * 60 * 1000,
+            ...(user.pendingTie
+              ? { tie: { provider: provider.id, subject: identity.subject } }
+              : {})
+          }
         }
       })
       return sendRedirect(event, '/login?sso=code')
@@ -50,6 +61,7 @@ export default defineEventHandler(async (event) => {
     return sendRedirect(event, '/')
   } catch (err) {
     const reason = err instanceof SsoError ? err.reason : 'failed'
+    recordLoginFailure(client)
     console.warn(`[auth] sign-in with ${provider.id} refused: ${(err as Error).message}`)
     tryRecordAudit(db, {
       actor: 'not signed in',

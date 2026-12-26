@@ -4,6 +4,7 @@
 // vouches for.
 import { createHash, createPublicKey, randomBytes, verify, type JsonWebKeyInput } from 'node:crypto'
 import type { Database } from 'better-sqlite3'
+import { twoFactorEnabled } from './twoFactor'
 import { maySignIn, teamEnabled } from './users'
 import type { Role } from '../../shared/permissions'
 
@@ -330,7 +331,7 @@ export function resolveSsoUser(
   provider: SsoProviderId,
   identity: SsoIdentity,
   domains: string[] = ssoDomains()
-): SsoUser {
+): SsoUser & { pendingTie?: true } {
   return db.transaction(() => {
     let user = db
       .prepare(
@@ -338,6 +339,7 @@ export function resolveSsoUser(
            (SELECT user_id FROM user_identities WHERE provider = ? AND subject = ?)`
       )
       .get(provider, identity.subject) as SsoUser | undefined
+    let pendingTie = false
 
     if (!user) {
       const matches = db
@@ -362,15 +364,15 @@ export function resolveSsoUser(
       // One provider account per chohle account. An address can change
       // hands; whoever holds it later, at this provider or another, must not
       // get into an account that someone else already signs in to. An admin
-      // lifts the tie by disabling and enabling the account (updateUser).
+      // lifts the tie by disabling the account and enabling it again (updateUser).
       if (db.prepare('SELECT 1 FROM user_identities WHERE user_id = ?').get(user.id)) {
         throw new SsoError('failed', 'The account is tied to another provider account')
       }
-      db.prepare('INSERT INTO user_identities (user_id, provider, subject) VALUES (?, ?, ?)').run(
-        user.id,
-        provider,
-        identity.subject
-      )
+      // With two-factor sign-in the tie waits for the code (tieSsoIdentity):
+      // holding the address alone must not bind the account to a stranger's
+      // provider account.
+      if (twoFactorEnabled(db, user.id)) pendingTie = true
+      else tieSsoIdentity(db, user.id, provider, identity.subject)
     }
     if (user.status === 'invited') {
       // Signing in with the invited address is accepting the invitation. The
@@ -381,6 +383,19 @@ export function resolveSsoUser(
       user = { ...user, status: 'active' }
     }
     if (!maySignIn(user)) throw new SsoError('disabled', 'The account may not sign in')
-    return user
+    return pendingTie ? { ...user, pendingTie: true as const } : user
   })()
+}
+
+/** Ties a provider account to a chohle account that has none yet. */
+export function tieSsoIdentity(
+  db: Database,
+  userId: number,
+  provider: SsoProviderId,
+  subject: string
+): void {
+  db.prepare(
+    `INSERT INTO user_identities (user_id, provider, subject)
+     SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM user_identities WHERE user_id = ?)`
+  ).run(userId, provider, subject, userId)
 }

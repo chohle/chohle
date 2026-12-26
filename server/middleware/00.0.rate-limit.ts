@@ -1,7 +1,7 @@
 // Runs before everything else (the file name sorts ahead of 00.demo), so a
 // flood is turned away before a demo sandbox is created or a session unsealed.
 // Limits are per client address; see server/utils/rateLimit.ts for the rules.
-import { clientAddress } from '~~/server/utils/clientAddress'
+import { addressKey, clientAddress } from '~~/server/utils/clientAddress'
 import { rateLimiter, rateLimitRuleFor } from '~~/server/utils/rateLimit'
 
 export default defineEventHandler((event) => {
@@ -13,7 +13,7 @@ export default defineEventHandler((event) => {
   const client = clientAddress(event)
   if (!client) return
 
-  const verdict = rateLimiter.hit(client, rule)
+  const verdict = rateLimiter.hit(addressKey(client), rule)
   if (verdict.allowed) return
   setHeader(event, 'Retry-After', verdict.retryAfter)
   throw createError({ statusCode: 429, statusMessage: 'Too many requests' })
