@@ -168,6 +168,11 @@ their own account.
 
 - Passwords need at least 10 characters. An admin never sees or sets someone
   else's password.
+- A link from an admin works only while that admin is an active admin. It
+  also ends when the account changes its password, signs out everywhere or
+  switches on two-factor sign-in.
+- With two-factor sign-in on, a password link sets the password but does not
+  sign in: the login page asks for the code as usual.
 - Not available in demo mode.
 - An instance set up before this command existed keeps its admin account and
   password. `NUXT_ADMIN_USERNAME` and `NUXT_ADMIN_PASSWORD` in `.env` are no

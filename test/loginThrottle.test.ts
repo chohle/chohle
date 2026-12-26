@@ -37,6 +37,21 @@ describe('login throttle', () => {
     clearLoginFailures('a')
     expect(loginRetryAfter('a', 1000)).toBe(0)
   })
+
+  it('a success on one account does not clear the failures on another', () => {
+    for (let i = 0; i < 4; i++) {
+      recordLoginFailure('a', 1000)
+      recordLoginFailure('a|victim', 1000)
+    }
+    recordLoginFailure('a', 1000)
+    recordLoginFailure('a|own', 1000)
+    expect(loginRetryAfter('a', 1000)).toBeGreaterThan(0)
+
+    clearLoginFailures('a', 'a|own')
+    expect(loginRetryAfter('a', 1000)).toBe(0) // four left: under the limit again
+    recordLoginFailure('a', 1000)
+    expect(loginRetryAfter('a', 1000)).toBeGreaterThan(0)
+  })
 })
 
 describe('secret guard', () => {

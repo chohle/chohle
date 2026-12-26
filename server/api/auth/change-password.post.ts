@@ -30,6 +30,8 @@ export default defineEventHandler(async (event) => {
 
   const hash = await hashPassword(newPassword)
   db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, me.id)
+  // A password link that is still open would set the password again.
+  db.prepare('DELETE FROM user_invites WHERE user_id = ?').run(me.id)
   // Keep this browser signed in; every other session carries the old
   // fingerprint and is rejected from now on, so their rows go too.
   const keep = currentSessionId(event)

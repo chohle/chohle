@@ -92,6 +92,8 @@ export function confirmTwoFactor(db: Database, userId: number, code: string): st
       userId
     )
     db.prepare('DELETE FROM user_recovery_codes WHERE user_id = ?').run(userId)
+    // A password link issued before this would still let its holder in.
+    db.prepare('DELETE FROM user_invites WHERE user_id = ?').run(userId)
     const insert = db.prepare('INSERT INTO user_recovery_codes (user_id, code_hash) VALUES (?, ?)')
     for (const c of codes) insert.run(userId, hashCode(normalise(c)))
   })()

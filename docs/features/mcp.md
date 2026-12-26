@@ -70,6 +70,9 @@ it does not.
 - The endpoint accepts only a valid access token. The login session is not
   used, so a web page you visit cannot reach it through your browser.
 - Tokens are 256 bits of randomness and are stored hashed.
+- A token works only while the admin who created it is an active admin. It
+  stops when that account is disabled or made a member, and is deleted with
+  the account.
 - Requests are rate limited (120 a minute per client address).
 - Use it over HTTPS only; the token travels in a header.
 

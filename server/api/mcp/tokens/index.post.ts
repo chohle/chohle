@@ -3,7 +3,7 @@
 import { createApiToken } from '~~/server/utils/apiTokens'
 
 export default defineEventHandler(async (event) => {
-  await requireUserSession(event)
+  const me = await requireAdmin(event)
   const body = await readObjectBody<{ name?: unknown; scope?: unknown }>(event)
-  return createApiToken(useDb(), { name: body.name, scope: body.scope })
+  return createApiToken(useDb(), { name: body.name, scope: body.scope }, me.id)
 })

@@ -1,6 +1,8 @@
 // Public: accept an invitation by choosing a password. Uses the link up and
-// signs the user in.
+// signs the user in. An account with two-factor sign-in is not signed in here:
+// the link sets the password, the login page then asks for the code.
 import { signIn } from '~~/server/utils/signIn'
+import { twoFactorEnabled } from '~~/server/utils/twoFactor'
 import { acceptInvite, maySignIn, MIN_PASSWORD_LENGTH, userForInvite } from '~~/server/utils/users'
 
 export default defineEventHandler(async (event) => {
@@ -19,6 +21,7 @@ export default defineEventHandler(async (event) => {
   }
   const hash = await hashPassword(password)
   const user = acceptInvite(db, token, hash)
-  if (maySignIn(user)) await signIn(event, { ...user, password_hash: hash })
+  if (maySignIn(user) && !twoFactorEnabled(db, user.id))
+    await signIn(event, { ...user, password_hash: hash })
   return { ok: true }
 })

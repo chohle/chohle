@@ -79,20 +79,24 @@ function keepAnAdmin(db: Database, user: User): void {
   }
 }
 
-function newInvite(db: Database, userId: number): string {
+function newInvite(db: Database, userId: number, issuerId?: number): string {
   const token = randomBytes(32).toString('base64url')
   db.prepare('DELETE FROM user_invites WHERE user_id = ?').run(userId)
   db.prepare(
-    `INSERT INTO user_invites (user_id, token_hash, expires_at)
-     VALUES (?, ?, datetime('now', '+${INVITE_DAYS} days'))`
-  ).run(userId, hashToken(token))
+    `INSERT INTO user_invites (user_id, token_hash, expires_at, created_by)
+     VALUES (?, ?, datetime('now', '+${INVITE_DAYS} days'), ?)`
+  ).run(userId, hashToken(token), issuerId ?? null)
   return token
 }
 
-/** Create an invited user. The returned token goes into the invitation link. */
+/**
+ * Create an invited user. The returned token goes into the invitation link.
+ * `issuerId` is the admin who sends it: the link is good only while they are one.
+ */
 export function inviteUser(
   db: Database,
-  input: { name?: unknown; email?: unknown; role?: unknown }
+  input: { name?: unknown; email?: unknown; role?: unknown },
+  issuerId?: number
 ): { user: User; token: string } {
   if (!teamEnabled()) fail(409, 'Company mode is off (CHOHLE_TEAM)')
   if (typeof input.name !== 'string' || typeof input.email !== 'string') {
@@ -114,19 +118,27 @@ export function inviteUser(
       )
       .run(email, name, email, input.role)
     const id = Number(info.lastInsertRowid)
-    return { user: getUser(db, id)!, token: newInvite(db, id) }
+    return { user: getUser(db, id)!, token: newInvite(db, id, issuerId) }
   })()
 }
 
 /** A fresh link for a user: a new invitation, or a way back in after a lost password. */
-export function reinviteUser(db: Database, id: number): { user: User; token: string } {
+export function reinviteUser(
+  db: Database,
+  id: number,
+  issuerId?: number
+): { user: User; token: string } {
   const user = getUser(db, id)
   if (!user) fail(404, 'Not found')
   if (user.status === 'disabled') fail(409, 'This user is disabled')
-  return { user, token: newInvite(db, id) }
+  return { user, token: newInvite(db, id, issuerId) }
 }
 
-/** The user an invitation link belongs to, or undefined when it is unknown or expired. */
+/**
+ * The user an invitation link belongs to, or undefined when it is unknown or
+ * expired, or when the admin who issued it is no longer an active admin: they
+ * saw the link, and must not keep a way in through it.
+ */
 export function userForInvite(db: Database, token: string): User | undefined {
   if (!token || token.length > 200) return undefined
   return db
@@ -135,7 +147,10 @@ export function userForInvite(db: Database, token: string): User | undefined {
         .map((c) => `u.${c}`)
         .join(', ')}
        FROM user_invites i JOIN users u ON u.id = i.user_id
-       WHERE i.token_hash = ? AND i.expires_at > datetime('now') AND u.status != 'disabled'`
+       WHERE i.token_hash = ? AND i.expires_at > datetime('now') AND u.status != 'disabled'
+         AND (i.created_by IS NULL OR EXISTS (
+           SELECT 1 FROM users a
+           WHERE a.id = i.created_by AND a.role = 'admin' AND a.status = 'active'))`
     )
     .get(hashToken(token)) as User | undefined
 }

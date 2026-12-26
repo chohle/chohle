@@ -3,8 +3,8 @@ import { deliverInvite } from '~~/server/utils/inviteMail'
 import { inviteUser } from '~~/server/utils/users'
 
 export default defineEventHandler(async (event) => {
-  await requireAdmin(event)
+  const me = await requireAdmin(event)
   const body = await readObjectBody<{ name?: unknown; email?: unknown; role?: unknown }>(event)
-  const { user, token } = inviteUser(useDb(), body)
+  const { user, token } = inviteUser(useDb(), body, me.id)
   return deliverInvite(user, token, getRequestURL(event).origin)
 })

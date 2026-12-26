@@ -58,6 +58,24 @@ describe('api tokens', () => {
     expect(verifyApiToken(db, created.token)).toBeNull()
   })
 
+  it('works only while the admin who created it is an active admin', () => {
+    db.prepare(
+      "INSERT INTO users (id, username, password_hash, role, status) VALUES (7, 'a', 'h', 'admin', 'active')"
+    ).run()
+    const created = createApiToken(db, { name: 'Laptop', scope: 'write' }, 7)
+    expect(verifyApiToken(db, created.token)).not.toBeNull()
+
+    db.prepare("UPDATE users SET role = 'member' WHERE id = 7").run()
+    expect(verifyApiToken(db, created.token)).toBeNull()
+    db.prepare("UPDATE users SET role = 'admin', status = 'disabled' WHERE id = 7").run()
+    expect(verifyApiToken(db, created.token)).toBeNull()
+    db.prepare("UPDATE users SET status = 'active' WHERE id = 7").run()
+    expect(verifyApiToken(db, created.token)).not.toBeNull()
+
+    db.prepare('DELETE FROM users WHERE id = 7').run()
+    expect(listApiTokens(db)).toHaveLength(0)
+  })
+
   it('rejects a missing name and an unknown scope', () => {
     expect(() => createApiToken(db, { name: ' ', scope: 'read' })).toThrow()
     expect(() => createApiToken(db, { name: 'x', scope: 'admin' })).toThrow()
