@@ -180,7 +180,10 @@ onMounted(() => {
     toast.add({ title: t('settings.mailSync.connected'), color: 'success' })
     refreshMailboxes()
   } else if (status === 'error') {
-    const reason = String(route.query.reason ?? '')
+    // The text comes from the address bar, so anyone can write a link that
+    // sets it: short, and plain words only.
+    const given = String(route.query.reason ?? '')
+    const reason = /^[\p{L}\p{N} .,:;'()_-]{1,160}$/u.test(given) ? given : ''
     toast.add({
       title: t('settings.mailSync.connectFailed') + (reason ? `: ${reason}` : ''),
       color: 'error'

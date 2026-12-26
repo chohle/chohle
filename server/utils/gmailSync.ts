@@ -12,7 +12,7 @@ import type { Database } from 'better-sqlite3'
 import { decryptSecret, encryptSecret } from './secrets'
 import { externalFetch } from './externalFetch'
 import { capMailBody } from './mailBody'
-import type { SyncResult } from './mailbox'
+import { MAX_MAILS_PER_SYNC, nextSyncStart, type SyncResult } from './mailbox'
 import { loadHandledInboundIds, triageInbound } from './triage'
 
 // Distinct from the safe `MailboxRow` in server/utils/mailbox.ts on
@@ -143,20 +143,24 @@ async function ensureFreshToken(db: Database, mailbox: GmailSyncMailbox): Promis
 
 // Gmail's `q` supports `after:<unix-seconds>`. Returns message IDs
 // (Gmail's list endpoint doesn't return headers/body, that needs a
-// follow-up get per message). Caps at 200 messages per sync run.
+// follow-up get per message). The list comes newest first and cannot be
+// turned around, so all ids of the window are listed (cheap) and the caller
+// takes the oldest of them.
+const MAX_LISTED_IDS = 5000
+
 async function listInboxIdsSince(token: string, sinceUnix: number): Promise<string[]> {
   const q = encodeURIComponent(`in:inbox after:${sinceUnix}`)
   let url: string | undefined =
-    `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${q}&maxResults=50`
+    `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${q}&maxResults=500`
   const ids: string[] = []
-  while (url && ids.length < 200) {
+  while (url && ids.length < MAX_LISTED_IDS) {
     // externalFetch: $fetch on this dynamic URL trips TS2321 (see externalFetch.ts).
     const res: GmailListResponse = await externalFetch<GmailListResponse>(url, {
       headers: { Authorization: `Bearer ${token}` }
     })
     for (const m of res.messages ?? []) ids.push(m.id)
     if (!res.nextPageToken) break
-    url = `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${q}&maxResults=50&pageToken=${encodeURIComponent(res.nextPageToken)}`
+    url = `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${q}&maxResults=500&pageToken=${encodeURIComponent(res.nextPageToken)}`
   }
   return ids
 }
@@ -181,7 +185,12 @@ export async function syncGmailMailbox(
     : Date.now() - 7 * 24 * 60 * 60 * 1000
   const sinceUnix = Math.floor(sinceMs / 1000)
 
-  const ids = await listInboxIdsSince(token, sinceUnix)
+  // Oldest first, and no more than one run takes: the rest stays for the next
+  // run, which starts at the newest mail this one took.
+  const listed = await listInboxIdsSince(token, sinceUnix)
+  const ids = listed.slice(-MAX_MAILS_PER_SYNC).reverse()
+  const truncated = listed.length > ids.length
+  let newestMs = 0
 
   // Pre-load every Message-ID chohle has on file — outbound AND already-matched
   // inbound — so a reply can thread off any earlier message in the chain, not
@@ -209,6 +218,7 @@ export async function syncGmailMailbox(
   let triaged = 0
   for (const id of ids) {
     const msg = await getMessage(token, id)
+    newestMs = Math.max(newestMs, Number(msg.internalDate) || 0)
     const incomingMsgId =
       header(msg.payload?.headers, 'Message-Id') ?? header(msg.payload?.headers, 'Message-ID')
     const normalisedIncoming = incomingMsgId ? stripAngles(incomingMsgId) : null
@@ -275,7 +285,7 @@ export async function syncGmailMailbox(
   }
 
   db.prepare(`UPDATE mailboxes SET last_sync_at = ?, last_error = NULL WHERE id = ?`).run(
-    new Date().toISOString(),
+    nextSyncStart(truncated, newestMs),
     mailbox.id
   )
 

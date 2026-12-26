@@ -190,6 +190,53 @@ describe('syncImapMailbox', () => {
     expect(result.inserted).toBe(1)
   })
 
+  it('takes the oldest 200 new mails of a busy inbox and leaves out those already on file', async () => {
+    const { db } = makeDb()
+    const mailbox = makeMailbox(db)
+    const mail = (uid: number) => ({
+      uid,
+      messageId: `bulk-${uid}@spam.com`,
+      subject: 'Offer',
+      from: 'spam@spam.com',
+      body: 'x'
+    })
+    // 300 mails in the window; the first 50 were filed by an earlier run.
+    const uids = Array.from({ length: 300 }, (_, i) => i + 1)
+    const add = db.prepare(
+      "INSERT INTO inbound_triage (mailbox_id, message_id, subject, sent_at) VALUES (?, ?, 'Offer', datetime('now'))"
+    )
+    for (const uid of uids.slice(0, 50)) add.run(mailbox.id, `bulk-${uid}@spam.com`)
+
+    fakeClient.search.mockResolvedValueOnce(uids)
+    const asked: number[][] = []
+    fakeClient.fetch.mockImplementation((set: number[], what: { envelope?: boolean }) =>
+      (async function* () {
+        if (what.envelope) {
+          for (const uid of set) yield { uid, envelope: { messageId: `<bulk-${uid}@spam.com>` } }
+          return
+        }
+        asked.push(set)
+        for (const uid of set) {
+          yield {
+            uid,
+            source: Buffer.from(buildRfc5322(mail(uid)), 'utf8'),
+            internalDate: new Date(Date.parse('2026-05-31T08:00:00Z') + uid * 1000)
+          }
+        }
+      })()
+    )
+
+    const result = await syncImapMailbox(db, mailbox)
+    expect(asked[0]![0]).toBe(51)
+    expect(asked[0]).toHaveLength(200)
+    expect(result.triaged).toBe(200)
+
+    const { last_sync_at } = db
+      .prepare('SELECT last_sync_at FROM mailboxes WHERE id = ?')
+      .get(mailbox.id) as { last_sync_at: string }
+    expect(Date.parse(last_sync_at) - 5 * 60_000).toBe(Date.parse('2026-05-31T08:04:10Z'))
+  })
+
   it('triages (does not attach) a message whose anchors match no captured outbound id', async () => {
     const { db } = makeDb()
     const mailbox = makeMailbox(db)

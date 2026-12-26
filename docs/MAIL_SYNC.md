@@ -19,7 +19,7 @@ setup** (Azure app, Google Cloud project, IMAP credentials, etc.) see:
   the running chohle instance.
 
   ```env
-  CHOHLE_SECRET=please-replace-with-32-bytes-of-random
+  CHOHLE_SECRET=<the output of: openssl rand -hex 32>
   ```
 
   OAuth tokens and IMAP passwords are encrypted at rest (AES-256-GCM)
@@ -96,6 +96,11 @@ A row that matches neither key is left untouched and listed in the log;
 reconnect that mailbox or bank connection. Without
 `CHOHLE_SECRET_PREVIOUS`, changing `CHOHLE_SECRET` still invalidates
 every stored secret, exactly as before.
+
+Backups taken before the rotation still hold the credentials under the old
+key. If the old key leaked, rotating is not enough: delete those backups, and
+renew the credentials themselves (reconnect the mailboxes, change the IMAP
+passwords and the bank access).
 
 ## Troubleshooting
 

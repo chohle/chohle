@@ -301,6 +301,15 @@ async function main(argv) {
       if (!record(restored, 'cli.backup-restore', username)) {
         writeFileSync(`${where.database}.restored`, username)
       }
+      // The backup also holds the sign-ins of its day. Nobody is signed in
+      // to a database that was just put back.
+      if (
+        restored
+          .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'user_sessions'")
+          .get()
+      ) {
+        restored.prepare('DELETE FROM user_sessions').run()
+      }
     } catch (err) {
       // The restore is done; a missing history line must not read as a failure.
       console.warn(`The restore could not be noted in the history: ${err.message}`)
@@ -310,7 +319,9 @@ async function main(argv) {
     console.log(
       `Restored ${username}.` +
         (replaced ? ` The database it replaced is kept as ${replaced}.` : '') +
-        ' Start the app again.'
+        ' Start the app again.\n' +
+        'Accounts, roles, passwords and MCP tokens are those of the backup: an account removed' +
+        ' or a token revoked since then is back. Check Settings > Team and the MCP tokens.'
     )
     return
   }
