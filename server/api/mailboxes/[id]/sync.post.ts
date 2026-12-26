@@ -9,12 +9,15 @@ import {
 } from '~~/server/utils/outlookSync'
 import { syncGmailMailbox, listGmailMailboxes } from '~~/server/utils/gmailSync'
 import { syncImapMailbox, listImapMailboxes } from '~~/server/utils/imapSync'
+import { takeOverMailbox } from '~~/server/utils/mailbox'
 
 export default defineEventHandler(async (event) => {
   await requireUserSession(event)
   const id = requireIdParam(event)
 
   const db = useDb()
+  const me = requestUser(event)
+  if (me?.role === 'admin') takeOverMailbox(db, id, me)
   const provider = (
     db.prepare('SELECT provider FROM mailboxes WHERE id = ?').get(id) as
       { provider?: string } | undefined

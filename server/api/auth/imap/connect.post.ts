@@ -94,14 +94,18 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  const id = insertImapMailbox(useDb(), {
-    label,
-    emailAddress,
-    host,
-    port,
-    user,
-    password
-  })
+  const id = insertImapMailbox(
+    useDb(),
+    {
+      label,
+      emailAddress,
+      host,
+      port,
+      user,
+      password
+    },
+    requestUser(event)
+  )
 
   return { ok: true, id }
 })

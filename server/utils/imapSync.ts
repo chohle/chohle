@@ -14,8 +14,8 @@ import { simpleParser, type ParsedMail } from 'mailparser'
 import { decryptSecret } from './secrets'
 import { resolveConnectableHost } from './hostGuard'
 import { MAX_MAIL_SOURCE_BYTES, capMailBody } from './mailBody'
-import { MAX_MAILS_PER_SYNC, nextSyncStart, type SyncResult } from './mailbox'
-import { loadHandledInboundIds, triageInbound } from './triage'
+import { MAILBOX_IN_USE, MAX_MAILS_PER_SYNC, nextSyncStart, type SyncResult } from './mailbox'
+import { knownCorrespondent, loadHandledInboundIds, triageInbound } from './triage'
 
 interface ImapSyncMailbox {
   id: number
@@ -203,11 +203,17 @@ export async function syncImapMailbox(db: Database, mailbox: ImapSyncMailbox): P
           const dateMs = (parsed.date ?? msg.internalDate ?? new Date()).valueOf()
           const sentAt = new Date(dateMs).toISOString().replace('T', ' ').slice(0, 19)
 
+          // A reference to a known mail is something any sender can write. Only a
+          // sender the project already writes with is filed without a person looking.
+          const thread = projectId
+          if (projectId && !knownCorrespondent(db, projectId, from)) projectId = undefined
+
           // No header thread match → park it in triage with a suggestion
           // instead of dropping it. Never auto-attached to a project.
           if (!projectId) {
             if (
               triageInbound(db, {
+                suggestProjectId: thread ?? null,
                 mailboxId: mailbox.id,
                 messageId: incomingId,
                 inReplyTo: anchors[0] ?? null,
@@ -263,7 +269,7 @@ export function listImapMailboxes(db: Database): ImapSyncMailbox[] {
     .prepare(
       `SELECT id, provider, email_address, imap_host, imap_port, imap_user,
             imap_password_enc, last_sync_at
-     FROM mailboxes WHERE provider = 'imap'`
+     FROM mailboxes WHERE provider = 'imap' AND ${MAILBOX_IN_USE}`
     )
     .all() as ImapSyncMailbox[]
 }

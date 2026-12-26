@@ -152,9 +152,15 @@ async function copy(text: string) {
         <UiSectionLabel>{{ $t('team.linkFor', { name: lastInvite.user.name }) }}</UiSectionLabel>
         <UiCard>
           <p class="settings-team__hint">
-            {{ lastInvite.mailed ? $t('team.linkMailed') : $t('team.linkNotMailed') }}
+            {{
+              !lastInvite.link
+                ? $t('team.linkMailedOnly')
+                : lastInvite.mailed
+                  ? $t('team.linkMailed')
+                  : $t('team.linkNotMailed')
+            }}
           </p>
-          <div class="settings-team__line">
+          <div v-if="lastInvite.link" class="settings-team__line">
             <code class="mono settings-team__code">{{ lastInvite.link }}</code>
             <button class="ed-btn" type="button" @click="copy(lastInvite.link)">
               <UIcon name="i-lucide-copy" class="size-3.5" /> {{ $t('team.copy') }}

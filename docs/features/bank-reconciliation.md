@@ -143,6 +143,9 @@ still catches up. **Sync now** on the banking page forces an immediate pull.
 - **`folder` (works today).** Scans a watched directory for `*.xml` (e.g.
   your bank drops `camt.053` onto an SFTP share mounted there), imports each,
   and moves it to `processed/`. A real auto-ingest with no bank protocol.
+  Only ordinary files up to 20 MB are read. Whoever runs the server can set
+  `CHOHLE_BANK_DIR`; the folder of a connection must then be that folder or
+  one below it.
 - **`ebics` (onboarding built; download pending a contract).** See below.
 
 > **Ops note:** auto-sync writes to SQLite from a background job. The DB must

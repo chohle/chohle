@@ -39,6 +39,12 @@ export default defineEventHandler(async (event) => {
   if (provider === 'folder') {
     const dir = String(cfg.dir ?? '').trim()
     if (!dir) throw createError({ statusCode: 400, statusMessage: 'A folder path is required' })
+    if (!bankFolderAllowed(dir)) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: 'This folder is outside the bank folder of this server'
+      })
+    }
     config = { dir }
     // Ready to sync immediately.
     status = 'active'

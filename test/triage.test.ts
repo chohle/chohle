@@ -5,6 +5,7 @@ describe('extractEmail', () => {
   it('reads the address out of a From header', () => {
     expect(extractEmail('Thomas <thomas@acme.ch>')).toBe('thomas@acme.ch')
     expect(extractEmail(' thomas@acme.ch ')).toBe('thomas@acme.ch')
+    expect(extractEmail('thomas@acme.ch (Thomas Muster)')).toBe('thomas@acme.ch')
     expect(extractEmail('<<thomas@acme.ch>')).toBe('thomas@acme.ch')
   })
 

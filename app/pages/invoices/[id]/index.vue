@@ -104,6 +104,8 @@ const items = ref<EditRow[]>(
 const articleItems = computed(() => articles.value.map((a) => ({ label: a.name, value: a.id })))
 
 const canWrite = useCanWrite()
+// Whether an invoice is paid is the money side: the admin's, not a member's.
+const mayMarkPaid = useUserSession().user.value?.role !== 'member'
 const stepLabels = computed(() => [t('status.draft'), t('invoices.send'), t('status.paid')])
 const step = ref(inv.status === 'draft' ? inv.step : 2)
 watch(step, (v) => {
@@ -208,7 +210,8 @@ async function removeInvoice() {
   await navigateTo(`/customers/${customerId}`)
 }
 async function previewPdf() {
-  if (canWrite.value) await save()
+  // A paid invoice is not a member's to save; the PDF opens as it is stored.
+  if (canWrite.value && (mayMarkPaid || header.status !== 'paid')) await save()
   await navigateTo(`/invoices/${id}/print`)
 }
 async function continueToSend() {
@@ -316,7 +319,12 @@ const sendPreview = ref(false)
         </NuxtLink>
       </template>
       <template #actions>
-        <button data-write class="ed-btn-ghost" @click="confirmDelete = true">
+        <button
+          v-if="header.status !== 'paid' || mayMarkPaid"
+          data-write
+          class="ed-btn-ghost"
+          @click="confirmDelete = true"
+        >
           <UIcon name="i-lucide-trash-2" class="size-3.5" /> {{ $t('common.delete') }}
         </button>
       </template>
@@ -576,14 +584,20 @@ const sendPreview = ref(false)
             </button>
             <button
               data-write
-              v-if="header.status !== 'paid'"
+              v-if="header.status !== 'paid' && mayMarkPaid"
               class="ed-btn-primary"
               :disabled="saving"
               @click="setStatus('paid')"
             >
               <UIcon name="i-lucide-circle-check" class="size-3.5" /> {{ $t('invoices.markPaid') }}
             </button>
-            <button data-write v-else class="ed-btn" :disabled="saving" @click="setStatus('sent')">
+            <button
+              data-write
+              v-else-if="mayMarkPaid"
+              class="ed-btn"
+              :disabled="saving"
+              @click="setStatus('sent')"
+            >
               {{ $t('invoices.markUnpaid') }}
             </button>
           </div>

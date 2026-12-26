@@ -1,9 +1,9 @@
-// Assign a triage item to a project. Moves the message — and the rest of its
-// conversation (same sender + normalized subject still pending) — into
-// project_emails, then tombstones the triage rows as 'assigned'. Once in
-// project_emails their Message-IDs become thread anchors, so future replies
-// match automatically. This is the only path that files triaged mail, and it
-// is always an explicit, human-confirmed action.
+// Assign a triage item to a project. Moves that one message into
+// project_emails, then tombstones the triage row as 'assigned'. Other pending
+// mail with the same sender and subject stays where it is: the From header is
+// whatever the sender wrote, so each message is filed by a person who saw it.
+// The stored text goes with the tombstone; the row only has to keep the
+// Message-ID, so that the next sync does not bring the message back.
 
 interface Body {
   project_id?: number
@@ -47,31 +47,20 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  // Group the whole back-and-forth from this sender. Only group when we have a
-  // real sender to key on — otherwise assign just the chosen message so a pile
-  // of unrelated unknown-sender mail isn't swept in together.
-  let thread: TriageRow[] = [row]
-  if (row.from_address) {
-    const base = stripReplyPrefix(row.subject)
-    const siblings = db
-      .prepare(`SELECT ${cols} FROM inbound_triage WHERE status = 'pending' AND from_address = ?`)
-      .all(row.from_address) as TriageRow[]
-    thread = siblings.filter((s) => stripReplyPrefix(s.subject) === base)
-    if (!thread.some((s) => s.id === row.id)) thread.push(row)
-  }
-
   const insert = db.prepare(
     `INSERT OR IGNORE INTO project_emails (project_id, direction, from_address, to_address,
                                  subject, body_html, body_text, sent_at, message_id)
      VALUES (?, 'inbound', ?, ?, ?, ?, ?, ?, ?)`
   )
-  const markAssigned = db.prepare(`UPDATE inbound_triage SET status = 'assigned' WHERE id = ?`)
+  const markAssigned = db.prepare(
+    `UPDATE inbound_triage SET status = 'assigned', body_html = '', body_text = '' WHERE id = ?`
+  )
 
   const assign = db.transaction((items: TriageRow[]) => {
     let moved = 0
     for (const it of items) {
       const sentAt = it.sent_at ?? new Date().toISOString().replace('T', ' ').slice(0, 19)
-      insert.run(
+      const copied = insert.run(
         projectId,
         it.from_address,
         it.to_address,
@@ -80,13 +69,21 @@ export default defineEventHandler(async (event) => {
         it.body_text,
         sentAt,
         it.message_id
-      )
+      ).changes
+      // Its Message-ID is already on a mail of some project (a sender can
+      // reuse one). Nothing was copied, so the text here is the only copy.
+      if (copied === 0) {
+        throw createError({
+          statusCode: 409,
+          statusMessage: 'A mail with this Message-ID is already filed. Dismiss this one instead.'
+        })
+      }
       markAssigned.run(it.id)
       moved += 1
     }
     return moved
   })
 
-  const moved = assign(thread)
+  const moved = assign([row])
   return { project_id: projectId, moved }
 })

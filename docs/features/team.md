@@ -106,6 +106,7 @@ and download the tax export, and cannot change anything.
 |                       | Write, change, send by email, attach documents            |   ✓   |   ✓    |            |
 | **Invoices**          | See, PDF with QR-bill                                     |   ✓   |   ✓    |     ✓      |
 |                       | Write, change, send by email                              |   ✓   |   ✓    |            |
+|                       | Mark paid or unpaid, change or delete a paid invoice      |   ✓   |        |            |
 |                       | Send payment reminders                                    |   ✓   |        |            |
 | **Letters**           | See, PDF                                                  |   ✓   |   ✓    |     ✓      |
 |                       | Write, finish, delete drafts, save templates              |   ✓   |   ✓    |            |
@@ -167,7 +168,9 @@ their own account.
 ## Good to know
 
 - Passwords need at least 10 characters. An admin never sees or sets someone
-  else's password.
+  else's password. The link for an account that is already in use goes to that
+  person's email address only; the admin gets to see it only when the mail
+  could not be sent, and the History then says so.
 - A link from an admin works only while that admin is an active admin. It
   also ends when the account changes its password, signs out everywhere or
   switches on two-factor sign-in.

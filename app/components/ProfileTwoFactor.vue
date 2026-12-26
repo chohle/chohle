@@ -7,6 +7,7 @@ interface State {
   required: boolean
   recoveryCodesLeft: number
   available: boolean
+  hasPassword: boolean
 }
 
 const { t } = useI18n()
@@ -18,7 +19,13 @@ const {
   refresh,
   error: loadError
 } = await useFetch<State>('/api/auth/2fa', {
-  default: () => ({ enabled: false, required: false, recoveryCodesLeft: 0, available: true })
+  default: () => ({
+    enabled: false,
+    required: false,
+    recoveryCodesLeft: 0,
+    available: true,
+    hasPassword: true
+  })
 })
 
 const setup = ref<{ secret: string; qr: string } | null>(null)
@@ -38,8 +45,10 @@ async function start() {
   busy.value = true
   try {
     setup.value = await $fetch<{ secret: string; qr: string }>('/api/auth/2fa/setup', {
-      method: 'POST'
+      method: 'POST',
+      body: { password: password.value }
     })
+    password.value = ''
     code.value = ''
   } catch (err) {
     failed(err)
@@ -171,9 +180,18 @@ async function copyCodes() {
       <p v-if="!state.available" class="profile-two-factor__text">
         {{ $t('twoFactor.unavailable') }}
       </p>
-      <button v-else class="ed-btn-primary" type="button" :disabled="busy" @click="start">
-        <UIcon name="i-lucide-shield" class="size-3.5" /> {{ $t('twoFactor.start') }}
-      </button>
+      <form v-else class="profile-two-factor__row" @submit.prevent="start">
+        <UFormField v-if="state.hasPassword" :label="$t('twoFactor.passwordToStart')">
+          <UInput v-model="password" type="password" autocomplete="current-password" class="w-64" />
+        </UFormField>
+        <button
+          class="ed-btn-primary"
+          type="submit"
+          :disabled="busy || (state.hasPassword && !password)"
+        >
+          <UIcon name="i-lucide-shield" class="size-3.5" /> {{ $t('twoFactor.start') }}
+        </button>
+      </form>
     </UiCard>
   </div>
 </template>

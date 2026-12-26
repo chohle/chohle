@@ -88,15 +88,19 @@ export default defineEventHandler(async (event) => {
   // We do wrap it so an SQLite or encryption failure surfaces as a clear
   // error redirect instead of a generic 500 leaking back to the user.
   try {
-    insertOutlookMailbox(useDb(), {
-      label,
-      emailAddress,
-      accessToken: tokenRes.access_token,
-      refreshToken: tokenRes.refresh_token,
-      expiresInSeconds: tokenRes.expires_in,
-      clientId: pending.clientId,
-      tenantId: pending.tenantId
-    })
+    insertOutlookMailbox(
+      useDb(),
+      {
+        label,
+        emailAddress,
+        accessToken: tokenRes.access_token,
+        refreshToken: tokenRes.refresh_token,
+        expiresInSeconds: tokenRes.expires_in,
+        clientId: pending.clientId,
+        tenantId: pending.tenantId
+      },
+      requestUser(event)
+    )
   } catch (err) {
     const msg = (err as { message?: string }).message ?? 'insert failed'
     console.error('[outlook-oauth] insert mailbox failed:', msg)

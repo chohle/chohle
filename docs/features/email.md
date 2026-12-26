@@ -30,7 +30,11 @@ sent.
   `message_id`.
 - On sync each inbound message's `In-Reply-To` / `References` headers
   are matched against those stored Message-IDs. A hit files the
-  message under that project (direction `inbound`); a freshly inserted
+  message under that project (direction `inbound`) when the sender
+  already belongs to its correspondence: the customer's address, an
+  address a mail of the project went to, or one an earlier filed mail
+  came from. A hit from any other sender goes to triage with that
+  project suggested. A freshly inserted
   inbound message also becomes an anchor, so later replies in the same
   batch thread too.
 - The unique partial index on `project_emails.message_id` (migration
@@ -61,12 +65,12 @@ suggestion:
 Each card on `/triage` shows the sender, subject, a 180-char snippet,
 and the suggestion chip. Three actions:
 
-- **Assign to suggested** (`POST /api/triage/{id}/assign`): files the
-  message into `project_emails`. It also sweeps in the rest of that
-  back-and-forth: other `pending` rows with the same sender and same
-  normalized subject move together. The moved triage rows are
-  tombstoned `status = 'assigned'`; their Message-IDs then act as
-  thread anchors so future replies match automatically.
+- **Assign to suggested** (`POST /api/triage/{id}/assign`): files that
+  one message into `project_emails`. Other pending mail with the same
+  sender and subject stays in the queue, since a sender name is easy to
+  forge. The triage row is tombstoned `status = 'assigned'`; the
+  Message-ID then acts as a thread anchor so future replies match
+  automatically.
 - **Choose project…**: lazy-loads the suggested customer's projects
   and hands off to the shared `ProjectPicker` (which can also create a
   new project), then assigns to the chosen one. Shown only when a
@@ -74,6 +78,10 @@ and the suggestion chip. Three actions:
 - **Dismiss** (`POST /api/triage/{id}/dismiss`): marks the row
   `status = 'dismissed'`. The tombstone is kept so the next sync
   doesn't re-triage the same Message-ID.
+
+A tombstone keeps no text. Handled rows are deleted after 90 days, mail
+that nobody handled after a year. Images uploaded into a mail that no
+stored text uses any more are deleted after 30 days.
 
 Both actions refresh the list and the sidebar badge.
 

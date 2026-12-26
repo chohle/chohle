@@ -12,8 +12,8 @@ import type { Database } from 'better-sqlite3'
 import { decryptSecret, encryptSecret } from './secrets'
 import { externalFetch } from './externalFetch'
 import { capMailBody } from './mailBody'
-import { MAX_MAILS_PER_SYNC, nextSyncStart, type SyncResult } from './mailbox'
-import { loadHandledInboundIds, triageInbound } from './triage'
+import { MAILBOX_IN_USE, MAX_MAILS_PER_SYNC, nextSyncStart, type SyncResult } from './mailbox'
+import { knownCorrespondent, loadHandledInboundIds, triageInbound } from './triage'
 
 // Distinct from the safe `MailboxRow` in server/utils/mailbox.ts on
 // purpose; this one carries the encrypted token columns + Google client
@@ -247,11 +247,17 @@ export async function syncGmailMailbox(
     const dateMs = msg.internalDate ? Number(msg.internalDate) : Date.now()
     const sentAt = new Date(dateMs).toISOString().replace('T', ' ').slice(0, 19)
 
+    // A reference to a known mail is something any sender can write. Only a
+    // sender the project already writes with is filed without a person looking.
+    const thread = projectId
+    if (projectId && !knownCorrespondent(db, projectId, from)) projectId = undefined
+
     // No header thread match → park it in triage with a suggestion instead of
-    // dropping it. Never auto-attached to a project.
+    // dropping it.
     if (!projectId) {
       if (
         triageInbound(db, {
+          suggestProjectId: thread ?? null,
           mailboxId: mailbox.id,
           messageId: normalisedIncoming,
           inReplyTo: anchors[0] ?? null,
@@ -297,7 +303,7 @@ export function listGmailMailboxes(db: Database): GmailSyncMailbox[] {
     .prepare(
       `SELECT id, provider, email_address, access_token_enc, refresh_token_enc,
             token_expires_at, provider_client_id, provider_client_secret_enc, last_sync_at
-     FROM mailboxes WHERE provider = 'gmail'`
+     FROM mailboxes WHERE provider = 'gmail' AND ${MAILBOX_IN_USE}`
     )
     .all() as GmailSyncMailbox[]
 }

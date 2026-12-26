@@ -1208,6 +1208,16 @@ const migrations: Migration[] = [
       UPDATE assistant_conversations SET user_id = (SELECT MIN(id) FROM users WHERE role = 'admin')
         WHERE (SELECT COUNT(*) FROM users WHERE role = 'admin') = 1;
     `
+  },
+  {
+    name: '0065_mailbox_owner',
+    // Who connected a mailbox. No foreign key on purpose: the fact has to
+    // outlive the account, or a mailbox of someone removed would look like one
+    // from before this column and go on being read.
+    up: `
+      ALTER TABLE mailboxes ADD COLUMN created_by INTEGER;
+      ALTER TABLE mailboxes ADD COLUMN created_by_name TEXT NOT NULL DEFAULT '';
+    `
   }
 ]
 

@@ -294,6 +294,23 @@ try {
     })
     check(res.status() === 403, `member may not ${method} a shared letter template`)
   }
+  {
+    const rows = await (await member.context.request.get(`${url}/api/invoices`)).json()
+    const paid = rows.find((r) => r.status === 'paid')
+    const open = rows.find((r) => r.status !== 'paid')
+    const body = (status) => ({
+      data: { status, issueDate: '2026-01-01', dueDate: '2026-01-31', items: [] },
+      headers: { origin: url }
+    })
+    const mark = await member.context.request.put(`${url}/api/invoices/${open.id}`, body('paid'))
+    check(mark.status() === 403, 'member may not mark an invoice paid')
+    const reopen = await member.context.request.put(`${url}/api/invoices/${paid.id}`, body('sent'))
+    check(reopen.status() === 403, 'member may not reopen a paid invoice')
+    const remove = await member.context.request.delete(`${url}/api/invoices/${paid.id}`, {
+      headers: { origin: url }
+    })
+    check(remove.status() === 403, 'member may not delete a paid invoice')
+  }
   await member.open('/customers')
   check(
     (await member.page.locator('[data-write]:visible').count()) > 0,
