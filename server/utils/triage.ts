@@ -19,6 +19,8 @@ export interface TriageInput {
   bodyHtml: string
   bodyText: string
   sentAt: string
+  /** The project its references point at, when the sender is not known there. */
+  suggestProjectId?: number | null
 }
 
 // Pull the bare address out of a "Display Name <a@b.com>" (or already-bare)
@@ -72,11 +74,57 @@ function suggestProject(
   return { customerId: customer.id, projectId: project?.id ?? null }
 }
 
+/**
+ * True when the sender already belongs to the project's correspondence: the
+ * customer's address, an address a mail of the project was sent to, or one an
+ * earlier filed mail came from.
+ */
+export function knownCorrespondent(
+  db: Database,
+  projectId: number,
+  fromAddress: string | null
+): boolean {
+  const email = extractEmail(fromAddress)?.toLowerCase()
+  if (!email) return false
+  const customer = db
+    .prepare(
+      `SELECT c.email FROM projects p JOIN customers c ON c.id = p.customer_id WHERE p.id = ?`
+    )
+    .get(projectId) as { email: string | null } | undefined
+  if (customer?.email?.trim().toLowerCase() === email) return true
+  const rows = db
+    .prepare(
+      `SELECT direction, from_address, to_address FROM project_emails
+       WHERE project_id = ? AND (instr(lower(coalesce(to_address, '')), ?) > 0
+                                 OR instr(lower(coalesce(from_address, '')), ?) > 0)`
+    )
+    .all(projectId, email, email) as Array<{
+    direction: string
+    from_address: string | null
+    to_address: string | null
+  }>
+  // The address as a whole, not as part of a longer one (a@x.ch in aa@x.ch).
+  const among = (list: string | null) =>
+    (list ?? '').split(/[,;]/).some((part) => extractEmail(part)?.toLowerCase() === email)
+  return rows.some((r) =>
+    r.direction === 'outbound' ? among(r.to_address) : among(r.from_address)
+  )
+}
+
 // Park an unmatched inbound message in the triage queue with its suggestion.
 // OR IGNORE on the unique message_id index makes this idempotent across
 // overlapping runs. Returns 'duplicate' when the row already existed.
 export function triageInbound(db: Database, input: TriageInput): 'triaged' | 'duplicate' {
-  const { customerId, projectId } = suggestProject(db, input.fromAddress)
+  let { customerId, projectId } = suggestProject(db, input.fromAddress)
+  if (input.suggestProjectId) {
+    const row = db
+      .prepare('SELECT customer_id FROM projects WHERE id = ?')
+      .get(input.suggestProjectId) as { customer_id: number | null } | undefined
+    if (row) {
+      projectId = input.suggestProjectId
+      customerId = row.customer_id
+    }
+  }
   const info = db
     .prepare(
       `INSERT OR IGNORE INTO inbound_triage

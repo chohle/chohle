@@ -96,15 +96,19 @@ export default defineEventHandler(async (event) => {
   // We do wrap it so an SQLite or encryption failure surfaces as a clear
   // error redirect instead of a generic 500 leaking back to the user.
   try {
-    insertGmailMailbox(useDb(), {
-      label,
-      emailAddress,
-      accessToken: tokenRes.access_token,
-      refreshToken: tokenRes.refresh_token,
-      expiresInSeconds: tokenRes.expires_in,
-      clientId: pending.clientId,
-      clientSecret: pending.clientSecret
-    })
+    insertGmailMailbox(
+      useDb(),
+      {
+        label,
+        emailAddress,
+        accessToken: tokenRes.access_token,
+        refreshToken: tokenRes.refresh_token,
+        expiresInSeconds: tokenRes.expires_in,
+        clientId: pending.clientId,
+        clientSecret: pending.clientSecret
+      },
+      requestUser(event)
+    )
   } catch (err) {
     const msg = (err as { message?: string }).message ?? 'insert failed'
     console.error('[gmail-oauth] insert mailbox failed:', msg)

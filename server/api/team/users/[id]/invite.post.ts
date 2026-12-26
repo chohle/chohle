@@ -5,5 +5,15 @@ import { reinviteUser } from '~~/server/utils/users'
 export default defineEventHandler(async (event) => {
   const me = await requireAdmin(event)
   const { user, token } = reinviteUser(useDb(), requireIdParam(event), me.id)
-  return deliverInvite(user, token, getRequestURL(event).origin)
+  const { shown, ...result } = await deliverInvite(user, token, getRequestURL(event).origin)
+  if (shown && user.status === 'active') {
+    // The admin now holds a link that sets this person's password.
+    tryRecordAudit(useDb(), {
+      userId: me.id,
+      actor: me.username,
+      action: 'team.password-link-shown',
+      target: user.username
+    })
+  }
+  return result
 })

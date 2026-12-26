@@ -4,22 +4,23 @@
 // success, the folder provider, and that runBankSync only touches active
 // connections.
 
-import { mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { runMigrations } from '../server/utils/migrate'
 import { encryptSecret } from '../server/utils/secrets'
 import { buildReference } from '../server/utils/qrReference'
 import {
-  type BankConnectionRow,
-  type BankProvider,
-  type FetchedStatement,
+  bankFolderAllowed,
   folderProvider,
   runBankSync,
   sanitizeConfig,
-  syncConnection
+  syncConnection,
+  type BankConnectionRow,
+  type BankProvider,
+  type FetchedStatement
 } from '../server/utils/bankSync'
 
 const IBAN = 'CH4431999123000889012'
@@ -230,6 +231,47 @@ describe('folderProvider', () => {
     await folderProvider.ack!({ dir }, statements[0]!.ref)
     expect(readdirSync(dir).sort()).toEqual(['b.xml', 'note.txt', 'processed'])
     expect(readdirSync(join(dir, 'processed'))).toEqual(['a.xml'])
+  })
+
+  describe('with CHOHLE_BANK_DIR set', () => {
+    afterEach(() => {
+      delete process.env.CHOHLE_BANK_DIR
+    })
+
+    it('reads a folder below it and refuses one outside, also through a link', async () => {
+      const base = mkdtempSync(join(tmpdir(), 'chohle-bank-base-'))
+      const outside = mkdtempSync(join(tmpdir(), 'chohle-bank-out-'))
+      mkdirSync(join(base, 'ubs'))
+      writeFileSync(join(base, 'ubs', 'a.xml'), camtXml([{ amount: '1.00', acctSvcrRef: 'A' }]))
+      writeFileSync(join(outside, 'x.xml'), camtXml([{ amount: '1.00', acctSvcrRef: 'X' }]))
+      symlinkSync(outside, join(base, 'link'))
+      process.env.CHOHLE_BANK_DIR = base
+
+      expect(bankFolderAllowed(join(base, 'ubs'))).toBe(true)
+      expect(bankFolderAllowed(outside)).toBe(false)
+      expect(bankFolderAllowed(`${base}-other`)).toBe(false)
+      expect(bankFolderAllowed(join(base, '..', 'etc'))).toBe(false)
+
+      const ok = await folderProvider.fetchStatements({ dir: join(base, 'ubs') }, null)
+      expect(ok.map((s) => s.filename)).toEqual(['a.xml'])
+      await expect(folderProvider.fetchStatements({ dir: outside }, null)).rejects.toThrow(
+        /outside the bank folder/
+      )
+      await expect(
+        folderProvider.fetchStatements({ dir: join(base, 'link') }, null)
+      ).rejects.toThrow(/outside the bank folder/)
+    })
+  })
+
+  it('reads ordinary files only, not a link to a file elsewhere', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'chohle-bank-'))
+    const elsewhere = mkdtempSync(join(tmpdir(), 'chohle-bank-else-'))
+    writeFileSync(join(elsewhere, 'secret.xml'), 'not a statement')
+    symlinkSync(join(elsewhere, 'secret.xml'), join(dir, 'linked.xml'))
+    writeFileSync(join(dir, 'a.xml'), camtXml([{ amount: '20.00', acctSvcrRef: 'A' }]))
+
+    const statements = await folderProvider.fetchStatements({ dir }, null)
+    expect(statements.map((s) => s.filename)).toEqual(['a.xml'])
   })
 
   it('throws a clear error when the folder is missing', async () => {

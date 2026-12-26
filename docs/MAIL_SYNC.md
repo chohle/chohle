@@ -57,9 +57,14 @@ project thread when its email headers match a message chohle sent.
 3. The sync worker (one per provider) pulls new messages from your
    inbox. For each one it extracts the anchor ids from those two
    headers.
-4. If any anchor matches a Message-ID chohle stored on an outbound
-   row, the worker inserts the message as an **inbound** row on the
-   same project. Otherwise the message is ignored.
+4. If any anchor matches a Message-ID chohle stored for a project,
+   **and** the sender already belongs to that project's correspondence
+   (the customer's address, an address a mail of the project went to, or
+   one an earlier filed mail came from), the worker inserts the message
+   as an **inbound** row on the same project.
+5. Everything else goes to **Unassigned mail**. A reply from an unknown
+   address is listed there with the project suggested, because anyone
+   can write a reference to a known mail into their own.
 
 The match is deterministic: no false positives, no whole inbox slurp.
 A reply that strips the headers (rare, but some forwarding setups
@@ -77,6 +82,17 @@ on the running instance. The first run fires roughly thirty seconds
 after boot so the rest of the app has time to come up.
 
 You can always force a sync from the Settings list with **Sync now**.
+
+A run takes up to 200 mails, the oldest first; the next run goes on from
+there.
+
+## Who a mailbox belongs to
+
+chohle notes which admin connected a mailbox. When that person is removed,
+disabled or no longer an admin, the mailbox is not read any more and the
+list says so: they may still control the mailbox itself. Another admin
+keeps it with **Sync now**, or removes it. Mailboxes connected before
+this was recorded go on as before.
 
 ## Rotating CHOHLE_SECRET
 

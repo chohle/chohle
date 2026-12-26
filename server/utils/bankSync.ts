@@ -12,8 +12,8 @@
 // Explicit imports (not Nitro auto-imports) so this is unit-testable under
 // vitest — see test/bankSync.test.ts.
 
-import { basename, join } from 'node:path'
-import { mkdir, readFile, readdir, rename } from 'node:fs/promises'
+import { basename, join, resolve, sep } from 'node:path'
+import { lstat, mkdir, readFile, readdir, realpath, rename } from 'node:fs/promises'
 import type { Database } from 'better-sqlite3'
 import { decryptSecret } from './secrets'
 import { parseCamt053 } from './camt'
@@ -81,10 +81,45 @@ function parseConfig(stored: string | null): Record<string, unknown> {
 // the next run doesn't re-list it. (Re-import would be harmless anyway — the
 // dedupe_hash index ignores duplicate transactions — but moving keeps the
 // import history clean.)
+// A statement of one account and one day is a few hundred kilobytes.
+const MAX_STATEMENT_BYTES = 20 * 1024 * 1024
+
+/**
+ * True when the folder may be used. With CHOHLE_BANK_DIR set (by whoever runs
+ * the server), only that folder and what lies below it; without it any folder,
+ * as before, for the owner who runs their own server.
+ */
+export function bankFolderAllowed(dir: string): boolean {
+  const base = (process.env.CHOHLE_BANK_DIR || '').trim()
+  if (!base) return true
+  return inside(resolve(base), resolve(dir))
+}
+
+function inside(root: string, path: string): boolean {
+  return path === root || path.startsWith(root + sep)
+}
+
+// The folder as it really is on disk, so a link inside the allowed folder
+// cannot lead out of it.
+async function bankFolder(config: Record<string, unknown>): Promise<string> {
+  const given = String(config.dir ?? '').trim()
+  if (!given) throw new BankProviderError('No folder configured')
+  let dir: string
+  try {
+    dir = await realpath(given)
+  } catch (err) {
+    throw new BankProviderError(`Cannot read folder ${given}: ${msg(err)}`)
+  }
+  const base = (process.env.CHOHLE_BANK_DIR || '').trim()
+  if (base && (!bankFolderAllowed(given) || !inside(await realpath(base), dir))) {
+    throw new BankProviderError('This folder is outside the bank folder of this server')
+  }
+  return dir
+}
+
 export const folderProvider: BankProvider = {
   async fetchStatements(config) {
-    const dir = String(config.dir ?? '').trim()
-    if (!dir) throw new BankProviderError('No folder configured')
+    const dir = await bankFolder(config)
     let names: string[]
     try {
       names = await readdir(dir)
@@ -94,12 +129,16 @@ export const folderProvider: BankProvider = {
     const out: FetchedStatement[] = []
     for (const name of names.filter((n) => n.toLowerCase().endsWith('.xml')).sort()) {
       const ref = join(dir, name)
+      // Ordinary files only (no link, pipe or device), and none so large that
+      // reading it would take the server's memory.
+      const info = await lstat(ref)
+      if (!info.isFile() || info.size > MAX_STATEMENT_BYTES) continue
       out.push({ ref, filename: name, xml: await readFile(ref, 'utf8') })
     }
     return out
   },
   async ack(config, ref) {
-    const dir = String(config.dir ?? '').trim()
+    const dir = await bankFolder(config)
     const processed = join(dir, 'processed')
     await mkdir(processed, { recursive: true })
     await rename(ref, join(processed, basename(ref)))

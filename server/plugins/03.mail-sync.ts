@@ -8,7 +8,7 @@
 
 import type { Database } from 'better-sqlite3'
 import { secretIsAvailable } from '~~/server/utils/secrets'
-import type { SyncResult } from '~~/server/utils/mailbox'
+import { markPausedMailboxes, type SyncResult } from '~~/server/utils/mailbox'
 import {
   listOutlookMailboxes,
   recordSyncError,
@@ -68,6 +68,7 @@ async function runOnce(): Promise<void> {
   runningPromise = (async () => {
     try {
       const db = useDb()
+      markPausedMailboxes(db)
       for (const run of DRIVERS) {
         await run(db)
       }

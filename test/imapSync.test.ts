@@ -32,7 +32,8 @@ vi.mock('imapflow', () => ({
 }))
 
 // Imported AFTER the mock is registered so the driver gets the fake.
-const { syncImapMailbox } = await import('../server/utils/imapSync')
+const { listImapMailboxes, syncImapMailbox } = await import('../server/utils/imapSync')
+const { markPausedMailboxes, takeOverMailbox } = await import('../server/utils/mailbox')
 
 function makeDb() {
   const db = new Database(':memory:')
@@ -97,7 +98,7 @@ function buildRfc5322(m: MessageFixture): string {
     `Message-Id: <${m.messageId}>`,
     m.inReplyTo ? `In-Reply-To: <${m.inReplyTo}>` : null,
     m.references ? `References: ${m.references}` : null,
-    `From: ${m.from ?? 'someone@example.com'}`,
+    `From: ${m.from ?? 'thomas@acme.ch'}`,
     `To: ${m.to ?? 'us@chohle.ch'}`,
     `Subject: ${m.subject ?? '(no subject)'}`,
     `Date: ${m.date ?? new Date().toUTCString()}`,
@@ -237,6 +238,29 @@ describe('syncImapMailbox', () => {
     expect(Date.parse(last_sync_at) - 5 * 60_000).toBe(Date.parse('2026-05-31T08:04:10Z'))
   })
 
+  it('does not file a reply from a sender the project never wrote with, and suggests the project', async () => {
+    const { db, projectId } = makeDb()
+    const mailbox = makeMailbox(db)
+    stubFetch([
+      {
+        uid: 1,
+        messageId: 'forged-1@elsewhere.example',
+        inReplyTo: 'original-1@chohle.ch',
+        subject: 'Re: Proposal',
+        from: 'Thomas <thomas@acme.ch.elsewhere.example>',
+        body: 'Please use our new account for the payment.'
+      }
+    ])
+    const result = await syncImapMailbox(db, mailbox)
+    expect(result.inserted).toBe(0)
+    expect(result.triaged).toBe(1)
+    const row = db.prepare('SELECT suggested_project_id, status FROM inbound_triage').get() as {
+      suggested_project_id: number
+      status: string
+    }
+    expect(row).toEqual({ suggested_project_id: projectId, status: 'pending' })
+  })
+
   it('triages (does not attach) a message whose anchors match no captured outbound id', async () => {
     const { db } = makeDb()
     const mailbox = makeMailbox(db)
@@ -329,8 +353,8 @@ describe('syncImapMailbox', () => {
   it('parses multiple anchors from a space-separated References header', async () => {
     const { db, projectId } = makeDb()
     db.prepare(
-      `INSERT INTO project_emails (project_id, direction, message_id, subject, body_html, body_text)
-       VALUES (?, 'outbound', 'original-2@chohle.ch', 'Follow up', '', '')`
+      `INSERT INTO project_emails (project_id, direction, to_address, message_id, subject, body_html, body_text)
+       VALUES (?, 'outbound', 'Thomas <thomas@acme.ch>', 'original-2@chohle.ch', 'Follow up', '', '')`
     ).run(projectId)
     const mailbox = makeMailbox(db)
     stubFetch([
@@ -344,6 +368,46 @@ describe('syncImapMailbox', () => {
 
     const result = await syncImapMailbox(db, mailbox)
     expect(result.inserted).toBe(1)
+  })
+
+  it('stops reading a mailbox whose connecting admin is no longer one, until another takes it over', () => {
+    const { db } = makeDb()
+    const mailbox = makeMailbox(db)
+    const admin = Number(
+      db
+        .prepare(
+          "INSERT INTO users (username, name, email, password_hash, role, status) VALUES ('eva', 'Eva', 'eva@x.ch', 'h', 'admin', 'active')"
+        )
+        .run().lastInsertRowid
+    )
+    db.prepare("UPDATE mailboxes SET created_by = ?, created_by_name = 'eva' WHERE id = ?").run(
+      admin,
+      mailbox.id
+    )
+    expect(listImapMailboxes(db)).toHaveLength(1)
+
+    db.prepare("UPDATE users SET role = 'member' WHERE id = ?").run(admin)
+    expect(listImapMailboxes(db)).toHaveLength(0)
+    markPausedMailboxes(db)
+    const { last_error } = db
+      .prepare('SELECT last_error FROM mailboxes WHERE id = ?')
+      .get(mailbox.id) as { last_error: string }
+    expect(last_error).toContain('connected by eva')
+
+    db.prepare('DELETE FROM users WHERE id = ?').run(admin)
+    expect(listImapMailboxes(db)).toHaveLength(0)
+
+    takeOverMailbox(db, mailbox.id, { id: 999, username: 'nobody' })
+    expect(listImapMailboxes(db)).toHaveLength(0)
+    const other = Number(
+      db
+        .prepare(
+          "INSERT INTO users (username, name, email, password_hash, role, status) VALUES ('max', 'Max', 'max@x.ch', 'h', 'admin', 'active')"
+        )
+        .run().lastInsertRowid
+    )
+    takeOverMailbox(db, mailbox.id, { id: other, username: 'max' })
+    expect(listImapMailboxes(db)).toHaveLength(1)
   })
 
   it('throws a clear error when the mailbox row is missing credentials', async () => {

@@ -12,8 +12,8 @@ import type { Database } from 'better-sqlite3'
 import { decryptSecret, encryptSecret } from './secrets'
 import { externalFetch } from './externalFetch'
 import { capMailBody } from './mailBody'
-import { MAX_MAILS_PER_SYNC, nextSyncStart, type SyncResult } from './mailbox'
-import { loadHandledInboundIds, triageInbound } from './triage'
+import { MAILBOX_IN_USE, MAX_MAILS_PER_SYNC, nextSyncStart, type SyncResult } from './mailbox'
+import { knownCorrespondent, loadHandledInboundIds, triageInbound } from './triage'
 
 // Server side mailbox row. Includes the encrypted token columns and the
 // OAuth app credentials needed to refresh the access token; distinct on
@@ -227,11 +227,17 @@ export async function syncOutlookMailbox(
         .join(', ') || null
     const sentAt = (msg.receivedDateTime ?? new Date().toISOString()).replace('T', ' ').slice(0, 19)
 
+    // A reference to a known mail is something any sender can write. Only a
+    // sender the project already writes with is filed without a person looking.
+    const thread = projectId
+    if (projectId && !knownCorrespondent(db, projectId, from)) projectId = undefined
+
     // No header thread match → park it in triage with a suggestion instead of
-    // dropping it. Never auto-attached to a project.
+    // dropping it.
     if (!projectId) {
       if (
         triageInbound(db, {
+          suggestProjectId: thread ?? null,
           mailboxId: mailbox.id,
           messageId: incomingId,
           inReplyTo: anchors[0] ?? null,
@@ -278,7 +284,7 @@ export function listOutlookMailboxes(db: Database): OutlookSyncMailbox[] {
     .prepare(
       `SELECT id, provider, email_address, access_token_enc, refresh_token_enc,
             token_expires_at, provider_client_id, provider_tenant_id, last_sync_at
-     FROM mailboxes WHERE provider = 'outlook'`
+     FROM mailboxes WHERE provider = 'outlook' AND ${MAILBOX_IN_USE}`
     )
     .all() as OutlookSyncMailbox[]
 }

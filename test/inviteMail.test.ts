@@ -42,7 +42,12 @@ describe('deliverInvite', () => {
   it('mails the link to the invited person and hands it to the admin too', async () => {
     sendMail.mockResolvedValue({})
     const result = await deliverInvite(user, 'tok', 'http://10.0.0.5:3000')
-    expect(result).toEqual({ user, link: 'https://books.example.ch/invite/tok', mailed: true })
+    expect(result).toEqual({
+      user,
+      link: 'https://books.example.ch/invite/tok',
+      mailed: true,
+      shown: true
+    })
     expect(sendMail).toHaveBeenCalledOnce()
     const mail = sendMail.mock.calls[0]![0]
     expect(mail.to).toBe('anna@example.com')
@@ -54,7 +59,21 @@ describe('deliverInvite', () => {
     await expect(deliverInvite(user, 'tok', 'http://10.0.0.5:3000')).resolves.toEqual({
       user,
       link: 'https://books.example.ch/invite/tok',
-      mailed: false
+      mailed: false,
+      shown: true
     })
+  })
+
+  it('keeps the link of an account in use from the admin when it was mailed', async () => {
+    const active = { ...user, status: 'active' } as User
+    sendMail.mockResolvedValue({})
+    const mailed = await deliverInvite(active, 'tok', 'http://10.0.0.5:3000')
+    expect(mailed).toEqual({ user: active, link: '', mailed: true, shown: false })
+    expect(sendMail.mock.calls[0]![0].to).toBe('anna@example.com')
+
+    sendMail.mockRejectedValue(new Error('no mail server'))
+    const byHand = await deliverInvite(active, 'tok', 'http://10.0.0.5:3000')
+    expect(byHand.link).toBe('https://books.example.ch/invite/tok')
+    expect(byHand.shown).toBe(true)
   })
 })

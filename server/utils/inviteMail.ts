@@ -1,6 +1,6 @@
 // The invitation email: a link on which the invited person chooses their own
-// password. The same link is returned to the admin, who can pass it on by hand
-// when no mail server is set up.
+// password. The link of a new invitation is also returned to the admin, who
+// can pass it on by hand when no mail server is set up.
 import type { User } from './users'
 
 function esc(text: string): string {
@@ -21,21 +21,26 @@ export function inviteLink(token: string, requestOrigin: string): string {
 }
 
 /**
- * Hand an invitation over: by email where that works, and always as a link
- * back to the admin, who can pass it on without a working mail server.
+ * Hand an invitation over: by email where that works, and as a link back to
+ * the admin, who can pass it on without a working mail server.
+ *
+ * The link of an account that is already in use sets a new password for it.
+ * It goes to that person's own address only; the admin sees it when the mail
+ * could not be sent, and `shown` tells the caller to note that in the history.
  */
 export async function deliverInvite(
   user: User,
   token: string,
   requestOrigin: string
-): Promise<{ user: User; link: string; mailed: boolean }> {
+): Promise<{ user: User; link: string; mailed: boolean; shown: boolean }> {
   let mailed = true
   try {
     await sendInviteMail(user, token, requestOrigin)
   } catch {
     mailed = false
   }
-  return { user, link: inviteLink(token, requestOrigin), mailed }
+  const shown = user.status !== 'active' || !mailed
+  return { user, link: shown ? inviteLink(token, requestOrigin) : '', mailed, shown }
 }
 
 async function sendInviteMail(user: User, token: string, requestOrigin: string): Promise<void> {

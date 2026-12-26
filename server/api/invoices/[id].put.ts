@@ -4,14 +4,19 @@ export default defineEventHandler(async (event) => {
   const id = requireIdParam(event)
 
   const db = useDb()
-  if (!db.prepare('SELECT 1 FROM invoices WHERE id = ?').get(id)) {
-    throw createError({ statusCode: 404, statusMessage: 'Not found' })
-  }
+  const before = db.prepare('SELECT status FROM invoices WHERE id = ?').get(id) as
+    { status: string } | undefined
+  if (!before) throw createError({ statusCode: 404, statusMessage: 'Not found' })
 
   const b = await readObjectBody(event)
   const number = String(b?.number ?? '').trim()
   const title = String(b?.title ?? '').trim()
   const status = ['draft', 'sent', 'paid'].includes(b?.status) ? b.status : 'draft'
+  // Whether an invoice is paid is the money side, which is the admin's: a
+  // member neither marks one paid nor changes or reopens a paid one.
+  if ((status === 'paid' || before.status === 'paid') && salesOnly(event)) {
+    throw createError({ statusCode: 403, statusMessage: 'Only an admin changes a paid invoice' })
+  }
   const issueDate = /^\d{4}-\d{2}-\d{2}$/.test(b?.issueDate) ? b.issueDate : null
   const dueDate = /^\d{4}-\d{2}-\d{2}$/.test(b?.dueDate) ? b.dueDate : null
   // Number is optional: invoices start blank and the owner fills it in.

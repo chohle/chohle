@@ -10,6 +10,11 @@ export default defineEventHandler(async (event) => {
     required: twoFactorRequired(db),
     recoveryCodesLeft: recoveryCodesLeft(db, me.id),
     // The secret is encrypted with CHOHLE_SECRET; without it there is no setup.
-    available: secretIsAvailable()
+    available: secretIsAvailable(),
+    // Setup asks for it; an account that only signs in with Google or Microsoft has none.
+    hasPassword: !!(
+      db.prepare('SELECT password_hash FROM users WHERE id = ?').get(me.id) as
+        { password_hash: string } | undefined
+    )?.password_hash
   }
 })

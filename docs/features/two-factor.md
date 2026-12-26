@@ -8,7 +8,9 @@ It is **off by default** and each account switches it on for itself.
 
 ## Setting it up
 
-1. Open **Profile > Two-factor sign-in** and choose **Set up**.
+1. Open **Profile > Two-factor sign-in**, enter your password and choose
+   **Set up**. An account that only signs in with Google or Microsoft has no
+   password and is not asked.
 2. Scan the QR code with an authenticator app (Google Authenticator, Microsoft
    Authenticator, 1Password, Aegis and others), or type the key in by hand.
 3. Enter the code the app shows. Only then is it switched on.
