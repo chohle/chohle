@@ -2,15 +2,59 @@
 
 ## [0.2.0](https://github.com/chohle/chohle/compare/v0.1.0...v0.2.0) (2026-12-27)
 
+chohle 0.2.0 sends payment reminders as letters, finishes the letters feature and closes the findings of a security audit. **We recommend that everyone on 0.1.0 upgrades.**
 
-### Features
+A big thank you to [@Tringin](https://github.com/Tringin), who proposed the letters feature, built reminders by letter, and fixed the reminder amounts, the Activity page and the wording in all four languages.
+
+### Before you upgrade
+
+Nothing in `.env` has to change, unless you pinned a version with `CHOHLE_TAG` or switched backups off. Two things to know, the rest is in **[Upgrading](UPGRADING.md#from-010)**:
+
+- Unassigned mail that nobody handled for a year is deleted from the first start on. File old mail before you upgrade.
+- In company mode only admins mark invoices paid or unpaid and change paid ones.
+
+```sh
+docker pull ghcr.io/chohle/chohle:0.2.0
+```
+
+### Letters and reminders
+
+- **Payment reminders by letter.** Remind a customer who has no email address: the letter and the invoice with its QR-bill come as one PDF, and the reminder is logged. ([docs](features/reminders.md#by-letter)) By [@Tringin](https://github.com/Tringin) in [#165](https://github.com/chohle/chohle/pull/165).
+- **Signature.** Upload a picture of your signature once and print it on the letters where you want it.
+- **Notes while you write** when the address looks incomplete, or when the same letter already went to this customer.
+- **Delete a finished letter**, for example a test. Deleting a reminder letter takes the reminder back. ([docs](features/letters.md)) [#177](https://github.com/chohle/chohle/pull/177)
+
+Sending letters through ePost is still work in progress and has not yet run against ePost itself.
+
+### Interface
+
+- The buttons of an invoice, quote or letter stay in reach at the bottom of the window, with a note about unsaved changes. [#169](https://github.com/chohle/chohle/pull/169), [#179](https://github.com/chohle/chohle/pull/179)
+- Activity is shown in your language and shows the amount of unpaid invoices instead of CHF 0. By [@Tringin](https://github.com/Tringin) in [#166](https://github.com/chohle/chohle/pull/166) and [#167](https://github.com/chohle/chohle/pull/167).
+- The same words for the same things in German, French, Italian and English, checked automatically from now on. By [@Tringin](https://github.com/Tringin) in [#168](https://github.com/chohle/chohle/pull/168).
+
+### Fixed
+
+- Payment reminders show the right amount and Swiss dates, and the text on the QR-bill is black as the standard asks. By [@Tringin](https://github.com/Tringin) in [#162](https://github.com/chohle/chohle/pull/162).
+- One broken email no longer stops mail sync, and an inbox with more than 200 new mails is read completely. [#172](https://github.com/chohle/chohle/pull/172), [#175](https://github.com/chohle/chohle/pull/175)
+
+### Security
+
+- Five serious findings are closed: a doctored link to the invoice print page could run script as the admin, and crafted emails or images could stall the server. [#170](https://github.com/chohle/chohle/pull/170), [#178](https://github.com/chohle/chohle/pull/178)
+- Two-factor codes are limited per account. Password links and MCP tokens end with the admin who issued them. [#171](https://github.com/chohle/chohle/pull/171), [#174](https://github.com/chohle/chohle/pull/174)
+- Members no longer reach procurement data through invoices, quotes or customers. [#173](https://github.com/chohle/chohle/pull/173)
+- Restoring a backup ends old sign-ins. [#175](https://github.com/chohle/chohle/pull/175)
+- A password link for an account in use goes to its owner by email, and a mailbox is no longer read once the admin who connected it has left. [#176](https://github.com/chohle/chohle/pull/176)
+
+<details>
+<summary>Every change, commit by commit</summary>
+
+#### Features
 
 * delete finished letters, print a signature, and get warned about an address or a duplicate ([#177](https://github.com/chohle/chohle/issues/177)) ([b64ab6e](https://github.com/chohle/chohle/commit/b64ab6ebdbae80f49bdd54f14387694f1d635373))
 * send a payment reminder as a letter, with the invoice and QR-bill behind it ([#165](https://github.com/chohle/chohle/issues/165)) ([e8e1272](https://github.com/chohle/chohle/commit/e8e127281d35d8b284631fd67d25fe4fbdacbfb6))
 * the buttons of an invoice or quote stay on a line at the bottom of the window ([#169](https://github.com/chohle/chohle/issues/169)) ([c26d88b](https://github.com/chohle/chohle/commit/c26d88b5b33977a3b3bb7e24fdabb8d235acc587))
 
-
-### Bug Fixes
+#### Bug Fixes
 
 * a crafted HTML mail can no longer stall or crash mail sync (domutils 4.1.2) ([#178](https://github.com/chohle/chohle/issues/178)) ([36a4b1c](https://github.com/chohle/chohle/commit/36a4b1ce1c5f94a556ceef2f99ded3427a52ee69))
 * close five ways to run script as an admin or stall the server ([#170](https://github.com/chohle/chohle/issues/170)) ([98905a0](https://github.com/chohle/chohle/commit/98905a023125f09f082ec434f5d43f1e5dcd7b0a))
@@ -27,10 +71,11 @@
 * sign-in limits, SSO ties and sessions hold in the corner cases ([#174](https://github.com/chohle/chohle/issues/174)) ([e917c2c](https://github.com/chohle/chohle/commit/e917c2c4b862fa58952ab42acbf994d053a92621))
 * the line of a form's action bar meets the line above the account in the sidebar ([#179](https://github.com/chohle/chohle/issues/179)) ([ee481f1](https://github.com/chohle/chohle/commit/ee481f1436dec68b38d7406fd4d3c42429752b53))
 
-
-### Documentation
+#### Documentation
 
 * written changelog for 0.1.0 ([#160](https://github.com/chohle/chohle/issues/160)) ([c6cc53a](https://github.com/chohle/chohle/commit/c6cc53aa4190ee55c6a579f264f5828947af5ced))
+
+</details>
 
 ## [0.1.0](https://github.com/chohle/chohle/compare/v0.0.1...v0.1.0) (2026-12-23)
 
