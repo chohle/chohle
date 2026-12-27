@@ -80,8 +80,12 @@ and the suggestion chip. Three actions:
   doesn't re-triage the same Message-ID.
 
 A tombstone keeps no text. Handled rows are deleted after 90 days, mail
-that nobody handled after a year. Images uploaded into a mail that no
-stored text uses any more are deleted after 30 days.
+that nobody handled after a year. Images uploaded into a mail stay, because
+the mail your customer received loads them from your server. That
+includes pictures from mails you never sent: chohle does not record which ones
+went out. Together they may take 2 GB, after that an upload is refused. To make
+room, delete old files in `data/uploads/email/` on the server; a mail that
+used one then shows a gap.
 
 Both actions refresh the list and the sidebar badge.
 
