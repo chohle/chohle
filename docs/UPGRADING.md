@@ -43,6 +43,9 @@ What behaves differently:
   revoke the old. A password link sent before the upgrade works until it expires,
   at most seven days, whoever issued it. Sending that person a new link ends the
   old one.
+- **Mailboxes** are no longer read once the admin who connected them is not an
+  active admin any more. For one connected before the upgrade chohle does not know
+  who that was and goes on reading it: remove it when that person leaves.
 - **`CHOHLE_BANK_DIR`** is new and optional: the only folder a bank connection may
   read statements from. Set it when the admins in the app do not run the server.
 

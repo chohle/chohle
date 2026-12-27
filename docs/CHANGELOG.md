@@ -40,10 +40,10 @@ Sending letters through ePost is still work in progress and has not yet run agai
 ### Security
 
 - Five serious findings are closed: a doctored link to the invoice print page could run script as the admin, and crafted emails or images could stall the server. [#170](https://github.com/chohle/chohle/pull/170), [#178](https://github.com/chohle/chohle/pull/178)
-- Two-factor codes are limited per account. Password links and MCP tokens end with the admin who issued them. [#171](https://github.com/chohle/chohle/pull/171), [#174](https://github.com/chohle/chohle/pull/174)
+- Two-factor codes are limited per account. Password links and MCP tokens end with the admin who issued them. Older ones can be an exception, see [Upgrading](UPGRADING.md#from-010). [#171](https://github.com/chohle/chohle/pull/171), [#174](https://github.com/chohle/chohle/pull/174)
 - Members no longer reach procurement data through invoices, quotes or customers. [#173](https://github.com/chohle/chohle/pull/173)
 - Restoring a backup ends old sign-ins. [#175](https://github.com/chohle/chohle/pull/175)
-- A password link for an account in use goes to its owner by email, and a mailbox is no longer read once the admin who connected it has left. [#176](https://github.com/chohle/chohle/pull/176)
+- A password link for an account in use goes to its owner by email, and a mailbox connected from now on is no longer read once the admin who connected it has left. [#176](https://github.com/chohle/chohle/pull/176)
 
 <details>
 <summary>Every change, commit by commit</summary>
