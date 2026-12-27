@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/chohle/chohle/compare/v0.2.0...v0.2.1) (2026-12-27)
+
+
+### Documentation
+
+* written changelog for 0.2.0 ([#182](https://github.com/chohle/chohle/issues/182)) ([44f3150](https://github.com/chohle/chohle/commit/44f3150f6bfeaa8e37292360b9e36b51ed6e3d2f))
+
 ## [0.2.0](https://github.com/chohle/chohle/compare/v0.1.0...v0.2.0) (2026-12-27)
 
 chohle 0.2.0 sends payment reminders as letters, finishes the letters feature and closes the findings of a security audit. **We recommend that everyone on 0.1.0 upgrades.**
