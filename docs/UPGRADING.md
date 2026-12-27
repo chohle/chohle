@@ -12,8 +12,14 @@ which changes a lot, also back up the data volume yourself first.
 
 ## From 0.1.0
 
-Nothing in `.env` or the deployment files has to change. Pull the new image and
-start it; the database is backed up, then migrated:
+Nothing in `.env` or the deployment files has to change, with two exceptions:
+
+- If you pinned a version, with `CHOHLE_TAG` in `.env` or in the `image:` line,
+  set it to the new one. Otherwise the same version is pulled again.
+- If you switched backups off with `CHOHLE_BACKUP_KEEP=0`, copy your data volume
+  first, because no backup is made before the upgrade either.
+
+Then pull the new image and start it. The database is backed up, then migrated:
 
 ```sh
 docker compose -f docker-compose.prod.yml pull
@@ -34,7 +40,9 @@ What behaves differently:
 - **MCP tokens and password links** work only while the admin who issued them is
   an active admin. With one admin, existing tokens are theirs. With several, a
   token from before keeps working for whoever holds it: create new ones and
-  revoke the old.
+  revoke the old. A password link sent before the upgrade works until it expires,
+  at most seven days, whoever issued it. Sending that person a new link ends the
+  old one.
 - **`CHOHLE_BANK_DIR`** is new and optional: the only folder a bank connection may
   read statements from. Set it when the admins in the app do not run the server.
 
